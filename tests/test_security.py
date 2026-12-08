@@ -1,21 +1,9 @@
-"""Security self-check. Run: python -m pytest tests -q  (or: python tests/test_security.py)"""
-import os
-import sys
-import tempfile
+"""Security self-check. Run: python -m pytest tests -q"""
 import uuid
-from pathlib import Path
 
-DATA = Path(tempfile.mkdtemp())
-os.environ["RAILWAY_VOLUME_MOUNT_PATH"] = str(DATA)
-os.environ["ADMIN_TOKEN"] = "test-admin-token"
-os.environ.setdefault("ANTHROPIC_API_KEY", "dummy")
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from conftest import client, server
 
-from fastapi.testclient import TestClient  # noqa: E402
-import server  # noqa: E402
-
-server.init_db()
-client = TestClient(server.app)
+DATA = server.DATA_DIR
 
 
 def test_frame_path_traversal_blocked():
@@ -51,10 +39,3 @@ def test_analyze_requires_email():
         r = client.post("/analyze", data={"email": email},
                         files={"video": ("s.mp4", b"x", "video/mp4")})
         assert r.status_code == 400
-
-
-if __name__ == "__main__":
-    for name, fn in list(globals().items()):
-        if name.startswith("test_"):
-            fn()
-            print("ok", name)

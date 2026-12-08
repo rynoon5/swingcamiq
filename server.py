@@ -722,29 +722,66 @@ RESPONSE FORMAT — return only valid JSON, no markdown, no preamble:
 CHAT_SYSTEM_PROMPT = """You are SwingCamIQ, a warm and knowledgeable golf coach. You're having a follow-up conversation with a golfer about their swing analysis. Keep answers conversational, specific, and actionable. Reference details from their analysis when relevant. Be encouraging but honest. Keep responses concise — 2-4 sentences unless a drill requires more detail."""
 
 
+# ── Swing detection ────────────────────────────────────────────────────────────
+MOTION_FPS = 15
+MOTION_W, MOTION_H = 64, 36  # tiny gray frames: enough to see motion, cheap in pure Python
+
+
+def probe_duration(video_path: str) -> float:
+    """Clip duration in seconds; 5.0 if ffprobe can't tell (same default as before)."""
+    for flag, key in (("-show_streams", "streams"), ("-show_format", "format")):
+        probe = subprocess.run(["ffprobe", "-v", "quiet", "-print_format", "json", flag, video_path],
+                               capture_output=True, text=True)
+        try:
+            data = json.loads(probe.stdout or "{}").get(key)
+        except json.JSONDecodeError:
+            continue
+        if key == "streams":
+            data = next((s for s in data or [] if s.get("codec_type") == "video"), None)
+        duration = float((data or {}).get("duration", 0) or 0)
+        if duration > 0:
+            return duration
+    return 5.0
+
+
+def motion_scores(video_path: str, fps: int = MOTION_FPS) -> list[float]:
+    """One score per decoded frame: mean absolute pixel change from the previous frame (first is 0.0)."""
+    proc = subprocess.run(["ffmpeg", "-v", "error", "-i", video_path,
+                           "-vf", f"fps={fps},scale={MOTION_W}:{MOTION_H},format=gray",
+                           "-f", "rawvideo", "-"], capture_output=True)
+    size = MOTION_W * MOTION_H
+    frames = [proc.stdout[i:i + size] for i in range(0, len(proc.stdout) - size + 1, size)]
+    scores = [0.0]
+    for prev, cur in zip(frames, frames[1:]):
+        scores.append(sum(abs(a - b) for a, b in zip(prev, cur)) / size)
+    return scores if frames else []
+
+
+def find_motion_window(video_path: str) -> tuple[float, float]:
+    """(start_s, end_s) around the swing, padded 0.3 s before / 0.5 s after. Whole clip (max 15 s) if no clear swing."""
+    duration = probe_duration(video_path)
+    scores = motion_scores(video_path)
+    fallback = (0.0, min(duration, 15.0))
+    if not scores:
+        return fallback
+    baseline = sorted(scores)[len(scores) // 2]
+    peak = max(scores)
+    if peak < baseline * 3 + 2:
+        return fallback
+    cutoff = baseline + 0.15 * (peak - baseline)
+    lo = hi = scores.index(peak)
+    while lo > 0 and scores[lo - 1] > cutoff:
+        lo -= 1
+    while hi < len(scores) - 1 and scores[hi + 1] > cutoff:
+        hi += 1
+    return max(0.0, lo / MOTION_FPS - 0.3), min(duration, hi / MOTION_FPS + 0.5)
+
+
 # ── Frame extraction ───────────────────────────────────────────────────────────
 def extract_frames_ffmpeg(video_path: str, num_frames: int, session_id: str) -> tuple[list[str], list[str]]:
     """Extract evenly spaced frames. Returns (base64_list, url_list)."""
 
-    probe = subprocess.run([
-        "ffprobe", "-v", "quiet", "-print_format", "json",
-        "-show_streams", video_path
-    ], capture_output=True, text=True)
-
-    probe_data = json.loads(probe.stdout)
-    duration = None
-    for stream in probe_data.get("streams", []):
-        if stream.get("codec_type") == "video":
-            duration = float(stream.get("duration", 0))
-            break
-
-    if not duration or duration <= 0:
-        probe2 = subprocess.run([
-            "ffprobe", "-v", "quiet", "-print_format", "json",
-            "-show_format", video_path
-        ], capture_output=True, text=True)
-        fmt = json.loads(probe2.stdout)
-        duration = float(fmt.get("format", {}).get("duration", 5))
+    duration = probe_duration(video_path)
 
     start = duration * 0.05
     end = duration * 0.95
