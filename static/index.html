@@ -221,6 +221,23 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
 /* ── FULLSCREEN ── */
 .fs-fullscreen{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:600;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
 .fs-fullscreen.hidden{display:none}
+.fs-fullscreen video.hidden,.fs-fullscreen img.hidden{display:none}
+.fix-on-frame{background:var(--sienna);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.fof-img{display:block;width:100%;max-height:62vh;object-fit:contain;background:#000;cursor:zoom-in}
+.fof-body{padding:20px 24px}
+.fof-eye{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:700;margin-bottom:6px}
+.replay-btn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 18px;border:none;border-radius:999px;background:#fff;color:var(--sienna);font-weight:700;font-size:14px;cursor:pointer}
+.replay-btn:hover{background:var(--sienna-pale)}
+.full-breakdown{margin-bottom:16px}
+.full-breakdown>summary{list-style:none;cursor:pointer;text-align:center;padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);font-weight:700;color:var(--forest)}
+.full-breakdown>summary::-webkit-details-marker{display:none}
+.full-breakdown>summary::after{content:' ▾'}
+.full-breakdown[open]>summary{margin-bottom:16px}
+.full-breakdown[open]>summary::after{content:' ▴'}
+.ph-thumb{width:96px;height:64px;object-fit:cover;border-radius:4px;cursor:pointer;flex-shrink:0;margin-right:12px;background:#000}
+.ph-header.has-thumb{justify-content:flex-start}
+.ph-header.has-thumb .ph-badge{margin-left:auto}
+.fs-caption{font-size:13px;font-weight:700;color:var(--forest);min-height:18px}
 .fs-full-img{max-width:90vw;max-height:85vh;object-fit:contain;border-radius:4px;display:block}
 .fs-full-close{position:absolute;top:20px;right:24px;background:none;border:none;color:rgba(255,255,255,.5);font-size:28px;cursor:pointer;line-height:1;transition:color .15s}
 .fs-full-close:hover{color:#fff}
@@ -440,6 +457,7 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
   <button class="fs-full-close" onclick="closeFullscreen()">✕</button>
   <button class="fs-full-nav prev" onclick="fullscreenNav(-1)">‹</button>
   <img class="fs-full-img" id="fsFullImg" src="" alt="Swing frame">
+  <video class="fs-full-img hidden" id="replayVideo" playsinline muted preload="none"></video>
   <button class="fs-full-nav next" onclick="fullscreenNav(1)">›</button>
   <div class="fs-full-label" id="fsFullLabel"></div>
 </div>
@@ -554,13 +572,6 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
             <label>Any other details you'd like to share?</label>
             <textarea id="commonMiss" placeholder="e.g. I tend to struggle most under pressure, or I recently changed my grip..."></textarea>
           </div>
-          <div class="fg"><label>Frames to Analyze</label>
-            <select id="numFrames">
-              <option value="6">6 — quick</option>
-              <option value="8" selected>8 — recommended</option>
-              <option value="10">10 — detailed</option>
-            </select>
-          </div>
         </div>
       </div>
     </div>
@@ -612,6 +623,9 @@ let currentSessionId = null;
 let pendingEmail = localStorage.getItem('sciq_email') || '';
 let slideshowFrames = [];
 let slideshowLabels = [];
+let slideshowCaptions = [];
+let replayVideoUrl = '';
+let replayFrameTimes = [];
 let slideshowIndex = 0;
 
 // ── Navigation ─────────────────────────────────────────────────────────────────
@@ -770,7 +784,6 @@ async function runAnalysis() {
   if (goalSelect.value) combinedMiss += (combinedMiss ? '. ' : '') + 'Goal: ' + goalSelect.value;
   if (missText) combinedMiss += (combinedMiss ? '. ' : '') + missText;
   fd.append('common_miss', combinedMiss);
-  fd.append('num_frames', document.getElementById('numFrames').value);
   fd.append('email', pendingEmail);
 
   try {
@@ -900,9 +913,10 @@ function fmtDate(iso) {
 }
 
 // ── Frame slideshow ────────────────────────────────────────────────────────────
-function buildSlideshow(frameUrls, frameLabels) {
+function buildSlideshow(frameUrls, frameLabels, captions) {
   slideshowFrames = frameUrls || [];
   slideshowLabels = frameLabels || [];
+  slideshowCaptions = captions || [];
   slideshowIndex  = 0;
   if (!slideshowFrames.length) return '';
 
@@ -929,6 +943,7 @@ function buildSlideshow(frameUrls, frameLabels) {
       <button class="fs-nav next" id="fsNext" onclick="event.stopPropagation();slideNav(1)">›</button>
     </div>
     <div class="fs-label-band">
+      <div class="fs-caption" id="fsCaption">${slideshowCaptions[0]||''}</div>
       <div class="fs-dots" id="fsDots">${dots}</div>
     </div>
     <div class="fs-thumbnails">${thumbs}</div>
@@ -945,6 +960,8 @@ function updateSlideshow() {
   setTimeout(() => { img.src = slideshowFrames[slideshowIndex]; img.classList.remove('fading'); }, 120);
 
   document.getElementById('fsCounter').textContent    = `${slideshowIndex+1} / ${total}`;
+  const cap = document.getElementById('fsCaption');
+  if (cap) cap.textContent = slideshowCaptions[slideshowIndex] || '';
   document.getElementById('fsPrev').disabled          = slideshowIndex === 0;
   document.getElementById('fsNext').disabled          = slideshowIndex === total - 1;
 
@@ -984,13 +1001,48 @@ document.addEventListener('keydown', e => {
 // ── Fullscreen ─────────────────────────────────────────────────────────────────
 function openFullscreen() {
   const fs = document.getElementById('fsFullscreen');
+  stopReplay();
   document.getElementById('fsFullImg').src    = slideshowFrames[slideshowIndex];
   fs.classList.remove('hidden');
 }
 function closeFullscreen() {
+  stopReplay();
   document.getElementById('fsFullscreen').classList.add('hidden');
 }
+
+// ── Replay: play the swing clip in slow motion up to frame i, then pause on it ──
+function stopReplay() {
+  const v = document.getElementById('replayVideo');
+  v.pause(); v.ontimeupdate = null; v.onerror = null;
+  v.classList.add('hidden');
+  document.getElementById('fsFullImg').classList.remove('hidden');
+}
+function replayFrame(i) {
+  slideshowIndex = i;
+  const t = replayFrameTimes[i];
+  if (!replayVideoUrl || t == null) { openFullscreen(); return; }
+  const v = document.getElementById('replayVideo');
+  const img = document.getElementById('fsFullImg');
+  document.getElementById('fsFullscreen').classList.remove('hidden');
+  img.classList.add('hidden');
+  v.classList.remove('hidden');
+  v.onerror = () => { stopReplay(); openFullscreen(); };   // clip expired (30 days) or failed: show the still
+  const start = () => {
+    v.currentTime = Math.max(0, t - 0.5);
+    v.playbackRate = 0.25;
+    v.ontimeupdate = () => { if (v.currentTime >= t) { v.pause(); v.ontimeupdate = null; } };
+    v.play().catch(() => {});
+  };
+  if (v.getAttribute('src') !== replayVideoUrl) {
+    v.src = replayVideoUrl;
+    v.onloadedmetadata = () => { v.onloadedmetadata = null; start(); };
+    v.load();
+  } else {
+    start();
+  }
+}
 function fullscreenNav(dir) {
+  stopReplay();
   const next = slideshowIndex + dir;
   if (next < 0 || next >= slideshowFrames.length) return;
   slideshowIndex = next;
@@ -1008,12 +1060,18 @@ function renderSession(sessionId, d) {
   const score = r.overallScore ?? d.overall_score;
   const frameUrls   = r.frameUrls   || [];
   const frameLabels = r.frameLabels || [];
+  // Sessions analyzed since frame linking lead with the #1 fix on its frame; older ones render as before
+  const isNew = Number.isInteger(r.topPriority?.frameIndex) && frameUrls.length > 0;
+  const frameAt = n => Math.min(Math.max((n || 1) - 1, 0), frameUrls.length - 1);
+  replayVideoUrl   = isNew ? (r.videoUrl || '') : '';
+  replayFrameTimes = r.frameTimes || [];
+  slideshowFrames  = frameUrls;   // so the viewer/replay work before the slideshow is opened
 
   let html = `<button class="session-back"
     onclick="history.length>1?window.history.back():showPage('dashboard')">← Back</button>`;
 
-  // Frame slideshow — top of results
-  if (frameUrls.length) html += buildSlideshow(frameUrls, frameLabels);
+  // Frame slideshow — top of results (older sessions only; new ones show it inside the breakdown)
+  if (frameUrls.length && !isNew) html += buildSlideshow(frameUrls, frameLabels);
 
   // Store share data globally then render trigger
   window._shareData = {
@@ -1037,9 +1095,24 @@ function renderSession(sessionId, d) {
       <div class="hbs"><span class="hbs-num">${score ?? '—'}</span><span class="hbs-lbl">Score</span></div>
       <div class="hbs"><span class="hbs-num" style="font-size:18px;padding-top:6px">${r.overallRating||'—'}</span><span class="hbs-lbl">Rating</span></div>
       <div class="hbs"><span class="hbs-num" style="font-size:20px;padding-top:4px">${r.handicapEstimate||'—'}</span><span class="hbs-lbl">Handicap Est.</span></div>
-      ${r.framesExtracted?`<div class="hbs"><span class="hbs-num" style="font-size:20px;padding-top:4px">${r.framesExtracted}</span><span class="hbs-lbl">Frames</span></div>`:''}
+      ${r.framesExtracted && !isNew?`<div class="hbs"><span class="hbs-num" style="font-size:20px;padding-top:4px">${r.framesExtracted}</span><span class="hbs-lbl">Frames</span></div>`:''}
     </div>
   </div>`;
+
+  if (isNew) {
+    const p = r.topPriority, fi = frameAt(p.frameIndex);
+    html += `<div class="fix-on-frame">
+      <img class="fof-img" src="${frameUrls[fi]}" alt="Your #1 fix, shown on your swing" onclick="slideshowIndex=${fi};openFullscreen()">
+      <div class="fof-body">
+        <div class="fof-eye">🎯 Your #1 fix</div>
+        <div class="pb-fault">${p.fault||''}</div>
+        ${p.feelCue?`<div class="pb-feel">${p.feelCue}</div>`:''}
+        ${replayVideoUrl?`<button class="replay-btn" onclick="replayFrame(${fi})">▶ Replay this moment</button>`:''}
+      </div>
+    </div>
+    <div class="priority-band"><div class="drill-box" style="margin-bottom:0"><div class="drill-lbl">The Drill</div><p>${p.drill||''}</p></div></div>
+    <details class="full-breakdown"><summary>See full breakdown</summary>`;
+  }
 
   if (r.missExplanation) {
     html += `<div class="miss-band" style="display:block">
@@ -1047,7 +1120,7 @@ function renderSession(sessionId, d) {
     </div>`;
   }
 
-  if (r.topPriority) {
+  if (r.topPriority && !isNew) {
     const p = r.topPriority;
     html += `<div class="priority-band">
       <div class="pb-eye">🎯 #1 Priority Fix</div>
@@ -1062,9 +1135,11 @@ function renderSession(sessionId, d) {
     const bLabel = { great:'Great', solid:'Solid', 'needs-work':'Needs Work', 'fix-first':'Fix First' };
     html += '<div class="phases-grid">';
     r.phases.forEach((ph, i) => {
+      const fi = frameAt(ph.frameIndex);
+      const thumb = isNew ? `<img class="ph-thumb" src="${frameUrls[fi]}" alt="${ph.name||'Swing frame'}" onclick="replayFrame(${fi})">` : '';
       html += `<div class="phase-card" style="animation-delay:${i*.05}s">
-        <div class="ph-header">
-          <div class="ph-title">${ph.emoji||''} ${ph.name||''}</div>
+        <div class="ph-header${isNew?' has-thumb':''}">
+          ${thumb}<div class="ph-title">${ph.emoji||''} ${ph.name||''}</div>
           <div class="ph-badge ${ph.rating||'solid'}">${bLabel[ph.rating]||ph.rating}</div>
         </div>
         <div class="ph-body">
@@ -1078,6 +1153,12 @@ function renderSession(sessionId, d) {
     html += '</div>';
   }
 
+  if (isNew) {
+    const captions = frameUrls.map((_, i) =>
+      (r.phases || []).filter(ph => frameAt(ph.frameIndex) === i).map(ph => ph.name).join(' · '));
+    html += buildSlideshow(frameUrls, [], captions);
+  }
+
   if (r.strengths && r.strengths.length) {
     html += `<div class="strengths-card"><h3>What You're Doing Well</h3>`;
     r.strengths.forEach(s => { html += `<div class="str-item"><div class="str-dot"></div><span>${s}</span></div>`; });
@@ -1087,6 +1168,7 @@ function renderSession(sessionId, d) {
   if (r.encouragement) {
     html += `<div class="enc-card"><p>${r.encouragement}</p></div>`;
   }
+  if (isNew) html += '</details>';
 
   html += `<div class="chat-section" id="chatSection">
     <div class="chat-header">
