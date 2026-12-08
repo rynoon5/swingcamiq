@@ -1,10 +1,12 @@
+import os
+import time
 import json
 import subprocess
 import uuid
 
 import pytest
 
-from conftest import server
+from conftest import client, server
 
 
 def test_motion_window_finds_the_swing(synthetic_swing):
@@ -75,3 +77,30 @@ def test_extract_keeps_lists_aligned_when_a_frame_fails(synthetic_swing, monkeyp
     b64, urls, times = server.extract_frames_ffmpeg(str(synthetic_swing), sid, [0.5, 1.0, 2.5])
     assert len(b64) == len(urls) == len(times) == 2
     assert times == [0.5, 2.5]
+
+
+def _clip(sid, data=b"0123456789" * 100):
+    d = server.FRAMES_DIR / sid
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "swing.mp4").write_bytes(data)
+    return d / "swing.mp4"
+
+
+def test_video_served_with_range():
+    sid = str(uuid.uuid4())
+    _clip(sid)
+    r = client.get(f"/frames/{sid}/swing.mp4", headers={"Range": "bytes=0-99"})
+    assert r.status_code == 206
+    assert r.headers["content-type"] == "video/mp4"
+    assert len(r.content) == 100
+
+
+def test_sweep_old_clips_keeps_frames_and_new_clips():
+    old, new = str(uuid.uuid4()), str(uuid.uuid4())
+    p_old, p_new = _clip(old), _clip(new)
+    (server.FRAMES_DIR / old / "frame_000.jpg").write_bytes(b"j")
+    t = time.time() - 31 * 86400
+    os.utime(p_old, (t, t))
+    assert server.sweep_old_clips() == 1
+    assert not p_old.exists() and p_new.exists()
+    assert (server.FRAMES_DIR / old / "frame_000.jpg").exists()

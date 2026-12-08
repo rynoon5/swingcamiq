@@ -242,12 +242,32 @@ def require_admin(request: Request):
 
 @app.get("/frames/{session_id}/{filename}")
 def serve_frame(session_id: str, filename: str):
-    if not is_valid_session_id(session_id) or not re.fullmatch(r"[\w-]+\.jpg", filename):
+    if not is_valid_session_id(session_id) or not re.fullmatch(r"[\w-]+\.(jpg|mp4)", filename):
         raise HTTPException(404, "Frame not found")
     path = FRAMES_DIR / session_id / filename
     if not path.exists():
         raise HTTPException(404, "Frame not found")
-    return FR(str(path), media_type="image/jpeg")
+    # Starlette >= 0.39 FileResponse answers Range requests (206), which Safari needs to seek video
+    return FR(str(path), media_type="video/mp4" if filename.endswith(".mp4") else "image/jpeg")
+
+
+def sweep_old_clips(max_age_days: int = 30) -> int:
+    """Delete replay clips older than max_age_days; frames and reports stay. Returns how many were deleted."""
+    cutoff = datetime.now().timestamp() - max_age_days * 86400
+    deleted = 0
+    for clip in FRAMES_DIR.glob("*/swing.mp4"):
+        try:
+            if clip.stat().st_mtime < cutoff:
+                clip.unlink()
+                deleted += 1
+        except OSError as e:
+            print(f"Clip sweep skipped {clip}: {e}")
+    return deleted
+
+
+@app.on_event("startup")
+def sweep_clips_on_startup():
+    sweep_old_clips()
 
 @app.get("/static/manifest.json")
 def manifest():

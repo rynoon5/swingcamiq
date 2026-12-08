@@ -1,4 +1,4 @@
-const CACHE = 'swingcamiq-v1';
+const CACHE = 'swingcamiq-v2';
 const STATIC = [
   '/',
   '/static/index.html',
@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
   // Always network-first for API calls
   if (e.request.url.includes('/analyze') ||
       e.request.url.includes('/sessions') ||
-      e.request.url.includes('/static/frames')) {
+      e.request.url.includes('/frames/')) {  // frames + replay video: a cached 200 can't answer a Range request
     e.respondWith(fetch(e.request).catch(() => new Response('Offline', { status: 503 })));
     return;
   }
