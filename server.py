@@ -5,10 +5,11 @@ import tempfile
 import json
 import re
 import uuid
+import secrets
 import sqlite3
 from datetime import datetime
 from pathlib import Path
-from fastapi import FastAPI, File, UploadFile, Form, HTTPException
+from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
@@ -223,8 +224,26 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 # Serve frames from DATA_DIR (works both locally and on Railway)
 from fastapi.responses import FileResponse as FR
+
+def is_valid_session_id(session_id: str) -> bool:
+    # Session ids become directory names; anything but a canonical UUID (e.g. "..") could escape FRAMES_DIR.
+    try:
+        return str(uuid.UUID(session_id)) == session_id
+    except ValueError:
+        return False
+
+ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+
+def require_admin(request: Request):
+    """Admin routes need ADMIN_TOKEN via X-Admin-Token header or ?token=. Closed when the env var is unset."""
+    token = request.headers.get("x-admin-token") or request.query_params.get("token", "")
+    if not ADMIN_TOKEN or not secrets.compare_digest(token.encode(), ADMIN_TOKEN.encode()):
+        raise HTTPException(404, "Not found")
+
 @app.get("/frames/{session_id}/{filename}")
 def serve_frame(session_id: str, filename: str):
+    if not is_valid_session_id(session_id) or not re.fullmatch(r"[\w-]+\.jpg", filename):
+        raise HTTPException(404, "Frame not found")
     path = FRAMES_DIR / session_id / filename
     if not path.exists():
         raise HTTPException(404, "Frame not found")
@@ -286,7 +305,7 @@ async def join_waitlist(body: dict):
 
 
 # ── Admin: waitlist view (simple) ──────────────────────────────────────────────
-@app.get("/admin/waitlist")
+@app.get("/admin/waitlist", dependencies=[Depends(require_admin)])
 def admin_waitlist():
     conn = get_db()
     rows = conn.execute("""
@@ -302,7 +321,7 @@ def admin_waitlist():
 
 
 
-@app.get("/admin/users")
+@app.get("/admin/users", dependencies=[Depends(require_admin)])
 def admin_users():
     conn = get_db()
     rows = conn.execute("""
@@ -761,7 +780,7 @@ def extract_frames_ffmpeg(video_path: str, num_frames: int, session_id: str) -> 
 
 
 # ── Analyze endpoint ───────────────────────────────────────────────────────────
-@app.get("/admin/sessions-raw")
+@app.get("/admin/sessions-raw", dependencies=[Depends(require_admin)])
 def admin_sessions_raw(limit: int = 20):
     conn = get_db()
     rows = conn.execute("""
@@ -794,12 +813,14 @@ async def analyze_swing(
 
     # ── Usage gate ─────────────────────────────────────────────────────────────
     email_clean = email.strip().lower()
+    # Without an email there is no usage count, so a blank email used to mean unlimited free analyses.
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email_clean):
+        raise HTTPException(400, "A valid email is required")
     conn = get_db()
-    if email_clean:
-        user = get_or_create_user(conn, email_clean)
-        if not user_can_analyze(user):
-            conn.close()
-            raise HTTPException(402, "free_limit_reached")
+    user = get_or_create_user(conn, email_clean)
+    if not user_can_analyze(user):
+        conn.close()
+        raise HTTPException(402, "free_limit_reached")
     conn.close()
 
     session_id = str(uuid.uuid4())
@@ -1051,6 +1072,8 @@ def get_session(session_id: str):
 
 @app.delete("/sessions/{session_id}")
 def delete_session(session_id: str):
+    if not is_valid_session_id(session_id):
+        raise HTTPException(404, "Session not found")
     conn = get_db()
     conn.execute("DELETE FROM chat_messages WHERE session_id=?", (session_id,))
     conn.execute("DELETE FROM sessions WHERE id=?", (session_id,))

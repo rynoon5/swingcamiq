@@ -43,7 +43,10 @@ Get your key from https://console.anthropic.com
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-your-key-here
+export ADMIN_TOKEN=some-long-random-string   # required for /admin/* routes; unset = admin routes return 404
 ```
+
+Admin routes take the token as an `X-Admin-Token` header or `?token=` query parameter.
 
 To make it permanent, add that line to your `~/.zshrc` or `~/.bashrc`.
 
