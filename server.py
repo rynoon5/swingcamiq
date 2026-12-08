@@ -777,6 +777,21 @@ def find_motion_window(video_path: str) -> tuple[float, float]:
     return max(0.0, lo / MOTION_FPS - 0.3), min(duration, hi / MOTION_FPS + 0.5)
 
 
+def encode_replay_clip(video_path: str, start: float, end: float, out_path: Path) -> bool:
+    """Write [start, end] as a browser-safe H.264 mp4 (no audio, max 720 px tall). False, and no file, on failure."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    # -ss before -i is frame-accurate when re-encoding; phone HEVC .mov won't play in Chrome, so re-encode is required
+    proc = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", video_path,
+                           "-t", f"{max(end - start, 0.1):.3f}", "-an", "-c:v", "libx264", "-preset", "veryfast",
+                           "-crf", "23", "-vf", "scale=-2:'min(720,ih)'", "-pix_fmt", "yuv420p",
+                           "-movflags", "+faststart", str(out_path)], capture_output=True)
+    if proc.returncode != 0 or not out_path.exists() or out_path.stat().st_size == 0:
+        out_path.unlink(missing_ok=True)
+        print(f"Replay clip encode failed: {proc.stderr[-300:]!r}")
+        return False
+    return True
+
+
 # ── Frame extraction ───────────────────────────────────────────────────────────
 def extract_frames_ffmpeg(video_path: str, num_frames: int, session_id: str) -> tuple[list[str], list[str]]:
     """Extract evenly spaced frames. Returns (base64_list, url_list)."""
