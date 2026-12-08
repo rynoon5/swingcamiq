@@ -374,7 +374,6 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
     <input class="modal-input" type="email" id="modalEmail" placeholder="your@email.com" autocomplete="email"
       onkeydown="if(event.key==='Enter')submitEmailGate()">
     <button class="modal-submit" onclick="submitEmailGate()">Analyze My Swing →</button>
-    <button class="modal-skip" onclick="skipEmail()"></button>
     <div class="modal-fine">No spam. Unsubscribe any time.</div>
   </div>
 </div>
@@ -662,32 +661,23 @@ function startAnalysisFlow() {
 async function submitEmailGate() {
   const emailInput = document.getElementById('modalEmail');
   const val = emailInput.value.trim();
-  if (val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
     emailInput.style.borderColor = '#e74c3c';
     emailInput.focus();
     return;
   }
   emailInput.style.borderColor = '';
   pendingEmail = val;
-  if (val) localStorage.setItem('sciq_email', val);
+  localStorage.setItem('sciq_email', val);
   document.getElementById('emailModal').classList.add('hidden');
 
   // Check usage before proceeding
-  if (val) {
-    const usage = await checkUsage(val);
-    updateUsesBadge(usage.uses_remaining);
-    if (!usage.can_analyze) {
-      showPaywall(val);
-      return;
-    }
+  const usage = await checkUsage(val);
+  updateUsesBadge(usage.uses_remaining);
+  if (!usage.can_analyze) {
+    showPaywall(val);
+    return;
   }
-  runAnalysis();
-}
-
-function skipEmail() {
-  pendingEmail = '';
-  document.getElementById('emailModal').classList.add('hidden');
-  // Show paywall if they've somehow hit limit without email (edge case)
   runAnalysis();
 }
 
