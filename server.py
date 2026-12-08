@@ -793,29 +793,56 @@ def encode_replay_clip(video_path: str, start: float, end: float, out_path: Path
 
 
 # ── Frame extraction ───────────────────────────────────────────────────────────
-def extract_frames_ffmpeg(video_path: str, num_frames: int, session_id: str) -> tuple[list[str], list[str]]:
-    """Extract evenly spaced frames. Returns (base64_list, url_list)."""
+def even_times(start: float, end: float, n: int) -> list[float]:
+    """n times spread evenly over [start, end], both ends included."""
+    if n <= 1:
+        return [round((start + end) / 2, 3)] if n == 1 else []
+    return [round(start + (end - start) * i / (n - 1), 3) for i in range(n)]
 
-    duration = probe_duration(video_path)
 
-    start = duration * 0.05
-    end = duration * 0.95
-    interval = (end - start) / (num_frames - 1) if num_frames > 1 else 0
+def pick_frame_times(scores: list[float], fps: int, duration: float, n: int = 10) -> list[float]:
+    """Frame times packed around the fastest motion (downswing/impact), the rest over setup and finish."""
+    last = max(duration - 0.05, 0.0)
+    median = sorted(scores)[len(scores) // 2] if scores else 0.0
+    if not scores or max(scores) <= 1.5 * median:
+        return even_times(0.0, last, n)
 
-    # Create session frame directory
+    peak = max(scores)
+    lo = hi = scores.index(peak)
+    while lo > 0 and scores[lo - 1] >= 0.5 * peak:
+        lo -= 1
+    while hi < len(scores) - 1 and scores[hi + 1] >= 0.5 * peak:
+        hi += 1
+    peak_start, peak_end = lo / fps, hi / fps
+    if peak_end - peak_start < 0.2:
+        mid = (peak_start + peak_end) / 2
+        peak_start, peak_end = mid - 0.1, mid + 0.1
+    peak_start, peak_end = max(0.0, peak_start), min(last, peak_end)
+
+    k_peak = min(n, max(3, n * 4 // 10))
+    rest = n - k_peak
+    before, after = peak_start, last - peak_end
+    k_before = round(rest * before / (before + after)) if before + after > 0 else rest // 2
+    k_after = rest - k_before
+
+    times = even_times(peak_start, peak_end, k_peak)
+    times += [round(before * i / k_before, 3) for i in range(k_before)]
+    times += [round(peak_end + after * (i + 1) / k_after, 3) for i in range(k_after)]
+    return sorted(set(times))
+
+
+def extract_frames_ffmpeg(video_path: str, session_id: str, times: list[float]) -> tuple[list[str], list[str], list[float]]:
+    """JPEG frames at the given times. Returns (base64_list, url_list, times_list), always the same length:
+    a frame that fails to extract is dropped from all three so [Frame i/N] labels stay aligned."""
     session_frames_dir = FRAMES_DIR / session_id
     session_frames_dir.mkdir(parents=True, exist_ok=True)
 
-    frames_b64 = []
-    frame_urls = []
-
-    for i in range(num_frames):
-        timestamp = start + interval * i
+    frames_b64, frame_urls, frame_times = [], [], []
+    for i, t in enumerate(times):
         filename = f"frame_{i:03d}.jpg"
         out_path = session_frames_dir / filename
-
         result = subprocess.run([
-            "ffmpeg", "-ss", str(timestamp),
+            "ffmpeg", "-ss", str(t),
             "-i", video_path,
             "-vframes", "1",
             "-q:v", "3",
@@ -823,12 +850,12 @@ def extract_frames_ffmpeg(video_path: str, num_frames: int, session_id: str) -> 
             str(out_path), "-y"
         ], capture_output=True)
 
-        if out_path.exists():
-            with open(str(out_path), "rb") as f:
-                frames_b64.append(base64.b64encode(f.read()).decode())
+        if result.returncode == 0 and out_path.exists():
+            frames_b64.append(base64.b64encode(out_path.read_bytes()).decode())
             frame_urls.append(f"/frames/{session_id}/{filename}")
+            frame_times.append(t)
 
-    return frames_b64, frame_urls
+    return frames_b64, frame_urls, frame_times
 
 
 # ── Analyze endpoint ───────────────────────────────────────────────────────────
@@ -883,7 +910,10 @@ async def analyze_swing(
         tmp_path = tmp.name
 
     try:
-        frames_b64, frame_urls = extract_frames_ffmpeg(tmp_path, min(max(num_frames, 4), 12), session_id)
+        clip_duration = probe_duration(tmp_path)
+        frames_b64, frame_urls, _ = extract_frames_ffmpeg(
+            tmp_path, session_id,
+            even_times(clip_duration * 0.05, clip_duration * 0.95, min(max(num_frames, 4), 12)))
         if not frames_b64:
             raise HTTPException(500, "Could not extract frames from video. Is ffmpeg installed?")
 

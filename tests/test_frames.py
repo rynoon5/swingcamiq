@@ -1,5 +1,6 @@
 import json
 import subprocess
+import uuid
 
 import pytest
 
@@ -44,3 +45,33 @@ def test_encode_replay_clip_bad_input_returns_false(tmp_path):
     out = tmp_path / "swing.mp4"
     assert server.encode_replay_clip(str(bad), 0, 1, out) is False
     assert not out.exists()
+
+
+def test_pick_frame_times_packs_the_fast_part():
+    fps = 15
+    scores = [1.0] * 15 + [5.0] * 15 + [40.0] * 5 + [5.0] * 10   # 3 s clip, fast burst at 2.0-2.33 s
+    times = server.pick_frame_times(scores, fps, duration=3.0, n=10)
+    assert len(times) == 10 and times == sorted(times)
+    assert sum(1 for t in times if 2.0 <= t <= 2.34) >= 3
+    assert times[0] <= 0.3 and times[-1] >= 2.6          # address and finish still covered
+
+
+def test_pick_frame_times_flat_scores_spreads_evenly():
+    times = server.pick_frame_times([2.0] * 45, 15, duration=3.0, n=10)
+    gaps = [b - a for a, b in zip(times, times[1:])]
+    assert max(gaps) - min(gaps) < 0.1
+
+
+def test_extract_keeps_lists_aligned_when_a_frame_fails(synthetic_swing, monkeypatch):
+    real_run = subprocess.run
+
+    def flaky(cmd, *a, **k):
+        if cmd[0] == "ffmpeg" and cmd[2] == "1.0":       # the -ss value for the 2nd frame
+            return subprocess.CompletedProcess(cmd, 1)
+        return real_run(cmd, *a, **k)
+
+    monkeypatch.setattr(server.subprocess, "run", flaky)
+    sid = str(uuid.uuid4())
+    b64, urls, times = server.extract_frames_ffmpeg(str(synthetic_swing), sid, [0.5, 1.0, 2.5])
+    assert len(b64) == len(urls) == len(times) == 2
+    assert times == [0.5, 2.5]
