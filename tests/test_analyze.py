@@ -1,3 +1,5 @@
+import inspect
+import uuid
 from types import SimpleNamespace
 
 import pytest
@@ -48,7 +50,8 @@ def fake_claude(monkeypatch):
 
 def post_analyze(video_path):
     with open(video_path, "rb") as f:
-        return client.post("/analyze", data={"email": "golfer@example.com"},
+        # a fresh user each call: every email only gets 2 free analyses
+        return client.post("/analyze", data={"email": f"golfer-{uuid.uuid4().hex[:8]}@example.com"},
                            files={"video": ("swing.mp4", f.read(), "video/mp4")})
 
 
@@ -86,3 +89,25 @@ def test_prompt_and_schema_ask_for_frame_index():
     props = server.ANALYSIS_TOOL["input_schema"]["properties"]
     assert "frameIndex" in props["phases"]["items"]["required"]
     assert "frameIndex" in props["topPriority"]["required"]
+
+
+def test_analyze_no_clear_swing_samples_whole_clip_like_before(synthetic_swing, fake_claude, monkeypatch):
+    monkeypatch.setattr(server, "find_motion_window", lambda p: None)
+    body = post_analyze(synthetic_swing).json()
+    assert "videoUrl" not in body
+    times = body["frameTimes"]
+    assert len(times) == len(body["frameUrls"]) == 10
+    assert times[0] == pytest.approx(5.5 * 0.05, abs=0.01)
+    assert times[-1] == pytest.approx(5.5 * 0.95, abs=0.01)
+
+
+def test_analyze_runs_off_the_event_loop():
+    # A plain def handler runs in FastAPI's threadpool, so a slow ffmpeg/Claude call can't stall other requests
+    assert not inspect.iscoroutinefunction(server.analyze_swing)
+
+
+def test_prompt_forbids_naming_positions_the_frame_does_not_show():
+    # Ryan: when it says top, impact, finish, it MUST line up with the video or trust is lost
+    for text in (server.SYSTEM_PROMPT, server.ANALYSIS_TOOL["input_schema"]["properties"]["phases"]["items"]
+                 ["properties"]["name"]["description"]):
+        assert "Never label a frame as a position it does not clearly show" in text

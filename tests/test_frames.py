@@ -15,14 +15,8 @@ def test_motion_window_finds_the_swing(synthetic_swing):
     assert 3.4 <= end <= 4.3
 
 
-def test_motion_window_static_clip_falls_back_to_whole_clip(static_clip):
-    assert server.find_motion_window(str(static_clip)) == pytest.approx((0.0, 4.0), abs=0.1)
-
-
-def test_motion_window_caps_fallback_at_15s(monkeypatch, static_clip):
-    monkeypatch.setattr(server, "probe_duration", lambda p: 40.0)
-    monkeypatch.setattr(server, "motion_scores", lambda p, fps=15: [0.0] * 600)
-    assert server.find_motion_window(str(static_clip)) == (0.0, 15.0)
+def test_motion_window_static_clip_has_no_clear_swing(static_clip):
+    assert server.find_motion_window(str(static_clip)) is None
 
 
 def _probe(path):
@@ -120,9 +114,9 @@ def test_motion_window_finds_small_golfer(monkeypatch):
     assert 5.6 <= end <= 6.4
 
 
-def test_motion_window_noise_only_falls_back(monkeypatch):
+def test_motion_window_noise_only_has_no_clear_swing(monkeypatch):
     _fake_scores(monkeypatch, [0.7, 0.9, 0.6, 1.0] * 30, duration=8.0)
-    assert server.find_motion_window("x") == (0.0, 8.0)
+    assert server.find_motion_window("x") is None
 
 
 def test_motion_window_capped_around_peak(monkeypatch):
@@ -139,3 +133,24 @@ def test_motion_window_ignores_recording_start_spike(monkeypatch):
     _fake_scores(monkeypatch, scores, duration=len(scores) / 15)
     start, end = server.find_motion_window("x")
     assert 4.5 <= start <= 6.0 <= end <= 7.2
+
+
+def test_ffmpeg_timeouts_degrade_gracefully(monkeypatch, tmp_path):
+    def hang(cmd, *a, **k):
+        assert k.get("timeout"), f"no timeout on {cmd[0]}"
+        raise subprocess.TimeoutExpired(cmd, k["timeout"])
+    monkeypatch.setattr(server.subprocess, "run", hang)
+    assert server.probe_duration("x") == 5.0
+    assert server.motion_scores("x") == []
+    assert server.encode_replay_clip("x", 0, 1, tmp_path / "swing.mp4") is False
+    assert server.extract_frames_ffmpeg("x", str(uuid.uuid4()), [0.5]) == ([], [], [])
+
+
+def test_encode_replay_clip_caps_frame_rate(tmp_path):
+    src = tmp_path / "slowmo.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=320x240:r=240:d=1",
+                    "-c:v", "libx264", "-preset", "ultrafast", str(src)], check=True)
+    out = tmp_path / "swing.mp4"
+    assert server.encode_replay_clip(str(src), 0, 1, out)
+    num, den = _probe(out)["streams"][0]["r_frame_rate"].split("/")
+    assert int(num) / int(den) <= 120
