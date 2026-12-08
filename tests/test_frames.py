@@ -11,7 +11,7 @@ from conftest import client, server
 
 def test_motion_window_finds_the_swing(synthetic_swing):
     start, end = server.find_motion_window(str(synthetic_swing))
-    assert 1.4 <= start <= 2.1
+    assert 0.9 <= start <= 2.1
     assert 3.4 <= end <= 4.3
 
 
@@ -104,3 +104,38 @@ def test_sweep_old_clips_keeps_frames_and_new_clips():
     assert server.sweep_old_clips() == 1
     assert not p_old.exists() and p_new.exists()
     assert (server.FRAMES_DIR / old / "frame_000.jpg").exists()
+
+
+def _fake_scores(monkeypatch, scores, duration):
+    monkeypatch.setattr(server, "probe_duration", lambda p: duration)
+    monkeypatch.setattr(server, "motion_scores", lambda p, fps=15: scores)
+
+
+def test_motion_window_finds_small_golfer(monkeypatch):
+    # Real phone clip profile: golfer small in frame, noise ~0.7, swing burst ~1.8 around 5.3-5.6 s
+    scores = [0.7, 0.6, 0.8] * 26 + [1.0, 1.3, 1.6, 1.8, 1.7, 1.4] + [0.7, 0.6, 0.8] * 13
+    _fake_scores(monkeypatch, scores, duration=len(scores) / 15)
+    start, end = server.find_motion_window("x")
+    assert 4.0 <= start <= 5.0
+    assert 5.6 <= end <= 6.4
+
+
+def test_motion_window_noise_only_falls_back(monkeypatch):
+    _fake_scores(monkeypatch, [0.7, 0.9, 0.6, 1.0] * 30, duration=8.0)
+    assert server.find_motion_window("x") == (0.0, 8.0)
+
+
+def test_motion_window_capped_around_peak(monkeypatch):
+    # Busy stretch 4-8 s (waggles, walking in), clear peak at 6.0 s: keep 2.5 s before, 1.5 s after
+    scores = [2.0] * 60 + [10.0] * 30 + [25.0] + [10.0] * 29 + [2.0] * 60
+    _fake_scores(monkeypatch, scores, duration=12.0)
+    start, end = server.find_motion_window("x")
+    assert start >= 6.0 - 2.5 - 0.01 and end <= 6.0 + 1.5 + 0.01
+
+
+def test_motion_window_ignores_recording_start_spike(monkeypatch):
+    # Snapchat-style overlay pops in on frame 1; the real swing is the burst at ~6 s
+    scores = [0.0, 10.0, 4.0] + [1.0] * 87 + [2.0, 3.0, 3.3, 3.0, 2.0] + [1.0] * 60
+    _fake_scores(monkeypatch, scores, duration=len(scores) / 15)
+    start, end = server.find_motion_window("x")
+    assert 4.5 <= start <= 6.0 <= end <= 7.2

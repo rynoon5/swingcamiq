@@ -548,7 +548,7 @@ Your job is to analyze golf swing images and give feedback that is:
 - CALIBRATED — adjust both your grading standard and your focus based on the golfer's club and skill level (see below). The same visual flaw means something different on a driver than a wedge, and for a beginner than a scratch player.
 
 READING THE FRAMES — IMPORTANT:
-You are given a chronological sequence of frames spanning address to finish, evenly spaced in TIME (not in swing phase). They are NOT pre-labeled with phase names. Do not assume frame position tells you the phase — a golfer with a slow backswing and fast downswing will have "the top" appear in a different frame than one with even tempo, and this ratio itself varies by club (wedge swings often have more even tempo; driver swings often have a longer backswing-to-downswing ratio). Look at each frame and determine for yourself what position the golfer is actually in — club position, body rotation, weight distribution — rather than trusting where it falls in the sequence. Identify and name the phases based on what you observe.
+You are given a chronological sequence of frames spanning address to finish. The frames are taken from the swing itself and are packed more tightly around the fastest part of the motion, so they are not evenly spaced in time. They are NOT pre-labeled with phase names. Do not assume frame position tells you the phase — tempo varies by golfer and by club (wedge swings often have more even tempo; driver swings often have a longer backswing-to-downswing ratio). Look at each frame and determine for yourself what position the golfer is actually in — club position, body rotation, weight distribution — rather than trusting where it falls in the sequence. Identify and name the phases based on what you observe. For every phase and for topPriority, set frameIndex to the number of the single frame (from its [Frame i/N] label) that best shows what you are describing.
 
 CLUB-SPECIFIC CALIBRATION:
 The golfer will tell you which club they hit. Correct technique differs meaningfully by club — do not grade a driver swing and a wedge swing against the same checklist. Use this as your baseline, then adjust for what's actually being asked of that club:
@@ -726,14 +726,16 @@ RESPONSE FORMAT — return only valid JSON, no markdown, no preamble:
       "whatISee": string (plain language, 1-2 sentences, what's literally happening),
       "whyItMatters": string (1 sentence — why this affects the shot),
       "fix": string (specific actionable fix in plain language),
-      "feelCue": string (a short, memorable feel cue they can use on the range)
+      "feelCue": string (a short, memorable feel cue they can use on the range),
+      "frameIndex": integer (1-based, the [Frame i/N] that best shows this phase)
     }
   ],
   "topPriority": {
     "fault": string (the single most important thing to fix, prioritized per the SKILL-LEVEL CALIBRATION above),
     "why": string (why this one first — 1-2 sentences),
     "drill": string (specific drill with exact steps — be concrete, not vague),
-    "feelCue": string (the one thing to feel)
+    "feelCue": string (the one thing to feel),
+    "frameIndex": integer (1-based, the [Frame i/N] that best shows this fault)
   },
   "strengths": string[] (2-3 genuine positives — find something real, golfers need encouragement),
   "encouragement": string (1-2 sentences of genuine, specific encouragement to close the analysis)
@@ -778,23 +780,33 @@ def motion_scores(video_path: str, fps: int = MOTION_FPS) -> list[float]:
 
 
 def find_motion_window(video_path: str) -> tuple[float, float]:
-    """(start_s, end_s) around the swing, padded 0.3 s before / 0.5 s after. Whole clip (max 15 s) if no clear swing."""
+    """(start_s, end_s) around the swing, padded 1.0 s before / 0.5 s after. Whole clip (max 15 s) if no clear swing."""
     duration = probe_duration(video_path)
     scores = motion_scores(video_path)
     fallback = (0.0, min(duration, 15.0))
     if not scores:
         return fallback
+    # Nobody swings in the first 1/3 s of a recording; app overlays and exposure changes spike there
+    skip = MOTION_FPS // 3
+    scores = [0.0] * min(skip, len(scores)) + scores[skip:]
     baseline = sorted(scores)[len(scores) // 2]
     peak = max(scores)
-    if peak < baseline * 3 + 2:
+    # A golfer is small in a phone frame: a real swing only lifts whole-frame motion ~2-3x over noise
+    if peak < baseline * 1.8 + 0.3:
         return fallback
     cutoff = baseline + 0.15 * (peak - baseline)
-    lo = hi = scores.index(peak)
+    peak_i = scores.index(peak)
+    lo = hi = peak_i
     while lo > 0 and scores[lo - 1] > cutoff:
         lo -= 1
     while hi < len(scores) - 1 and scores[hi + 1] > cutoff:
         hi += 1
-    return max(0.0, lo / MOTION_FPS - 0.3), min(duration, hi / MOTION_FPS + 0.5)
+    # The peak is the downswing: a swing never needs more than ~2.5 s before it or ~1.5 s after
+    peak_t = peak_i / MOTION_FPS
+    # Slow backswings barely register as whole-frame motion, so lead in a full second to catch address
+    start = max(0.0, lo / MOTION_FPS - 1.0, peak_t - 2.5)
+    end = min(duration, hi / MOTION_FPS + 0.5, peak_t + 1.5)
+    return start, end
 
 
 def encode_replay_clip(video_path: str, start: float, end: float, out_path: Path) -> bool:
@@ -851,6 +863,24 @@ def pick_frame_times(scores: list[float], fps: int, duration: float, n: int = 10
     return sorted(set(times))
 
 
+FRAME_COUNT = 10
+
+
+def clamp_frame_indexes(result: dict, n: int) -> dict:
+    """Force every phase's and topPriority's frameIndex into 1..n (missing or non-int -> 1), so the UI never
+    points at a frame that doesn't exist."""
+    items = list(result.get("phases") or [])
+    if isinstance(result.get("topPriority"), dict):
+        items.append(result["topPriority"])
+    for item in items:
+        raw = item.get("frameIndex")
+        fixed = min(max(raw, 1), n) if type(raw) is int else 1
+        if fixed != raw:
+            print(f"frameIndex {raw!r} clamped to {fixed} (n={n})")
+        item["frameIndex"] = fixed
+    return result
+
+
 def extract_frames_ffmpeg(video_path: str, session_id: str, times: list[float]) -> tuple[list[str], list[str], list[float]]:
     """JPEG frames at the given times. Returns (base64_list, url_list, times_list), always the same length:
     a frame that fails to extract is dropped from all three so [Frame i/N] labels stay aligned."""
@@ -876,6 +906,91 @@ def extract_frames_ffmpeg(video_path: str, session_id: str, times: list[float]) 
             frame_times.append(t)
 
     return frames_b64, frame_urls, frame_times
+
+
+ANALYSIS_TOOL = {
+    "name": "submit_swing_analysis",
+    "description": "Submit the completed golf swing analysis. Fill every field per the coaching, calibration, and formatting guidance in the system prompt.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "overallScore": {
+                "type": "number",
+                "description": "0-100, curved to the golfer's self-reported skill level"
+            },
+            "overallRating": {
+                "type": "string",
+                "enum": ["Tour Ready", "Solid Amateur", "Good Club Golfer", "Developing", "Beginner"]
+            },
+            "handicapEstimate": {
+                "type": "string",
+                "description": "Honest handicap estimate, e.g. '5-12' or '18-25' or '30+'"
+            },
+            "headline": {
+                "type": "string",
+                "description": "One punchy sentence summarizing the swing"
+            },
+            "missExplanation": {
+                "type": "string",
+                "description": "Plain-language explanation of how the reported miss connects to what is seen, 2-3 sentences"
+            },
+            "phases": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": "string",
+                            "description": "Phase name based on what is actually observed in the frame, not position-based"
+                        },
+                        "emoji": {"type": "string"},
+                        "rating": {
+                            "type": "string",
+                            "enum": ["great", "solid", "needs-work", "fix-first"]
+                        },
+                        "whatISee": {"type": "string"},
+                        "whyItMatters": {"type": "string"},
+                        "fix": {"type": "string"},
+                        "feelCue": {"type": "string"},
+                        "frameIndex": {
+                            "type": "integer", "minimum": 1,
+                            "description": "Number of the single frame ([Frame i/N]) that best shows this phase"
+                        }
+                    },
+                    "required": ["name", "emoji", "rating", "whatISee", "whyItMatters", "fix", "feelCue", "frameIndex"]
+                }
+            },
+            "topPriority": {
+                "type": "object",
+                "properties": {
+                    "fault": {"type": "string"},
+                    "why": {"type": "string"},
+                    "drill": {
+                        "type": "string",
+                        "description": "Specific drill with exact steps, pulled from the DRILL LIBRARY matching the fault and club"
+                    },
+                    "feelCue": {"type": "string"},
+                    "frameIndex": {
+                        "type": "integer", "minimum": 1,
+                        "description": "Number of the single frame ([Frame i/N]) that best shows this fault"
+                    }
+                },
+                "required": ["fault", "why", "drill", "feelCue", "frameIndex"]
+            },
+            "strengths": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "2-3 genuine positives"
+            },
+            "encouragement": {
+                "type": "string",
+                "description": "1-2 sentences of genuine, specific encouragement"
+            }
+        },
+        "required": ["overallScore", "overallRating", "handicapEstimate", "headline",
+                     "missExplanation", "phases", "topPriority", "strengths", "encouragement"]
+    }
+}
 
 
 # ── Analyze endpoint ───────────────────────────────────────────────────────────
@@ -930,10 +1045,20 @@ async def analyze_swing(
         tmp_path = tmp.name
 
     try:
-        clip_duration = probe_duration(tmp_path)
-        frames_b64, frame_urls, _ = extract_frames_ffmpeg(
-            tmp_path, session_id,
-            even_times(clip_duration * 0.05, clip_duration * 0.95, min(max(num_frames, 4), 12)))
+        # num_frames is still accepted from older clients but ignored: frames are picked around the swing
+        sweep_old_clips()
+        start, end = find_motion_window(tmp_path)
+        clip_path = FRAMES_DIR / session_id / "swing.mp4"
+        has_clip = encode_replay_clip(tmp_path, start, end, clip_path)
+        if has_clip:
+            # Frames come from the clip itself, so their times are already relative to the replay video
+            times = pick_frame_times(motion_scores(str(clip_path)), MOTION_FPS,
+                                     probe_duration(str(clip_path)), FRAME_COUNT)
+            frame_source = str(clip_path)
+        else:
+            times = even_times(start, max(start, end - 0.05), FRAME_COUNT)
+            frame_source = tmp_path
+        frames_b64, frame_urls, frame_times = extract_frames_ffmpeg(frame_source, session_id, times)
         if not frames_b64:
             raise HTTPException(500, "Could not extract frames from video. Is ffmpeg installed?")
 
@@ -948,7 +1073,7 @@ Camera angle: {camera_angle}
 Club type: {club_type}
 Self-reported skill level: {skill_level}{miss_context}
 
-I'm providing {len(frames_b64)} frames extracted at evenly-spaced TIME intervals across the swing (chronological order, address to finish). These are NOT labeled by swing phase — figure out what phase each frame shows from what you actually see (club position, body rotation, weight distribution), not from its position in the sequence. Tempo varies by golfer and by club, so don't assume frame N is always "the top" or "impact."
+I'm providing {len(frames_b64)} frames in chronological order, address to finish. The frames are taken from the swing itself and are packed more tightly around the fastest part of the motion, so they are not evenly spaced in time. Work out which position each frame shows from what you see (club position, body rotation, weight distribution), not from its position in the sequence. For every phase and for topPriority, set frameIndex to the number of the single frame (from its [Frame i/N] label) that best shows what you are describing.
 
 Relevant drills for this club and miss pattern (use these — don't invent different ones unless none of these fit):
 {build_drill_library_text(club_type, common_miss)}
@@ -966,82 +1091,6 @@ Analyze everything you can see and return the JSON analysis."""
                 "type": "text",
                 "text": f"[Frame {i+1}/{len(frames_b64)}]"
             })
-
-        ANALYSIS_TOOL = {
-            "name": "submit_swing_analysis",
-            "description": "Submit the completed golf swing analysis. Fill every field per the coaching, calibration, and formatting guidance in the system prompt.",
-            "input_schema": {
-                "type": "object",
-                "properties": {
-                    "overallScore": {
-                        "type": "number",
-                        "description": "0-100, curved to the golfer's self-reported skill level"
-                    },
-                    "overallRating": {
-                        "type": "string",
-                        "enum": ["Tour Ready", "Solid Amateur", "Good Club Golfer", "Developing", "Beginner"]
-                    },
-                    "handicapEstimate": {
-                        "type": "string",
-                        "description": "Honest handicap estimate, e.g. '5-12' or '18-25' or '30+'"
-                    },
-                    "headline": {
-                        "type": "string",
-                        "description": "One punchy sentence summarizing the swing"
-                    },
-                    "missExplanation": {
-                        "type": "string",
-                        "description": "Plain-language explanation of how the reported miss connects to what is seen, 2-3 sentences"
-                    },
-                    "phases": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "name": {
-                                    "type": "string",
-                                    "description": "Phase name based on what is actually observed in the frame, not position-based"
-                                },
-                                "emoji": {"type": "string"},
-                                "rating": {
-                                    "type": "string",
-                                    "enum": ["great", "solid", "needs-work", "fix-first"]
-                                },
-                                "whatISee": {"type": "string"},
-                                "whyItMatters": {"type": "string"},
-                                "fix": {"type": "string"},
-                                "feelCue": {"type": "string"}
-                            },
-                            "required": ["name", "emoji", "rating", "whatISee", "whyItMatters", "fix", "feelCue"]
-                        }
-                    },
-                    "topPriority": {
-                        "type": "object",
-                        "properties": {
-                            "fault": {"type": "string"},
-                            "why": {"type": "string"},
-                            "drill": {
-                                "type": "string",
-                                "description": "Specific drill with exact steps, pulled from the DRILL LIBRARY matching the fault and club"
-                            },
-                            "feelCue": {"type": "string"}
-                        },
-                        "required": ["fault", "why", "drill", "feelCue"]
-                    },
-                    "strengths": {
-                        "type": "array",
-                        "items": {"type": "string"},
-                        "description": "2-3 genuine positives"
-                    },
-                    "encouragement": {
-                        "type": "string",
-                        "description": "1-2 sentences of genuine, specific encouragement"
-                    }
-                },
-                "required": ["overallScore", "overallRating", "handicapEstimate", "headline",
-                             "missExplanation", "phases", "topPriority", "strengths", "encouragement"]
-            }
-        }
 
         client = anthropic.Anthropic(api_key=api_key, max_retries=3)
         response = client.messages.create(
@@ -1061,14 +1110,13 @@ Analyze everything you can see and return the JSON analysis."""
         if tool_block is None:
             raise HTTPException(500, "Analysis response did not include structured output")
 
-        result = tool_block.input
+        result = clamp_frame_indexes(tool_block.input, len(frames_b64))
         result["framesExtracted"] = len(frames_b64)
         result["frameUrls"] = frame_urls
+        result["frameTimes"] = frame_times
         result["sessionId"] = session_id
-
-        # Build phase labels mapping
-        phase_labels_map = [f"Frame {i+1}" for i in range(len(frame_urls))]
-        result["frameLabels"] = phase_labels_map
+        if has_clip:
+            result["videoUrl"] = f"/frames/{session_id}/swing.mp4"
 
         # Persist session to DB
         conn = get_db()
