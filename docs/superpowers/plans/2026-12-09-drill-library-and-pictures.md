@@ -349,7 +349,7 @@ the renderer.
 **Files:**
 - Modify: `static/index.html` (load `mannequin.js`, fetch `drills.json` once, add the drill block in both #1 fix
   renders)
-- Modify: `static/sw.js` (bump `CACHE` to `swingcamiq-v5`, and add `/static/mannequin.js` and `/static/drills.json` to
+- Modify: `static/sw.js` (bump `CACHE` to `swingcamiq-v6`, and add `/static/mannequin.js` and `/static/drills.json` to
   `STATIC`)
 - Test: `tests/test_page.py`, `tests/test_sw.py`
 
@@ -363,7 +363,7 @@ the renderer.
     falling back to `detectedAngle` and then `drill.angle`.
   - `test_unknown_drill_id_falls_back` (Review Focus 4): the page builds a JS map `DRILLS_BY_ID` from the fetched
     JSON. `fn_body("drillPicture")` returns `''` when the id is missing from that map, or the drill has no `poses`.
-  - `test_sw_caches_renderer`: `sw.js` has `swingcamiq-v5`, `mannequin.js` and `drills.json`.
+  - `test_sw_caches_renderer`: `sw.js` has `swingcamiq-v6`, `mannequin.js` and `drills.json`.
 - [ ] **Step 2: Run them** with `python -m pytest tests/test_page.py tests/test_sw.py -q`. Expected: FAIL.
 - [ ] **Step 3: Implement.**
   - **`drillPicture(r, session)`:** returns a placeholder `<div class="drill-pic" data-drill=...>`, or `''`.
