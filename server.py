@@ -8,11 +8,12 @@ import uuid
 import sqlite3
 from datetime import datetime
 from pathlib import Path
-from fastapi import FastAPI, File, UploadFile, Form, HTTPException
+from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 import anthropic
+import stripe
 
 app = FastAPI(title="SwingCamIQ API")
 
@@ -187,6 +188,13 @@ def init_db():
             plan_interest TEXT,
             created_at TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS payments (
+            session_id TEXT PRIMARY KEY,
+            email TEXT NOT NULL,
+            plan TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
     """)
     conn.commit()
     conn.close()
@@ -207,15 +215,90 @@ def get_or_create_user(conn, email: str) -> dict:
         row = conn.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
     return dict(row)
 
+SUBSCRIPTION_PLANS = ("monthly", "annual")
+
 def user_can_analyze(user: dict) -> bool:
-    if user["plan"] in ("pack", "monthly", "annual"):
+    if user["plan"] in SUBSCRIPTION_PLANS:
         return True
+    # free and pack both count down: a 3-Pack raises the limit by 3
     return user["free_uses_used"] < user["free_uses_limit"]
 
 def uses_remaining(user: dict) -> int:
-    if user["plan"] in ("pack", "monthly", "annual"):
+    if user["plan"] in SUBSCRIPTION_PLANS:
         return 999
     return max(0, user["free_uses_limit"] - user["free_uses_used"])
+
+
+# ── Stripe checkout ────────────────────────────────────────────────────────────
+# Restored after it was accidentally deleted in bf9f75a (2026-06-05). Unlike the old version, the plan and
+# email come only from Stripe's own record of the payment, each payment is granted once, and there is no
+# unverified webhook.
+stripe.api_key = os.environ.get("STRIPE_SECRET_KEY", "")
+STRIPE_PRICE_IDS = {
+    "pack": os.environ.get("STRIPE_PRICE_PACK", ""),
+    "monthly": os.environ.get("STRIPE_PRICE_MONTHLY", ""),
+    "annual": os.environ.get("STRIPE_PRICE_ANNUAL", ""),
+}
+PACK_SIZE = 3
+
+
+def apply_payment(conn, session_id: str, email: str, plan: str) -> bool:
+    """Grant a paid plan once per Checkout Session. Returns False if this session was already applied."""
+    cur = conn.execute("INSERT OR IGNORE INTO payments (session_id, email, plan, created_at) VALUES (?,?,?,?)",
+                       (session_id, email, plan, datetime.utcnow().isoformat()))
+    if cur.rowcount == 0:
+        return False
+    user = get_or_create_user(conn, email)
+    now = datetime.utcnow().isoformat()
+    if plan in SUBSCRIPTION_PLANS:
+        conn.execute("UPDATE users SET plan=?, plan_activated_at=? WHERE email=?", (plan, now, email))
+    elif user["plan"] not in SUBSCRIPTION_PLANS:  # a pack never downgrades a subscriber
+        new_limit = max(user["free_uses_limit"], user["free_uses_used"]) + PACK_SIZE
+        conn.execute("UPDATE users SET plan='pack', free_uses_limit=?, plan_activated_at=? WHERE email=?",
+                     (new_limit, now, email))
+    conn.commit()
+    return True
+
+
+@app.post("/create-checkout-session")
+def create_checkout_session(body: dict, request: Request):
+    email = str(body.get("email", "")).strip().lower()
+    plan = str(body.get("plan", "")).strip()
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        raise HTTPException(400, "A valid email is required")
+    if plan not in STRIPE_PRICE_IDS:
+        raise HTTPException(400, "Invalid plan")
+    host = request.headers.get("host", "swingcamiq.com")
+    scheme = "http" if host.startswith(("localhost", "127.0.0.1", "testserver")) else "https"
+    base = f"{scheme}://{host}"
+    session = stripe.checkout.Session.create(
+        mode="subscription" if plan in SUBSCRIPTION_PLANS else "payment",
+        customer_email=email,
+        line_items=[{"price": STRIPE_PRICE_IDS[plan], "quantity": 1}],
+        success_url=f"{base}/payment-success?session_id={{CHECKOUT_SESSION_ID}}",
+        cancel_url=f"{base}/?cancelled=1",
+        metadata={"email": email, "plan": plan},
+    )
+    return {"url": session.url}
+
+
+@app.get("/payment-success")
+def payment_success(session_id: str):
+    """Stripe sends the golfer here after paying. Unlock only what Stripe confirms was paid."""
+    try:
+        session = stripe.checkout.Session.retrieve(session_id)
+    except stripe.StripeError as e:
+        print(f"Payment success lookup failed for {session_id}: {e}")
+        return RedirectResponse("/?paid=0", status_code=303)
+    meta = session.metadata or {}
+    email, plan = meta.get("email", ""), meta.get("plan", "")
+    paid = session.status == "complete" and session.payment_status in ("paid", "no_payment_required")
+    if not paid or not email or plan not in STRIPE_PRICE_IDS:
+        return RedirectResponse("/?paid=0", status_code=303)
+    conn = get_db()
+    apply_payment(conn, session.id, email, plan)
+    conn.close()
+    return RedirectResponse("/?paid=1", status_code=303)
 
 
 # ── Static files ───────────────────────────────────────────────────────────────
@@ -976,7 +1059,7 @@ Analyze everything you can see and return the JSON analysis."""
         # Decrement free uses if on free plan
         if email_clean:
             user_row = conn.execute("SELECT * FROM users WHERE email=?", (email_clean,)).fetchone()
-            if user_row and dict(user_row)["plan"] == "free":
+            if user_row and dict(user_row)["plan"] in ("free", "pack"):
                 conn.execute(
                     "UPDATE users SET free_uses_used = free_uses_used + 1 WHERE email=?",
                     (email_clean,)
