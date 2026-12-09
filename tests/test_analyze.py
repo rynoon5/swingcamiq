@@ -26,6 +26,7 @@ class FakeClaude:
     def __init__(self):
         self.calls = []
         self.messages = self
+        self.extra = {}  # merged into the analysis result, e.g. {"fixCheck": {...}}
         self.locator_answer = None  # None: the locator call returns no tool block, so the motion window is used
 
     def __call__(self, *a, **k):  # stands in for anthropic.Anthropic(...)
@@ -36,9 +37,10 @@ class FakeClaude:
         if kwargs["tools"][0]["name"] == "locate_swing":
             blocks = [SimpleNamespace(type="tool_use", input=self.locator_answer)] if self.locator_answer else []
             return SimpleNamespace(content=blocks, stop_reason="tool_use" if blocks else "end_turn")
-        return SimpleNamespace(content=[SimpleNamespace(type="tool_use", input=dict(FAKE_RESULT,
-                               phases=[dict(p) for p in FAKE_RESULT["phases"]],
-                               topPriority=dict(FAKE_RESULT["topPriority"])))])
+        out = dict(FAKE_RESULT, phases=[dict(p) for p in FAKE_RESULT["phases"]],
+                   topPriority=dict(FAKE_RESULT["topPriority"]))
+        out.update(self.extra)
+        return SimpleNamespace(content=[SimpleNamespace(type="tool_use", input=out)])
 
     def last_user_text(self):
         return " ".join(b["text"] for b in self.calls[-1]["messages"][0]["content"] if b["type"] == "text")

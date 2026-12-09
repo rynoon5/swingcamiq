@@ -7,7 +7,8 @@ import re
 import uuid
 import secrets
 import sqlite3
-from datetime import datetime
+import shutil
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -200,6 +201,12 @@ def init_db():
             created_at TEXT NOT NULL
         );
     """)
+    # Production already has the table, so new columns are added one by one; "duplicate column" means done.
+    for col in ("fix_verdict", "fix_of_session", "fix_origin_session"):
+        try:
+            conn.execute(f"ALTER TABLE sessions ADD COLUMN {col} TEXT")
+        except sqlite3.OperationalError:
+            pass
     conn.commit()
     conn.close()
 
@@ -823,6 +830,8 @@ RESPONSE FORMAT — return only valid JSON, no markdown, no preamble:
     "feelCue": string (the one thing to feel),
     "frameIndex": integer (1-based, the [Frame i/N] that best shows this fault)
   },
+  "fixCheck": {"verdict": "fixed" | "getting-there" | "not-yet" | "cant-check", "reason": string, "frameIndex": integer} (ONLY when asked to judge the fix the golfer is working on; otherwise leave it out),
+  "alsoNoticed": string[] (optional — other faults you see while the golfer keeps working on a carried fix; they never replace topPriority),
   "strengths": string[] (2-3 genuine positives — find something real, golfers need encouragement),
   "encouragement": string (1-2 sentences of genuine, specific encouragement to close the analysis)
 }"""
@@ -1113,6 +1122,65 @@ def extract_frames_ffmpeg(video_path: str, session_id: str, times: list[float]) 
     return frames_b64, frame_urls, frame_times
 
 
+FIX_VERDICTS = ("fixed", "getting-there", "not-yet", "cant-check")
+
+
+def fix_prompt_text(ctx: "dict | None", no_full_swing: bool, has_prev_frame: bool) -> str:
+    """Prompt lines about the fix the golfer is working on. Empty for a first swing or a putt."""
+    if ctx is None:
+        return ""
+    lines = [f"\n\nThis golfer is working on: {ctx['fault']}. Why: {ctx['why']} Drill: {ctx['drill']} "
+             f"Feel cue: {ctx['feel_cue']}"]
+    if not ctx["judgeable"] or no_full_swing:
+        why = ("no full swing was found" if ctx["judgeable"] else
+               "it was first seen on a video with an unknown camera angle" if ctx.get("reanchor") else
+               "it can't be judged from this angle")
+        lines.append(f"This fix can't be checked on this swing because {why}; keep it as topPriority (same "
+                     "fault) and do not return fixCheck. Put other faults you see in alsoNoticed.")
+    else:
+        lines.append(("The previous swing's frame showing it is the image labelled [Previous swing]. "
+                      if has_prev_frame else "")
+                     + "Judge today's swing on this fault and return fixCheck: fixed / getting-there / not-yet, "
+                     "or cant-check if no frame shows the position. If not fixed, keep this fault as topPriority "
+                     "(you may give a new drill or feel cue). If fixed, choose a new topPriority as usual. Put "
+                     "other faults in alsoNoticed.")
+    return "\n".join(lines)
+
+
+def apply_fix_rules(result: dict, ctx: "dict | None", today_angle: str, no_full_swing: bool,
+                    session_id: str, n_frames: int) -> "tuple[str | None, str | None]":
+    """Apply the carry rules to the coach's answer. Returns (fix_verdict, fix_origin_session)."""
+    model_check = result.pop("fixCheck", None)
+    if ctx is None:
+        return None, session_id
+    top = result.setdefault("topPriority", {})
+
+    def keep_carried():
+        top["fault"], top["why"] = ctx["fault"], ctx["why"]
+
+    if ctx.get("reanchor"):
+        keep_carried()
+        return None, session_id  # today's known angle becomes the fix's angle
+    if not ctx["judgeable"]:
+        keep_carried()
+        result["fixPending"] = {"fault": ctx["fault"], "angle": ctx["origin_angle"]}
+        return None, ctx["origin_id"]
+    mc = model_check if isinstance(model_check, dict) else {}
+    verdict = mc.get("verdict") if mc.get("verdict") in FIX_VERDICTS else "cant-check"
+    reason = mc.get("reason") or "We couldn't see that position clearly on this swing."
+    if no_full_swing:
+        verdict, reason = "cant-check", "We couldn't see a full swing in this video, so we couldn't check your fix."
+    try:
+        idx = min(max(int(mc.get("frameIndex", 1)), 1), n_frames)
+    except (TypeError, ValueError):
+        idx = 1
+    result["fixCheck"] = {"verdict": verdict, "reason": reason, "fault": ctx["fault"], "frameIndex": idx}
+    if verdict == "fixed":
+        return verdict, session_id
+    keep_carried()
+    return verdict, ctx["origin_id"]
+
+
 ANALYSIS_TOOL = {
     "name": "submit_swing_analysis",
     "description": "Submit the completed golf swing analysis. Fill every field per the coaching, calibration, and formatting guidance in the system prompt.",
@@ -1181,6 +1249,22 @@ ANALYSIS_TOOL = {
                     }
                 },
                 "required": ["fault", "why", "drill", "feelCue", "frameIndex"]
+            },
+            "fixCheck": {
+                "type": "object",
+                "description": "Only when the prompt asks you to judge the fix the golfer is working on",
+                "properties": {
+                    "verdict": {"type": "string", "enum": list(FIX_VERDICTS)},
+                    "reason": {"type": "string", "description": "One plain-language sentence"},
+                    "frameIndex": {"type": "integer", "minimum": 1,
+                                   "description": "Today's [Frame i/N] that best shows the same position"}
+                },
+                "required": ["verdict", "reason", "frameIndex"]
+            },
+            "alsoNoticed": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Other faults you see while the golfer keeps working on a carried fix"
             },
             "strengths": {
                 "type": "array",
@@ -1281,6 +1365,12 @@ def analyze_swing(
                       "the swing or end before it). Describe only what the frames show, and do not call any frame "
                       "Top, Impact or Finish unless it clearly shows that position.") if no_full_swing else ""
         miss_context = f"\nCommon miss/ball flight reported by {name}: {common_miss}" if common_miss.strip() else ""
+        conn = get_db()
+        fix_ctx = find_fix_context(conn, email_clean, camera_angle, club_type)
+        conn.close()
+        prev_frame = fix_ctx["compare_frame_path"] if fix_ctx else None
+        show_prev = bool(prev_frame) and fix_ctx["judgeable"] and not no_full_swing
+        fix_note = fix_prompt_text(fix_ctx, no_full_swing, show_prev)
 
         content_blocks = [
             {
@@ -1295,7 +1385,7 @@ I'm providing {len(frames_b64)} frames in chronological order, address to finish
 Relevant drills for this club and miss pattern (use these — don't invent different ones unless none of these fit):
 {build_drill_library_text(club_type, common_miss)}
 
-Analyze everything you can see and return the JSON analysis.{swing_note}"""
+Analyze everything you can see and return the JSON analysis.{swing_note}{fix_note}"""
             }
         ]
 
@@ -1308,6 +1398,10 @@ Analyze everything you can see and return the JSON analysis.{swing_note}"""
                 "type": "text",
                 "text": f"[Frame {i+1}/{len(frames_b64)}]"
             })
+        if show_prev:
+            content_blocks.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
+                                   "data": base64.b64encode(prev_frame.read_bytes()).decode()}})
+            content_blocks.append({"type": "text", "text": "[Previous swing]"})
 
         client = anthropic.Anthropic(api_key=api_key, max_retries=3)
         response = client.messages.create(
@@ -1328,6 +1422,25 @@ Analyze everything you can see and return the JSON analysis.{swing_note}"""
             raise HTTPException(500, "Analysis response did not include structured output")
 
         result = clamp_frame_indexes(tool_block.input, len(frames_b64))
+        fix_verdict, fix_origin = apply_fix_rules(result, fix_ctx, camera_angle, no_full_swing,
+                                                  session_id, len(frames_b64))
+        if club_type == "putter":
+            fix_origin = None
+        fix_of = fix_ctx["compare_session_id"] if fix_verdict else None
+        conn_best = get_db()
+        best = conn_best.execute("SELECT MAX(overall_score) FROM sessions WHERE email=? AND club_type=?",
+                                 (email_clean, club_type)).fetchone()[0]
+        conn_best.close()
+        score = result.get("overallScore")
+        if best is not None and isinstance(score, (int, float)) and score > best:
+            result["newBest"] = {"club": club_type, "score": score, "previous": best}
+        if prev_frame and fix_ctx:
+            # Copied so the comparison survives the earlier swing being deleted
+            try:
+                shutil.copyfile(prev_frame, FRAMES_DIR / session_id / "prev_fix.jpg")
+                result["previousFrameUrl"] = f"/frames/{session_id}/prev_fix.jpg"
+            except OSError:
+                pass  # the earlier swing was deleted meanwhile; keep the paid analysis, skip the picture
         result["framesExtracted"] = len(frames_b64)
         result["frameUrls"] = frame_urls
         result["frameTimes"] = frame_times
@@ -1343,8 +1456,8 @@ Analyze everything you can see and return the JSON analysis.{swing_note}"""
             INSERT INTO sessions
               (id, created_at, golfer_name, skill_level, club_type, camera_angle,
                common_miss, overall_score, overall_rating, handicap_estimate,
-               headline, full_result, frame_count, email)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+               headline, full_result, frame_count, email, fix_verdict, fix_of_session, fix_origin_session)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """, (
             session_id,
             datetime.utcnow().isoformat(),
@@ -1359,7 +1472,10 @@ Analyze everything you can see and return the JSON analysis.{swing_note}"""
             result.get("headline"),
             json.dumps(result),
             len(frames_b64),
-            email.strip(),
+            email_clean,
+            fix_verdict,
+            fix_of,
+            fix_origin,
         ))
         conn.commit()
 
@@ -1418,13 +1534,108 @@ def list_sessions(email: str = ""):
         rows = conn.execute("""
             SELECT id, created_at, golfer_name, club_type, camera_angle,
                    overall_score, overall_rating, headline, frame_count,
-                   json_extract(full_result, '$.topPriority.fault') AS top_fix
+                   json_extract(full_result, '$.topPriority.fault') AS top_fix, fix_verdict
             FROM sessions WHERE email=? ORDER BY created_at DESC
         """, (email.strip().lower(),)).fetchall()
     else:
         rows = []
     conn.close()
     return [dict(r) for r in rows]
+
+
+def _top_frame_path(row) -> "Path | None":
+    """Disk path of a saved swing's #1 fix frame, or None when it can't be found."""
+    r = json.loads(row["full_result"] or "{}")
+    urls, idx = r.get("frameUrls") or [], (r.get("topPriority") or {}).get("frameIndex")
+    if not isinstance(idx, int) or not 1 <= idx <= len(urls):
+        return None
+    path = FRAMES_DIR / row["id"] / urls[idx - 1].rsplit("/", 1)[-1]
+    return path if path.exists() else None
+
+
+def find_fix_context(conn, email: str, camera_angle: str, club_type: str) -> "dict | None":
+    """The golfer's current #1 fix and the earlier swing to compare against. None for putts or a first swing."""
+    if club_type == "putter":
+        return None
+    rows = conn.execute("""
+        SELECT id, camera_angle, full_result, fix_origin_session, fix_verdict FROM sessions
+        WHERE email=? AND club_type IS NOT 'putter' AND json_extract(full_result, '$.topPriority') IS NOT NULL
+        ORDER BY created_at DESC
+    """, (email,)).fetchall()
+    if not rows:
+        return None
+    cur = rows[0]
+    top = json.loads(cur["full_result"])["topPriority"]
+    origin_id = cur["fix_origin_session"] or cur["id"]
+    origin = next((r for r in rows if r["id"] == origin_id), None)
+    carriers = [r for r in rows if r["fix_origin_session"] == origin_id or r["id"] == origin_id]
+    if origin:
+        origin_angle = origin["camera_angle"]
+    else:
+        # Origin deleted: a carrier's own angle is only the fix's angle if that swing was judged; a pending
+        # carrier recorded the fix's angle in fixPending. With neither, the angle is unknown.
+        origin_angle = "unknown"
+        for r in carriers:
+            pending = (json.loads(r["full_result"]).get("fixPending") or {}).get("angle")
+            if pending or r["fix_verdict"]:
+                origin_angle = pending or r["camera_angle"]
+                break
+    # A cant-check swing's frame doesn't show the position, so it is never the "last time" picture
+    same_angle = [r for r in carriers if r["camera_angle"] == origin_angle]
+    compare = next((r for r in same_angle if r["fix_verdict"] != "cant-check"), None) or         next(iter(same_angle), None)
+    # A fix first found on a "Not sure" video moves to the first swing filmed from a known angle
+    reanchor = origin_angle == "unknown" and camera_angle != "unknown"
+    return {
+        "origin_id": origin_id, "origin_angle": origin_angle,
+        "fault": top.get("fault", ""), "why": top.get("why", ""),
+        "drill": top.get("drill", ""), "feel_cue": top.get("feelCue", ""),
+        "compare_session_id": compare["id"] if compare else None,
+        "compare_frame_path": _top_frame_path(compare) if compare else None,
+        "judgeable": camera_angle == origin_angle and camera_angle != "unknown",
+        "reanchor": reanchor,
+    }
+
+
+def weeks_in_a_row(dates: "list[datetime]", today: date) -> int:
+    """Consecutive Monday-start weeks with a swing, ending this week or last (this week may still be empty)."""
+    weeks = {(d.date() - timedelta(days=d.weekday())) for d in dates}
+    week = today - timedelta(days=today.weekday())
+    if week not in weeks:
+        week -= timedelta(weeks=1)
+    n = 0
+    while week in weeks:
+        n, week = n + 1, week - timedelta(weeks=1)
+    return n
+
+
+@app.get("/progress")
+def progress(email: str = ""):
+    email = email.strip().lower()
+    out = {"workingOn": None, "fixesDone": [], "weeksInARow": 0, "bestByClub": {}}
+    if not email:
+        return out
+    conn = get_db()
+    rows = conn.execute("SELECT id, created_at, club_type, overall_score, full_result, fix_verdict "
+                        "FROM sessions WHERE email=? ORDER BY created_at DESC", (email,)).fetchall()
+    conn.close()
+    for r in rows:
+        res = json.loads(r["full_result"] or "{}")
+        top = res.get("topPriority")
+        if out["workingOn"] is None and top and r["club_type"] != "putter":
+            urls, idx = res.get("frameUrls") or [], top.get("frameIndex")
+            own = urls[idx - 1] if isinstance(idx, int) and 1 <= idx <= len(urls) else None
+            carried_unseen = "fixPending" in res or (res.get("fixCheck") or {}).get("verdict") == "cant-check"
+            frame = res.get("previousFrameUrl") if carried_unseen and res.get("previousFrameUrl") else own
+            out["workingOn"] = {"fault": top.get("fault", ""), "frameUrl": frame, "sessionId": r["id"]}
+        if r["fix_verdict"] == "fixed":
+            out["fixesDone"].append({"fault": (res.get("fixCheck") or {}).get("fault", ""),
+                                     "date": r["created_at"], "sessionId": r["id"]})
+        score = r["overall_score"]
+        if score is not None and score > out["bestByClub"].get(r["club_type"], -1):
+            out["bestByClub"][r["club_type"]] = score
+    out["weeksInARow"] = weeks_in_a_row([datetime.fromisoformat(r["created_at"]) for r in rows],
+                                        datetime.utcnow().date())
+    return out
 
 
 @app.get("/sessions/{session_id}")

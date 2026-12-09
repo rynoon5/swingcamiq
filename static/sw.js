@@ -1,4 +1,4 @@
-const CACHE = 'swingcamiq-v4';
+const CACHE = 'swingcamiq-v5';
 const STATIC = [
   '/',
   '/static/index.html',
@@ -24,7 +24,8 @@ self.addEventListener('fetch', e => {
   if (new URL(e.request.url).pathname.startsWith('/frames/')) return;
   // Always network-first for API calls
   if (e.request.url.includes('/analyze') ||
-      e.request.url.includes('/sessions')) {
+      e.request.url.includes('/sessions') ||
+      e.request.url.includes('/progress')) {
     e.respondWith(fetch(e.request).catch(() => new Response('Offline', { status: 503 })));
     return;
   }

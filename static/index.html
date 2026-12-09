@@ -240,6 +240,29 @@ textarea.text-in{min-height:72px;resize:vertical;line-height:1.5}
 .replay-btn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 18px;border:none;border-radius:999px;background:#fff;color:var(--sienna);font-weight:700;font-size:14px;cursor:pointer}
 .replay-btn:hover{background:var(--sienna-pale)}
 .full-breakdown{margin-bottom:16px}
+.fx-block{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.fx-badge{display:inline-block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;border-radius:999px;padding:5px 12px;margin-bottom:10px}
+.fx-badge.fixed{background:var(--forest);color:#fff}
+.fx-badge.getting-there{background:var(--gold-pale);color:var(--gold)}
+.fx-badge.not-yet{background:var(--sienna-pale);color:var(--sienna)}
+.fx-badge.cant-check{background:var(--forest-pale);color:var(--forest)}
+.fx-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--forest);margin-bottom:6px}
+.fx-reason{font-size:14px;color:var(--ink);line-height:1.55}
+.fx-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.fx-pair figure{margin:0}
+.fx-pair img{width:100%;aspect-ratio:3/4;max-height:280px;object-fit:cover;border-radius:8px;background:#000}
+.fx-pair figcaption{font-size:11px;color:var(--ink3);text-align:center;margin-top:4px;font-weight:700}
+.fx-next{font-size:14px;color:var(--forest);font-weight:700;margin-top:8px}
+.home-progress{font-size:13px;font-weight:700;color:var(--forest3);margin-top:8px}
+.trend-clubs{margin:6px 0 10px}
+.trend-clubs .chip{padding:5px 11px;font-size:12px;text-transform:capitalize}
+.fixes-done{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px}
+.fd-row{font-size:14px;font-weight:700;color:var(--forest);padding:6px 0;cursor:pointer;display:flex;justify-content:space-between;gap:12px}
+.fd-row span{font-weight:400;color:var(--ink3);font-size:12px}
+.hist-card .fx-badge{margin:6px 0 0;font-size:10px;padding:3px 9px}
+.new-best{background:var(--gold-pale);border:1px solid #e0cc88;border-radius:var(--radius);padding:12px 18px;margin-bottom:16px;font-weight:700;color:var(--forest)}
+.also-noticed{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px}
+.also-noticed ul{margin:6px 0 0 18px;font-size:14px;line-height:1.6}
 .full-breakdown>summary{list-style:none;cursor:pointer;text-align:center;padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);font-weight:700;color:var(--forest)}
 .full-breakdown>summary::-webkit-details-marker{display:none}
 .full-breakdown>summary::after{content:' ▾'}
@@ -567,9 +590,11 @@ textarea.text-in{min-height:72px;resize:vertical;line-height:1.5}
     <div class="score-trend" id="scoreTrendWrap" style="display:none">
       <div class="trend-chart">
         <div class="trend-title">Score Trend</div>
+        <div class="chips trend-clubs" id="trendClubs"></div>
         <canvas id="trendCanvas"></canvas>
       </div>
     </div>
+    <div id="fixesDone"></div>
     <div class="history-list" id="historyList"></div>
   </div>
 </div>
@@ -1083,6 +1108,25 @@ document.getElementById('fsFullscreen').addEventListener('click', function(e) {
   if (e.target === this) closeFullscreen();
 });
 
+// ── Fix check: did last time's fix work? ──────────────────────────────────────
+function fixCheckHtml(r, frameUrls) {
+  const fc = r.fixCheck;
+  if (r.fixPending) {
+    const side = { 'face-on': 'facing you', 'down-the-line': 'from behind' }[r.fixPending.angle] || 'facing you or from behind';
+    return `<div class="fx-block"><div class="fx-reason">Film ${side} to check your <strong>${esc(r.fixPending.fault)}</strong> fix.</div></div>`;
+  }
+  if (!fc) return '';
+  const labels = { fixed: 'Fixed', 'getting-there': 'Getting there', 'not-yet': 'Not yet', 'cant-check': "Couldn't check this time" };
+  const today = frameUrls[Math.min(Math.max((fc.frameIndex || 1) - 1, 0), frameUrls.length - 1)];
+  const pair = r.previousFrameUrl && today && fc.verdict !== 'cant-check'
+    ? `<div class="fx-pair"><figure><img src="${r.previousFrameUrl}" alt="Last time"><figcaption>Last time</figcaption></figure>
+       <figure><img src="${today}" alt="Today"><figcaption>Today</figcaption></figure></div>` : '';
+  const title = fc.verdict === 'fixed' ? `✓ Fixed: ${esc(fc.fault)}` : `Your fix: ${esc(fc.fault)}`;
+  const next = fc.verdict === 'fixed' && r.topPriority?.fault ? `<div class="fx-next">Next up: ${esc(r.topPriority.fault)}</div>` : '';
+  return `<div class="fx-block"><span class="fx-badge ${esc(fc.verdict)}">${labels[fc.verdict] || ''}</span>
+    <div class="fx-title">${title}</div>${pair}<div class="fx-reason">${esc(fc.reason)}</div>${next}</div>`;
+}
+
 // ── Render session ─────────────────────────────────────────────────────────────
 function renderSession(sessionId, d) {
   const wrap  = document.getElementById('sessionWrap');
@@ -1102,6 +1146,7 @@ function renderSession(sessionId, d) {
 
   // Frame slideshow — top of results (older sessions only; new ones show it inside the breakdown)
   if (frameUrls.length && !isNew) html += buildSlideshow(frameUrls, frameLabels);
+  html += fixCheckHtml(r, frameUrls);   // did last time's fix work? goes first
 
   // Store share data globally then render trigger
   window._shareData = {
@@ -1129,17 +1174,24 @@ function renderSession(sessionId, d) {
     </div>
   </div>`;
 
+  if (r.newBest) html += `<div class="new-best">🏆 New best with your ${esc(r.newBest.club)}: ${esc(r.newBest.score)}, up from ${esc(r.newBest.previous)}</div>`;
+
   if (r.noFullSwing) html += `<div class="no-swing-note" role="note"><strong>We couldn't see a full swing in this video.</strong> The frames below may not show your top, impact or finish. For the best read, film from setup until you hold your finish.</div>`;
 
   if (isNew) {
     const p = r.topPriority, fi = frameAt(p.frameIndex);
+    // Today's frames can't show a fix carried from another angle, so lead with the earlier swing's frame
+    const unseen = r.fixPending || r.fixCheck?.verdict === 'cant-check';
+    const lead = unseen && r.previousFrameUrl
+      ? `<img class="fof-img" src="${r.previousFrameUrl}" alt="Your #1 fix, shown on an earlier swing">`
+      : `<img class="fof-img" src="${frameUrls[fi]}" alt="Your #1 fix, shown on your swing" onclick="slideshowIndex=${fi};openFullscreen()">`;
     html += `<div class="fix-on-frame">
-      <img class="fof-img" src="${frameUrls[fi]}" alt="Your #1 fix, shown on your swing" onclick="slideshowIndex=${fi};openFullscreen()">
+      ${lead}
       <div class="fof-body">
         <div class="fof-eye">🎯 Your #1 fix</div>
         <div class="pb-fault">${p.fault||''}</div>
         ${p.feelCue?`<div class="pb-feel">${p.feelCue}</div>`:''}
-        ${replayVideoUrl?`<button class="replay-btn" onclick="replayFrame(${fi})">▶ Replay this moment</button>`:''}
+        ${replayVideoUrl && !(unseen && r.previousFrameUrl)?`<button class="replay-btn" onclick="replayFrame(${fi})">▶ Replay this moment</button>`:''}
       </div>
     </div>
     <div class="priority-band"><div class="drill-box" style="margin-bottom:0"><div class="drill-lbl">The Drill</div><p>${p.drill||''}</p></div></div>
@@ -1195,6 +1247,10 @@ function renderSession(sessionId, d) {
     html += `<div class="strengths-card"><h3>What You're Doing Well</h3>`;
     r.strengths.forEach(s => { html += `<div class="str-item"><div class="str-dot"></div><span>${s}</span></div>`; });
     html += '</div>';
+  }
+
+  if (r.alsoNoticed?.length) {
+    html += `<div class="also-noticed"><div class="miss-label">Also noticed</div><ul>${r.alsoNoticed.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>`;
   }
 
   if (r.encouragement) {
@@ -1281,13 +1337,31 @@ async function loadDashboard() {
   const list = document.getElementById('recentList');
   try {
     const email = pendingEmail || localStorage.getItem('sciq_email') || '';
-    const sessions = email ? await fetch('/sessions?email=' + encodeURIComponent(email)).then(r => r.json()) : [];
+    const q = encodeURIComponent(email);
+    const [sessions, prog] = email ? await Promise.all([
+      fetch('/sessions?email=' + q).then(r => r.json()),
+      fetch('/progress?email=' + q).then(r => r.json()).catch(() => null)]) : [[], null];
     list.innerHTML = sessions.slice(0, 5).map(s => `
       <div class="swing-row" onclick="openSession('${esc(s.id)}')">
         <span>${esc(fmtDate(s.created_at))} · ${esc(s.club_type || '')}</span>
         <span class="swing-score">${esc(s.overall_score ?? '–')}</span>
       </div>`).join('');
     if (!sessions.length) { last.hidden = true; return; }
+    const progressBits = [];
+    if (prog?.fixesDone?.length) progressBits.push(prog.fixesDone.length === 1 ? '1 fix done' : `${prog.fixesDone.length} fixes done`);
+    if (prog?.weeksInARow >= 2) progressBits.push(`${prog.weeksInARow} weeks in a row`);
+    const progressLine = progressBits.length ? `<div class="home-progress">${esc(progressBits.join(' · '))}</div>` : '';
+    const w = prog?.workingOn;
+    if (w) {
+      last.innerHTML = `
+        <div class="home-label">Working on</div>
+        <div class="last-card" onclick="openSession('${esc(w.sessionId)}')">
+          ${w.frameUrl ? `<img src="${esc(w.frameUrl)}" alt="Your #1 fix frame">` : ''}
+          <div class="last-fix"><span>Your #1 fix</span>${esc(w.fault)}</div>
+        </div>${progressLine}`;
+      last.hidden = false;
+      return;
+    }
     const s0 = sessions[0];
     const d = await fetch('/sessions/' + s0.id).then(r => r.json());
     const r = d.full_result || {};
@@ -1300,7 +1374,7 @@ async function loadDashboard() {
       <div class="last-card" onclick="openSession('${esc(s0.id)}')">
         ${img ? `<img src="${esc(img)}" alt="Your #1 fix frame">` : ''}
         <div class="last-fix">${s0.top_fix ? '<span>Your #1 fix</span>' : ''}${esc(fix)}</div>
-      </div>`;
+      </div>${progressLine}`;
     last.hidden = false;
   } catch (e) { last.hidden = true; }
 }
@@ -1315,15 +1389,27 @@ async function loadHistory() {
       list.innerHTML = `<div class="empty-state"><p>No swings yet. Film one from Home.</p></div>`;
       return;
     }
-    const scores = sessions.slice().reverse().map(s => s.overall_score).filter(s => s != null);
-    // One or two points isn't a trend
-    document.getElementById('scoreTrendWrap').style.display = scores.length >= 3 ? 'block' : 'none';
-    if (scores.length >= 3) drawTrend(scores);
+    const prog = await fetch('/progress?email=' + encodeURIComponent(email)).then(r => r.json()).catch(() => null);
+    const counts = {};
+    sessions.forEach(s => { if (s.club_type) counts[s.club_type] = (counts[s.club_type] || 0) + 1; });
+    const clubs = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+    historyClub = clubs.includes(historyClub) ? historyClub : clubs[0];
+    historySessions = sessions;
+    document.getElementById('trendClubs').innerHTML = clubs.length > 1 ? clubs.map(c =>
+      `<button type="button" class="chip${c === historyClub ? ' on' : ''}" data-club="${esc(c)}">${esc(c)}</button>`).join('') : '';
+    drawClubTrend();
+    const fixes = prog?.fixesDone || [];
+    document.getElementById('fixesDone').innerHTML = fixes.length ? `<div class="fixes-done">
+      <div class="trend-title">Fixes done</div>
+      ${fixes.map(f => `<div class="fd-row" onclick="openSession('${esc(f.sessionId)}')">✓ ${esc(f.fault)} <span>${esc(fmtDate(f.date))}</span></div>`).join('')}
+    </div>` : '';
+    const vLabel = { fixed: 'Fixed', 'getting-there': 'Getting there', 'not-yet': 'Not yet', 'cant-check': "Couldn't check" };
     list.innerHTML = sessions.map(s => `
       <div class="hist-card" onclick="openSession('${esc(s.id)}')">
         <div class="hc-info">
           <div class="hc-meta">${esc(fmtDate(s.created_at))} · ${esc(s.club_type || '')}</div>
           <div class="hc-fix">${esc(s.top_fix || s.headline || 'Swing analysis')}</div>
+          ${s.fix_verdict ? `<span class="fx-badge ${esc(s.fix_verdict)}">${vLabel[s.fix_verdict] || ''}</span>` : ''}
         </div>
         <div class="swing-score">${esc(s.overall_score ?? '–')}</div>
         <button class="hc-del" title="Delete" aria-label="Delete this swing" onclick="deleteSession(event,'${esc(s.id)}')">✕</button>
@@ -1331,7 +1417,24 @@ async function loadHistory() {
   } catch (e) {}
 }
 
-function drawTrend(scores) {
+let historyClub = null, historySessions = [];
+
+// Score trend for one club (oldest first); one or two points isn't a trend
+function drawClubTrend() {
+  const mine = historySessions.slice().reverse().filter(s => s.club_type === historyClub && s.overall_score != null);
+  const scores = mine.map(s => s.overall_score);
+  document.getElementById('scoreTrendWrap').style.display = scores.length >= 3 ? 'block' : 'none';
+  if (scores.length >= 3) drawTrend(scores, mine.map(s => s.fix_verdict === 'fixed'));
+}
+document.getElementById('trendClubs').addEventListener('click', e => {
+  const chip = e.target.closest('[data-club]');
+  if (!chip) return;
+  historyClub = chip.dataset.club;
+  document.querySelectorAll('#trendClubs .chip').forEach(c => c.classList.toggle('on', c === chip));
+  drawClubTrend();
+});
+
+function drawTrend(scores, fixedFlags) {
   const canvas = document.getElementById('trendCanvas');
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.getBoundingClientRect();
@@ -1353,8 +1456,9 @@ function drawTrend(scores) {
   ctx.strokeStyle='#1c3829'; ctx.lineWidth=2.5; ctx.stroke();
 
   scores.forEach((s,i) => {
-    ctx.beginPath(); ctx.arc(xs[i],ys[i],4,0,Math.PI*2);
-    ctx.fillStyle='#3a6b50'; ctx.fill();
+    const fixed = fixedFlags && fixedFlags[i];  // a fix confirmed on this swing gets a bigger gold dot
+    ctx.beginPath(); ctx.arc(xs[i],ys[i],fixed?6:4,0,Math.PI*2);
+    ctx.fillStyle=fixed?'#b8860b':'#3a6b50'; ctx.fill();
     ctx.fillStyle='#1c3829'; ctx.font='bold 10px Lato,sans-serif';
     ctx.textAlign='center'; ctx.fillText(s, xs[i], ys[i]-8);
   });

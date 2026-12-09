@@ -32,3 +32,10 @@ def test_service_worker_leaves_frames_and_video_to_the_browser():
     assert responded["http://x/frames/abc/swing.mp4"] is False      # Safari seeks video only without a SW in the way
     assert responded["http://x/frames/abc/frame_000.jpg"] is False
     assert responded["http://x/static/index.html"] is True
+
+
+def test_progress_is_network_first_and_cache_bumped():
+    # cache-first would freeze a golfer's progress at the first value ever fetched
+    src = SW.read_text(encoding="utf-8")
+    assert "e.request.url.includes('/progress')" in src
+    assert "swingcamiq-v5" in src
