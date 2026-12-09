@@ -111,3 +111,11 @@ def test_carried_fix_keeps_drill_id(synthetic_swing, fake_claude):  # noqa: F811
     body = post(synthetic_swing, email=e, camera_angle="down-the-line", club_type="iron")
     assert body["topPriority"]["drillId"] == "towel-trail-arm"
     assert body["topPriority"]["drill"].startswith("Towel Under Trail Arm")
+
+
+def test_fresh_result_carries_form_handedness(synthetic_swing, fake_claude):  # noqa: F811
+    # the coach may leave handedness out; the fresh picture must mirror just as the reopened session does
+    assert "handedness" not in fake_claude.extra
+    assert post(synthetic_swing, handedness="left")["handedness"] == "left"
+    fake_claude.extra = {"handedness": "right"}
+    assert post(synthetic_swing, handedness="left")["handedness"] == "right"  # the video wins when the coach saw it
