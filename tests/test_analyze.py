@@ -17,7 +17,7 @@ FAKE_RESULT = {
         {"name": "Finish", "emoji": "", "rating": "great", "whatISee": "a", "whyItMatters": "b",
          "fix": "c", "feelCue": "d", "frameIndex": 0},
     ],
-    "topPriority": {"fault": "f", "why": "w", "drill": "dr", "feelCue": "fc", "frameIndex": 4},
+    "topPriority": {"fault": "f", "why": "w", "drill": "dr", "feelCue": "fc", "frameIndex": 4, "drillId": "impact-bag"},
     "strengths": ["s"], "encouragement": "e",
 }
 
@@ -194,3 +194,10 @@ def test_analyze_when_locator_sees_no_swing_skips_motion_and_says_so(synthetic_s
 def test_results_page_tells_the_golfer_when_no_full_swing_was_seen():
     html = open("static/index.html", encoding="utf-8").read()
     assert "noFullSwing" in html
+
+
+def test_response_carries_camera_angle(synthetic_swing, fake_claude):  # noqa: F811
+    with open(synthetic_swing, "rb") as f:
+        r = client.post("/analyze", data={"camera_angle": "face-on", "email": "angle@example.com"},
+                        files={"video": ("swing.mp4", f.read(), "video/mp4")})
+    assert r.json()["cameraAngle"] == "face-on"
