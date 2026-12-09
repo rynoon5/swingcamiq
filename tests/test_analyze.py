@@ -56,7 +56,7 @@ def fake_claude(monkeypatch):
 
 def post_analyze(video_path):
     with open(video_path, "rb") as f:
-        # a fresh user each call: every email only gets 2 free analyses
+        # a fresh user each call: every email only gets one free analysis
         return client.post("/analyze", data={"email": f"golfer-{uuid.uuid4().hex[:8]}@example.com"},
                            files={"video": ("swing.mp4", f.read(), "video/mp4")})
 
@@ -201,3 +201,14 @@ def test_response_carries_camera_angle(synthetic_swing, fake_claude):  # noqa: F
         r = client.post("/analyze", data={"camera_angle": "face-on", "email": "angle@example.com"},
                         files={"video": ("swing.mp4", f.read(), "video/mp4")})
     assert r.json()["cameraAngle"] == "face-on"
+
+
+def test_one_free_analysis_per_email(synthetic_swing, fake_claude):  # noqa: F811
+    email = f"once-{uuid.uuid4().hex[:8]}@example.com"
+    assert client.get(f"/usage?email={email}").json()["uses_remaining"] == 1
+    with open(synthetic_swing, "rb") as f:
+        video = f.read()
+    first = client.post("/analyze", data={"email": email}, files={"video": ("swing.mp4", video, "video/mp4")})
+    assert first.status_code == 200 and first.json()["usesRemaining"] == 0
+    second = client.post("/analyze", data={"email": email}, files={"video": ("swing.mp4", video, "video/mp4")})
+    assert second.status_code == 402
