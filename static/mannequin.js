@@ -10,7 +10,7 @@
   const lerp = (a, b, u) => add(a, mul(sub(b, a), u));
 
   const BONES = { upper: 30, fore: 31, thigh: 46, shin: 46 };
-  const BALL = [-1, 1, 82];
+  const BALL = [-1, 1, 72];
   const DEFAULTS = { lAnk: [22, 8, 0], lToe: [30, 1, 20], tAnk: [-22, 8, 0], tToe: [-30, 1, 20],
                      lkp: [0.15, 0, 1], tkp: [-0.15, 0, 1], clubLen: 90, tOff: 7, leadReach: 0.97 };
   const CLAY = { fill: '#d9d2c5', shade: '#b8ae9e', hi: '#fbf8f2', shoe: '#8f8576', glove: '#f7f4ee', cap: '#1c3829', hg: ['#fbf8f2', '#b9b1a2'],
