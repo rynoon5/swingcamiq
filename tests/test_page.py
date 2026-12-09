@@ -31,3 +31,18 @@ def test_home_buttons_open_the_picker():
 def test_menu_is_home_and_history():
     nav = HTML[HTML.index("<nav>"):HTML.index("</nav>")]
     assert "showPage('analyze')" not in nav and "showPage('history')" in nav
+
+
+def test_upload_uses_chips_not_dropdowns():
+    for gone in ('<select id="clubType"', '<select id="cameraAngle"', '<select id="commonMissSelect"'):
+        assert gone not in HTML
+    assert 'data-field="clubType"' in HTML
+
+
+def test_upload_remembers_answers():
+    assert "sciq_form" in HTML
+
+
+def test_submit_fields_unchanged():
+    for field in ("golfer_name", "skill_level", "club_type", "camera_angle", "common_miss"):
+        assert f"fd.append('{field}'" in HTML
