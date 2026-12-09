@@ -1,4 +1,4 @@
-const CACHE = 'swingcamiq-v6';
+const CACHE = 'swingcamiq-v7';
 const STATIC = [
   '/',
   '/static/index.html',

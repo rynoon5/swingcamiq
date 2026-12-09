@@ -182,7 +182,7 @@ def init_db():
             email TEXT PRIMARY KEY,
             created_at TEXT NOT NULL,
             free_uses_used INTEGER DEFAULT 0,
-            free_uses_limit INTEGER DEFAULT 2,
+            free_uses_limit INTEGER DEFAULT 1,
             plan TEXT DEFAULT 'free',
             plan_activated_at TEXT
         );
@@ -212,7 +212,7 @@ def init_db():
 
 init_db()
 
-FREE_LIMIT = 2
+FREE_LIMIT = 1
 
 # ── Usage helpers ──────────────────────────────────────────────────────────────
 def get_or_create_user(conn, email: str) -> dict:

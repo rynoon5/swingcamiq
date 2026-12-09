@@ -68,7 +68,7 @@ def test_video_can_be_dropped_on_home():
 
 def test_service_worker_cache_bumped_for_new_page():
     sw = (Path(__file__).parent.parent / "static" / "sw.js").read_text(encoding="utf-8")
-    assert "swingcamiq-v6" in sw
+    assert "swingcamiq-v7" in sw
 
 
 def test_results_show_fix_verdict_and_new_best():

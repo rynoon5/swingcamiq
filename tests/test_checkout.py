@@ -94,7 +94,7 @@ def test_pack_gives_three_analyses_once_even_if_reloaded(fake_stripe):
     for _ in range(3):  # reloading the success page must not grant more
         return_from_stripe(fake_stripe, 0)
     u = usage(email)
-    assert u["plan"] == "pack" and u["uses_remaining"] == 2 + 3
+    assert u["plan"] == "pack" and u["uses_remaining"] == server.FREE_LIMIT + 3
 
 
 def test_pack_runs_out(fake_stripe):
