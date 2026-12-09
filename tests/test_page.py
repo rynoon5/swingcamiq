@@ -55,3 +55,17 @@ def test_history_chart_needs_three_swings():
 def test_history_escapes_analysis_text():
     body = fn_body("loadHistory")
     assert "${s.headline" not in body and "esc(" in body
+
+
+def test_unknown_session_link_stays_on_home():
+    # a deleted swing's email link returns 404; it must not draw an empty report
+    assert ".ok" in fn_body("openSession")
+
+
+def test_video_can_be_dropped_on_home():
+    assert HTML.count("addEventListener('drop'") >= 2
+
+
+def test_service_worker_cache_bumped_for_new_page():
+    sw = (Path(__file__).parent.parent / "static" / "sw.js").read_text(encoding="utf-8")
+    assert "swingcamiq-v4" in sw

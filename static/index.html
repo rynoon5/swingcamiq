@@ -504,7 +504,7 @@ textarea.text-in{min-height:72px;resize:vertical;line-height:1.5}
     </div>
     <div class="video-preview" id="videoPreview">
       <video id="videoEl" controls muted playsinline></video>
-      <button type="button" class="change-video" onclick="pickVideo('library')">Change video</button>
+      <button type="button" class="change-video" onclick="document.getElementById('pickBox').hidden = false">Change video</button>
       <div class="file-chosen" id="fileChosen"></div>
     </div>
 
@@ -612,6 +612,14 @@ uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.cl
 uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
 uploadZone.addEventListener('drop', e => {
   e.preventDefault(); uploadZone.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('video/')) loadFile(f);
+});
+// Laptop: a video dropped anywhere on Home goes straight to the upload screen
+const homePage = document.getElementById('page-dashboard');
+homePage.addEventListener('dragover', e => e.preventDefault());
+homePage.addEventListener('drop', e => {
+  e.preventDefault();
   const f = e.dataTransfer.files[0];
   if (f && f.type.startsWith('video/')) loadFile(f);
 });
@@ -1361,7 +1369,9 @@ async function deleteSession(e, id) {
 
 async function openSession(id) {
   try {
-    const data = await fetch('/sessions/'+id).then(r => r.json());
+    const res = await fetch('/sessions/' + id);
+    if (!res.ok) return;  // deleted or unknown swing (e.g. an old email link): stay where we are
+    const data = await res.json();
     currentSessionId = id;
     renderSession(id, data);
     showPage('session');
