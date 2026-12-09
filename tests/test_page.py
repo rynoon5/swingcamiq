@@ -104,3 +104,7 @@ def test_history_fixes_and_club_filter():
 
 def test_trend_marks_fixes():
     assert "function drawTrend(scores, fixedFlags)" in HTML
+
+
+def test_pending_unknown_angle_says_either_side():
+    assert "facing you or from behind" in fn_body("fixCheckHtml")

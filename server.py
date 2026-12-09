@@ -1132,7 +1132,9 @@ def fix_prompt_text(ctx: "dict | None", no_full_swing: bool, has_prev_frame: boo
     lines = [f"\n\nThis golfer is working on: {ctx['fault']}. Why: {ctx['why']} Drill: {ctx['drill']} "
              f"Feel cue: {ctx['feel_cue']}"]
     if not ctx["judgeable"] or no_full_swing:
-        why = ("no full swing was found" if ctx["judgeable"] else "it can't be judged from this angle")
+        why = ("no full swing was found" if ctx["judgeable"] else
+               "it was first seen on a video with an unknown camera angle" if ctx.get("reanchor") else
+               "it can't be judged from this angle")
         lines.append(f"This fix can't be checked on this swing because {why}; keep it as topPriority (same "
                      "fault) and do not return fixCheck. Put other faults you see in alsoNoticed.")
     else:
@@ -1156,6 +1158,9 @@ def apply_fix_rules(result: dict, ctx: "dict | None", today_angle: str, no_full_
     def keep_carried():
         top["fault"], top["why"] = ctx["fault"], ctx["why"]
 
+    if ctx.get("reanchor"):
+        keep_carried()
+        return None, session_id  # today's known angle becomes the fix's angle
     if not ctx["judgeable"]:
         keep_carried()
         result["fixPending"] = {"fault": ctx["fault"], "angle": ctx["origin_angle"]}
@@ -1431,8 +1436,11 @@ Analyze everything you can see and return the JSON analysis.{swing_note}{fix_not
             result["newBest"] = {"club": club_type, "score": score, "previous": best}
         if prev_frame and fix_ctx:
             # Copied so the comparison survives the earlier swing being deleted
-            shutil.copyfile(prev_frame, FRAMES_DIR / session_id / "prev_fix.jpg")
-            result["previousFrameUrl"] = f"/frames/{session_id}/prev_fix.jpg"
+            try:
+                shutil.copyfile(prev_frame, FRAMES_DIR / session_id / "prev_fix.jpg")
+                result["previousFrameUrl"] = f"/frames/{session_id}/prev_fix.jpg"
+            except OSError:
+                pass  # the earlier swing was deleted meanwhile; keep the paid analysis, skip the picture
         result["framesExtracted"] = len(frames_b64)
         result["frameUrls"] = frame_urls
         result["frameTimes"] = frame_times
@@ -1550,7 +1558,7 @@ def find_fix_context(conn, email: str, camera_angle: str, club_type: str) -> "di
     if club_type == "putter":
         return None
     rows = conn.execute("""
-        SELECT id, camera_angle, full_result, fix_origin_session FROM sessions
+        SELECT id, camera_angle, full_result, fix_origin_session, fix_verdict FROM sessions
         WHERE email=? AND club_type IS NOT 'putter' AND json_extract(full_result, '$.topPriority') IS NOT NULL
         ORDER BY created_at DESC
     """, (email,)).fetchall()
@@ -1560,9 +1568,23 @@ def find_fix_context(conn, email: str, camera_angle: str, club_type: str) -> "di
     top = json.loads(cur["full_result"])["topPriority"]
     origin_id = cur["fix_origin_session"] or cur["id"]
     origin = next((r for r in rows if r["id"] == origin_id), None)
-    origin_angle = (origin or cur)["camera_angle"]
-    compare = next((r for r in rows if (r["fix_origin_session"] == origin_id or r["id"] == origin_id)
-                    and r["camera_angle"] == origin_angle), None)
+    carriers = [r for r in rows if r["fix_origin_session"] == origin_id or r["id"] == origin_id]
+    if origin:
+        origin_angle = origin["camera_angle"]
+    else:
+        # Origin deleted: a carrier's own angle is only the fix's angle if that swing was judged; a pending
+        # carrier recorded the fix's angle in fixPending. With neither, the angle is unknown.
+        origin_angle = "unknown"
+        for r in carriers:
+            pending = (json.loads(r["full_result"]).get("fixPending") or {}).get("angle")
+            if pending or r["fix_verdict"]:
+                origin_angle = pending or r["camera_angle"]
+                break
+    # A cant-check swing's frame doesn't show the position, so it is never the "last time" picture
+    same_angle = [r for r in carriers if r["camera_angle"] == origin_angle]
+    compare = next((r for r in same_angle if r["fix_verdict"] != "cant-check"), None) or         next(iter(same_angle), None)
+    # A fix first found on a "Not sure" video moves to the first swing filmed from a known angle
+    reanchor = origin_angle == "unknown" and camera_angle != "unknown"
     return {
         "origin_id": origin_id, "origin_angle": origin_angle,
         "fault": top.get("fault", ""), "why": top.get("why", ""),
@@ -1570,6 +1592,7 @@ def find_fix_context(conn, email: str, camera_angle: str, club_type: str) -> "di
         "compare_session_id": compare["id"] if compare else None,
         "compare_frame_path": _top_frame_path(compare) if compare else None,
         "judgeable": camera_angle == origin_angle and camera_angle != "unknown",
+        "reanchor": reanchor,
     }
 
 

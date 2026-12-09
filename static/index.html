@@ -1112,7 +1112,7 @@ document.getElementById('fsFullscreen').addEventListener('click', function(e) {
 function fixCheckHtml(r, frameUrls) {
   const fc = r.fixCheck;
   if (r.fixPending) {
-    const side = r.fixPending.angle === 'face-on' ? 'facing you' : 'from behind';
+    const side = { 'face-on': 'facing you', 'down-the-line': 'from behind' }[r.fixPending.angle] || 'facing you or from behind';
     return `<div class="fx-block"><div class="fx-reason">Film ${side} to check your <strong>${esc(r.fixPending.fault)}</strong> fix.</div></div>`;
   }
   if (!fc) return '';

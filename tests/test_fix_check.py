@@ -109,7 +109,8 @@ def test_putter_between_irons_is_skipped():
 
 def test_origin_deleted_falls_back():
     e = new_email()
-    b = add_swing(e, "face-on", "iron", "X", origin=str(uuid.uuid4()))
+    # b was judged, so its angle is the fix's angle (a carrier with no record is covered below)
+    b = add_swing(e, "face-on", "iron", "X", origin=str(uuid.uuid4()), verdict="not-yet")
     c = ctx_for(e, "face-on")
     assert c["origin_angle"] == "face-on" and c["judgeable"] is True
     assert c["compare_session_id"] == b
@@ -291,3 +292,55 @@ def test_putter_swing_stores_no_origin(synthetic_swing, fake_claude):  # noqa: F
     body = analyze_as(e, synthetic_swing, club="putter")
     assert "working on" not in fake_claude.last_user_text().lower()
     assert row(body["sessionId"])["fix_origin_session"] is None
+
+
+# ── Final review fixes ─────────────────────────────────────────────────────────
+def set_full(sid, **fields):
+    conn = server.get_db()
+    r = json.loads(conn.execute("SELECT full_result FROM sessions WHERE id=?", (sid,)).fetchone()[0])
+    r.update(fields)
+    conn.execute("UPDATE sessions SET full_result=? WHERE id=?", (json.dumps(r), sid))
+    conn.commit()
+    conn.close()
+
+
+def test_deleted_origin_uses_pending_angle_not_carrier_angle():
+    e = new_email()
+    gone = str(uuid.uuid4())  # the down-the-line origin, deleted
+    b = add_swing(e, "face-on", "iron", "Early extension", origin=gone)
+    set_full(b, fixPending={"fault": "Early extension", "angle": "down-the-line"})
+    c = ctx_for(e, "face-on")
+    assert c["origin_angle"] == "down-the-line" and c["judgeable"] is False
+
+
+def test_deleted_origin_with_no_angle_record_is_not_judgeable():
+    e = new_email()
+    add_swing(e, "face-on", "iron", "Early extension", origin=str(uuid.uuid4()))
+    assert ctx_for(e, "face-on")["judgeable"] is False
+
+
+def test_unknown_origin_reanchors_to_first_known_angle(synthetic_swing, fake_claude):  # noqa: F811
+    e = new_email()
+    add_swing(e, "unknown", "iron", "Trail elbow")
+    body = analyze_as(e, synthetic_swing, angle="down-the-line")
+    assert "fixPending" not in body and body["topPriority"]["fault"] == "Trail elbow"
+    assert row(body["sessionId"])["fix_origin_session"] == body["sessionId"]
+    assert ctx_for(e, "down-the-line")["judgeable"] is True
+
+
+def test_cant_check_swing_is_not_the_comparison_frame():
+    e = new_email()
+    a = add_swing(e, "down-the-line", "iron", "X")
+    add_swing(e, "down-the-line", "iron", "X", origin=a, verdict="cant-check")
+    assert ctx_for(e, "down-the-line")["compare_session_id"] == a
+
+
+def test_previous_frame_deleted_mid_analysis_does_not_lose_it(synthetic_swing, fake_claude, monkeypatch):  # noqa: F811
+    e = new_email()
+    add_swing(e, "down-the-line", "iron", "X")
+
+    def gone(*a, **k):
+        raise FileNotFoundError("deleted meanwhile")
+    monkeypatch.setattr(server.shutil, "copyfile", gone)
+    body = analyze_as(e, synthetic_swing)
+    assert "previousFrameUrl" not in body
