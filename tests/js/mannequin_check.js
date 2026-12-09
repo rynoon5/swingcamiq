@@ -1,0 +1,59 @@
+// Run by tests/test_mannequin.py: node tests/js/mannequin_check.js
+const assert = require('node:assert');
+const path = require('node:path');
+const M = require(path.join(__dirname, '..', '..', 'static', 'mannequin.js'));
+
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const close = (a, b, tol = 0.5) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
+
+const address = { pel: [0, 92, -17], py: 0, ty: 0, fb: 43, sb: 7, hands: [3, 80, 40], club: 'ball' };
+const top = { pel: [-2, 92, -17], py: -35, ty: -78, fb: 42, sb: 9, hands: [-45, 130, 28], club: [0.15, 0.95, -0.25] };
+
+// bone lengths hold at address and at a three-quarter top
+for (const p of [address, top]) {
+  const s = M.build(p);
+  close(dist(s.lS, s.lE), M.BONES.upper); close(dist(s.lE, s.lH), M.BONES.fore);
+  close(dist(s.tS, s.tE), M.BONES.upper); close(dist(s.tE, s.tH), M.BONES.fore);
+  close(dist(s.lHip, s.lK), M.BONES.thigh); close(dist(s.lK, s.lA), M.BONES.shin);
+  close(dist(s.tHip, s.tK), M.BONES.thigh); close(dist(s.tK, s.tA), M.BONES.shin);
+  // the grip end of the club is the hands point
+  assert.deepStrictEqual(s.grip, M.fill(p).lHand);
+  assert.ok(s.C, 'club drawn');
+}
+
+// address club points at the ball
+const sa = M.build(address);
+close(dist(sa.C, M.BALL), 0.01, 0.01);
+
+// with no foot override the lead ankle stays planted between poses
+assert.deepStrictEqual(M.build(address).lA, M.build(top).lA);
+
+// feet together builds without NaN
+const together = M.build({ ...address, lAnk: [5, 8, 0], lToe: [10, 1, 20], tAnk: [-5, 8, 0], tToe: [-10, 1, 20] });
+assert.ok(Object.values(together).flat().every(v => typeof v !== 'number' || Number.isFinite(v)));
+assert.ok(together.lA.every(Number.isFinite) && together.tK.every(Number.isFinite));
+
+// clubLen 0: no club segment
+assert.strictEqual(M.build({ ...address, clubLen: 0 }).C, null);
+
+// split hands give two different wrists
+const split = M.build({ ...address, lHand: [3, 84, 40], tHand: [3, 72, 42] });
+assert.ok(dist(split.lH, split.tH) > 5);
+
+// projection
+const d = M.project([10, 0, 5], 'down-the-line'); close(d[0], 5, 1e-9); close(d[2], -10, 1e-9);
+const f = M.project([10, 0, 5], 'face-on'); close(f[0], 10, 1e-9); close(f[2], 5, 1e-9);
+
+// poseAt equals the held pose exactly during a hold
+const drill = { poses: { keys: { a: address, t: top }, timeline: [[0, 'a'], [1, 'a'], [2, 't'], [3, 't'], [4, 'a']] } };
+const held = M.poseAt(drill, 2.5), want = M.fill(top);
+for (const k of Object.keys(want)) assert.deepStrictEqual(held[k], want[k], k);
+const mid = M.poseAt(drill, 1.5);
+assert.ok(mid.py < 0 && mid.py > -35);
+
+// render returns SVG markup and mirrors for lefties
+const svg = M.svg(address, { view: 'face-on' });
+assert.ok(svg.startsWith('<svg') && svg.includes('viewBox'));
+assert.ok(M.svg(address, { view: 'face-on', lefty: true }).includes('scale(-1 1)'));
+assert.ok(M.svg(address, { view: 'down-the-line', props: [{ type: 'towel', at: 'trail-arm' }] }).includes('data-prop="towel"'));
+console.log('mannequin ok');
