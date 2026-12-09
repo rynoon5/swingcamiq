@@ -38,4 +38,10 @@ def test_progress_is_network_first_and_cache_bumped():
     # cache-first would freeze a golfer's progress at the first value ever fetched
     src = SW.read_text(encoding="utf-8")
     assert "e.request.url.includes('/progress')" in src
-    assert "swingcamiq-v5" in src
+    assert "swingcamiq-v" in src
+
+
+def test_sw_caches_renderer():
+    src = SW.read_text(encoding="utf-8")
+    assert "swingcamiq-v6" in src and "'/static/mannequin.js'" in src and "'/static/drills.json'" in src
+    assert "drill-sheet" in src  # the review sheet is never cached

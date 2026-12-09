@@ -1,7 +1,9 @@
-const CACHE = 'swingcamiq-v5';
+const CACHE = 'swingcamiq-v6';
 const STATIC = [
   '/',
   '/static/index.html',
+  '/static/mannequin.js',
+  '/static/drills.json',
   'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lato:ital,wght@0,300;0,400;0,700;1,300&display=swap'
 ];
 
@@ -22,6 +24,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   // Frames + replay video go straight to the network: Safari only seeks video reliably with no SW in the way
   if (new URL(e.request.url).pathname.startsWith('/frames/')) return;
+  if (e.request.url.includes('drill-sheet')) return;  // the pose review sheet is never cached
   // Always network-first for API calls
   if (e.request.url.includes('/analyze') ||
       e.request.url.includes('/sessions') ||

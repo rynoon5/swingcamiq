@@ -1351,6 +1351,7 @@ Analyze everything you can see and return the JSON analysis.{swing_note}{fix_not
         if no_full_swing:
             result["noFullSwing"] = True
         result["sessionId"] = session_id
+        result["cameraAngle"] = camera_angle  # the drill picture is drawn from the golfer's own camera angle
         if has_clip:
             result["videoUrl"] = f"/frames/{session_id}/swing.mp4"
 

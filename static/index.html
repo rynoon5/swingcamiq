@@ -166,6 +166,14 @@ textarea.text-in{min-height:72px;resize:vertical;line-height:1.5}
 .drill-box{background:rgba(0,0,0,.18);border-radius:var(--radius);padding:14px 18px;margin-bottom:14px}
 .drill-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.45);font-weight:700;margin-bottom:6px}
 .drill-box p{font-size:13px;color:rgba(255,255,255,.85);line-height:1.65}
+.drill-pic{margin:8px auto 12px;max-width:360px}
+.dp-stage{position:relative;border-radius:12px;overflow:hidden;cursor:pointer}
+.dp-stage svg,.dp-panel svg{display:block;width:100%;height:auto}
+.dp-label{position:absolute;left:12px;top:10px;font-weight:900;font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.dp-panels{display:flex;gap:6px;margin-top:8px}
+.dp-panel{flex:1;margin:0}
+.dp-panel svg{border-radius:8px}
+.dp-panel figcaption{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.85);margin-top:4px;line-height:1.25;text-align:center}
 .pb-feel{font-family:'Playfair Display',serif;font-size:16px;font-style:italic;color:rgba(255,255,255,.85);border-top:1px solid rgba(255,255,255,.15);padding-top:14px}
 .pb-feel::before{content:'Feel: ';font-style:normal;font-family:'Lato',sans-serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);font-weight:700;display:block;margin-bottom:3px}
 .phases-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:16px}
@@ -606,6 +614,7 @@ textarea.text-in{min-height:72px;resize:vertical;line-height:1.5}
   <div class="session-wrap" id="sessionWrap"></div>
 </div>
 
+<script src="/static/mannequin.js"></script>
 <script>
 // ── State ──────────────────────────────────────────────────────────────────────
 let videoFile = null;
@@ -615,11 +624,16 @@ let slideshowFrames = [];
 let slideshowLabels = [];
 let slideshowCaptions = [];
 let replayVideoUrl = '';
+// The drill library (with mannequin poses), fetched once; a missing file just means text-only drills
+let DRILLS_BY_ID = {}, drillAnim = null;
+const drillsReady = fetch('/static/drills.json').then(r => r.json())
+  .then(d => { DRILLS_BY_ID = Object.fromEntries(d.drills.map(x => [x.id, x])); }).catch(() => {});
 let replayFrameTimes = [];
 let slideshowIndex = 0;
 
 // ── Navigation ─────────────────────────────────────────────────────────────────
 function showPage(name) {
+  if (drillAnim && name !== 'session') { drillAnim.stop(); drillAnim = null; }
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn[data-page]').forEach(b => b.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
@@ -1215,7 +1229,7 @@ function renderSession(sessionId, d) {
         ${replayVideoUrl && !(unseen && r.previousFrameUrl)?`<button class="replay-btn" onclick="replayFrame(${fi})">▶ Replay this moment</button>`:''}
       </div>
     </div>
-    <div class="priority-band"><div class="drill-box" style="margin-bottom:0"><div class="drill-lbl">The Drill</div><p>${p.drill||''}</p></div></div>
+    <div class="priority-band"><div class="drill-box" style="margin-bottom:0"><div class="drill-lbl">The Drill</div><div class="drill-pic-slot"></div><p>${p.drill||''}</p></div></div>
     <details class="full-breakdown"><summary>See full breakdown</summary>`;
   }
 
@@ -1231,7 +1245,7 @@ function renderSession(sessionId, d) {
       <div class="pb-eye">🎯 #1 Priority Fix</div>
       <div class="pb-fault">${p.fault||''}</div>
       <div class="pb-why">${p.why||''}</div>
-      <div class="drill-box"><div class="drill-lbl">The Drill</div><p>${p.drill||''}</p></div>
+      <div class="drill-box"><div class="drill-lbl">The Drill</div><div class="drill-pic-slot"></div><p>${p.drill||''}</p></div>
       <div class="pb-feel">${p.feelCue||''}</div>
     </div>`;
   }
@@ -1300,6 +1314,35 @@ function renderSession(sessionId, d) {
 
   wrap.innerHTML = html;
   if (sessionId) loadChat(sessionId);
+  drillsReady.then(() => {  // the #1 fix drill, acted out by the mannequin from the golfer's camera angle
+    const slot = wrap.querySelector('.drill-pic-slot');
+    if (!slot) return;
+    slot.outerHTML = drillPicture(r);
+    const el = wrap.querySelector('.drill-pic');
+    if (!el || !window.Mannequin) return;
+    if (drillAnim) drillAnim.stop();
+    const drill = DRILLS_BY_ID[el.dataset.drill];
+    drillAnim = Mannequin.drawDrill(el, drill, {
+      view: drillView(r, d, drill),
+      lefty: (r.handedness || d.handedness) === 'left',
+      reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    });
+  });
+}
+
+// Library drills with poses get a picture; anything else (old swings, the coach's own drill) stays text only
+function drillPicture(r) {
+  const drill = DRILLS_BY_ID[r.topPriority?.drillId];
+  if (!drill || !drill.poses) return '';
+  return `<div class="drill-pic" data-drill="${esc(drill.id)}"></div>`;
+}
+
+// The golfer's own camera angle; if they weren't sure, the angle the coach saw; else the drill's own
+function drillView(r, d, drill) {
+  const cam = d.camera_angle || r.cameraAngle;
+  if (cam === 'face-on' || cam === 'down-the-line') return cam;
+  if (r.detectedAngle === 'face-on' || r.detectedAngle === 'down-the-line') return r.detectedAngle;
+  return drill.angle;
 }
 
 // ── Chat ───────────────────────────────────────────────────────────────────────

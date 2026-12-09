@@ -68,7 +68,7 @@ def test_video_can_be_dropped_on_home():
 
 def test_service_worker_cache_bumped_for_new_page():
     sw = (Path(__file__).parent.parent / "static" / "sw.js").read_text(encoding="utf-8")
-    assert "swingcamiq-v5" in sw
+    assert "swingcamiq-v6" in sw
 
 
 def test_results_show_fix_verdict_and_new_best():
@@ -123,3 +123,24 @@ def test_lefty_chip_and_flipped_labels():
 
 def test_handedness_remembered():
     assert "hand:" in fn_body("saveForm") and "f.hand" in fn_body("restoreForm")
+
+
+def test_results_draw_drill_picture():
+    body = fn_body("renderSession")
+    assert "drillPicture(" in body and "drawDrill(" in body and "prefers-reduced-motion" in body
+
+
+def test_drill_view_rule():
+    body = fn_body("drillView")
+    fo, dtl, det, ang = (body.index(x) for x in ("'face-on'", "'down-the-line'", "detectedAngle", "drill.angle"))
+    assert max(fo, dtl) < det < ang
+
+
+def test_unknown_drill_id_falls_back():
+    assert "DRILLS_BY_ID" in HTML and "/static/drills.json" in HTML and "/static/mannequin.js" in HTML
+    body = fn_body("drillPicture")
+    assert "DRILLS_BY_ID[" in body and ".poses" in body and "return ''" in body
+
+
+def test_drill_picture_stops_when_leaving():
+    assert "drillAnim.stop()" in fn_body("showPage")
