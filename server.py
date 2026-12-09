@@ -7,6 +7,7 @@ import re
 import uuid
 import secrets
 import sqlite3
+import shutil
 from datetime import datetime
 from pathlib import Path
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Depends, Request
@@ -829,6 +830,8 @@ RESPONSE FORMAT — return only valid JSON, no markdown, no preamble:
     "feelCue": string (the one thing to feel),
     "frameIndex": integer (1-based, the [Frame i/N] that best shows this fault)
   },
+  "fixCheck": {"verdict": "fixed" | "getting-there" | "not-yet" | "cant-check", "reason": string, "frameIndex": integer} (ONLY when asked to judge the fix the golfer is working on; otherwise leave it out),
+  "alsoNoticed": string[] (optional — other faults you see while the golfer keeps working on a carried fix; they never replace topPriority),
   "strengths": string[] (2-3 genuine positives — find something real, golfers need encouragement),
   "encouragement": string (1-2 sentences of genuine, specific encouragement to close the analysis)
 }"""
@@ -1119,6 +1122,60 @@ def extract_frames_ffmpeg(video_path: str, session_id: str, times: list[float]) 
     return frames_b64, frame_urls, frame_times
 
 
+FIX_VERDICTS = ("fixed", "getting-there", "not-yet", "cant-check")
+
+
+def fix_prompt_text(ctx: "dict | None", no_full_swing: bool, has_prev_frame: bool) -> str:
+    """Prompt lines about the fix the golfer is working on. Empty for a first swing or a putt."""
+    if ctx is None:
+        return ""
+    lines = [f"\n\nThis golfer is working on: {ctx['fault']}. Why: {ctx['why']} Drill: {ctx['drill']} "
+             f"Feel cue: {ctx['feel_cue']}"]
+    if not ctx["judgeable"] or no_full_swing:
+        why = ("no full swing was found" if ctx["judgeable"] else "it can't be judged from this angle")
+        lines.append(f"This fix can't be checked on this swing because {why}; keep it as topPriority (same "
+                     "fault) and do not return fixCheck. Put other faults you see in alsoNoticed.")
+    else:
+        lines.append(("The previous swing's frame showing it is the image labelled [Previous swing]. "
+                      if has_prev_frame else "")
+                     + "Judge today's swing on this fault and return fixCheck: fixed / getting-there / not-yet, "
+                     "or cant-check if no frame shows the position. If not fixed, keep this fault as topPriority "
+                     "(you may give a new drill or feel cue). If fixed, choose a new topPriority as usual. Put "
+                     "other faults in alsoNoticed.")
+    return "\n".join(lines)
+
+
+def apply_fix_rules(result: dict, ctx: "dict | None", today_angle: str, no_full_swing: bool,
+                    session_id: str, n_frames: int) -> "tuple[str | None, str | None]":
+    """Apply the carry rules to the coach's answer. Returns (fix_verdict, fix_origin_session)."""
+    model_check = result.pop("fixCheck", None)
+    if ctx is None:
+        return None, session_id
+    top = result.setdefault("topPriority", {})
+
+    def keep_carried():
+        top["fault"], top["why"] = ctx["fault"], ctx["why"]
+
+    if not ctx["judgeable"]:
+        keep_carried()
+        result["fixPending"] = {"fault": ctx["fault"], "angle": ctx["origin_angle"]}
+        return None, ctx["origin_id"]
+    mc = model_check if isinstance(model_check, dict) else {}
+    verdict = mc.get("verdict") if mc.get("verdict") in FIX_VERDICTS else "cant-check"
+    reason = mc.get("reason") or "We couldn't see that position clearly on this swing."
+    if no_full_swing:
+        verdict, reason = "cant-check", "We couldn't see a full swing in this video, so we couldn't check your fix."
+    try:
+        idx = min(max(int(mc.get("frameIndex", 1)), 1), n_frames)
+    except (TypeError, ValueError):
+        idx = 1
+    result["fixCheck"] = {"verdict": verdict, "reason": reason, "fault": ctx["fault"], "frameIndex": idx}
+    if verdict == "fixed":
+        return verdict, session_id
+    keep_carried()
+    return verdict, ctx["origin_id"]
+
+
 ANALYSIS_TOOL = {
     "name": "submit_swing_analysis",
     "description": "Submit the completed golf swing analysis. Fill every field per the coaching, calibration, and formatting guidance in the system prompt.",
@@ -1187,6 +1244,22 @@ ANALYSIS_TOOL = {
                     }
                 },
                 "required": ["fault", "why", "drill", "feelCue", "frameIndex"]
+            },
+            "fixCheck": {
+                "type": "object",
+                "description": "Only when the prompt asks you to judge the fix the golfer is working on",
+                "properties": {
+                    "verdict": {"type": "string", "enum": list(FIX_VERDICTS)},
+                    "reason": {"type": "string", "description": "One plain-language sentence"},
+                    "frameIndex": {"type": "integer", "minimum": 1,
+                                   "description": "Today's [Frame i/N] that best shows the same position"}
+                },
+                "required": ["verdict", "reason", "frameIndex"]
+            },
+            "alsoNoticed": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Other faults you see while the golfer keeps working on a carried fix"
             },
             "strengths": {
                 "type": "array",
@@ -1287,6 +1360,12 @@ def analyze_swing(
                       "the swing or end before it). Describe only what the frames show, and do not call any frame "
                       "Top, Impact or Finish unless it clearly shows that position.") if no_full_swing else ""
         miss_context = f"\nCommon miss/ball flight reported by {name}: {common_miss}" if common_miss.strip() else ""
+        conn = get_db()
+        fix_ctx = find_fix_context(conn, email_clean, camera_angle, club_type)
+        conn.close()
+        prev_frame = fix_ctx["compare_frame_path"] if fix_ctx else None
+        show_prev = bool(prev_frame) and fix_ctx["judgeable"] and not no_full_swing
+        fix_note = fix_prompt_text(fix_ctx, no_full_swing, show_prev)
 
         content_blocks = [
             {
@@ -1301,7 +1380,7 @@ I'm providing {len(frames_b64)} frames in chronological order, address to finish
 Relevant drills for this club and miss pattern (use these — don't invent different ones unless none of these fit):
 {build_drill_library_text(club_type, common_miss)}
 
-Analyze everything you can see and return the JSON analysis.{swing_note}"""
+Analyze everything you can see and return the JSON analysis.{swing_note}{fix_note}"""
             }
         ]
 
@@ -1314,6 +1393,10 @@ Analyze everything you can see and return the JSON analysis.{swing_note}"""
                 "type": "text",
                 "text": f"[Frame {i+1}/{len(frames_b64)}]"
             })
+        if show_prev:
+            content_blocks.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
+                                   "data": base64.b64encode(prev_frame.read_bytes()).decode()}})
+            content_blocks.append({"type": "text", "text": "[Previous swing]"})
 
         client = anthropic.Anthropic(api_key=api_key, max_retries=3)
         response = client.messages.create(
@@ -1334,6 +1417,15 @@ Analyze everything you can see and return the JSON analysis.{swing_note}"""
             raise HTTPException(500, "Analysis response did not include structured output")
 
         result = clamp_frame_indexes(tool_block.input, len(frames_b64))
+        fix_verdict, fix_origin = apply_fix_rules(result, fix_ctx, camera_angle, no_full_swing,
+                                                  session_id, len(frames_b64))
+        if club_type == "putter":
+            fix_origin = None
+        fix_of = fix_ctx["compare_session_id"] if fix_verdict else None
+        if prev_frame and fix_ctx:
+            # Copied so the comparison survives the earlier swing being deleted
+            shutil.copyfile(prev_frame, FRAMES_DIR / session_id / "prev_fix.jpg")
+            result["previousFrameUrl"] = f"/frames/{session_id}/prev_fix.jpg"
         result["framesExtracted"] = len(frames_b64)
         result["frameUrls"] = frame_urls
         result["frameTimes"] = frame_times
@@ -1349,8 +1441,8 @@ Analyze everything you can see and return the JSON analysis.{swing_note}"""
             INSERT INTO sessions
               (id, created_at, golfer_name, skill_level, club_type, camera_angle,
                common_miss, overall_score, overall_rating, handicap_estimate,
-               headline, full_result, frame_count, email)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+               headline, full_result, frame_count, email, fix_verdict, fix_of_session, fix_origin_session)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """, (
             session_id,
             datetime.utcnow().isoformat(),
@@ -1366,6 +1458,9 @@ Analyze everything you can see and return the JSON analysis.{swing_note}"""
             json.dumps(result),
             len(frames_b64),
             email_clean,
+            fix_verdict,
+            fix_of,
+            fix_origin,
         ))
         conn.commit()
 

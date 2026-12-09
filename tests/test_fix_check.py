@@ -146,3 +146,148 @@ def test_analyze_saves_email_lowercased(synthetic_swing, fake_claude):  # noqa: 
     email = conn.execute("SELECT email FROM sessions WHERE id=?", (r.json()["sessionId"],)).fetchone()["email"]
     conn.close()
     assert email == email.lower()
+
+
+# ── Task 2: the carry rules ────────────────────────────────────────────────────
+def ctx(judgeable=True, angle="down-the-line"):
+    return {"origin_id": "ORIG", "origin_angle": angle, "fault": "Trail elbow", "why": "carried why",
+            "drill": "d", "feel_cue": "f", "compare_session_id": "ORIG", "compare_frame_path": None,
+            "judgeable": judgeable}
+
+
+def res(**extra):
+    r = {"topPriority": {"fault": "Renamed elbow thing", "why": "new why", "drill": "nd", "feelCue": "nf",
+                         "frameIndex": 2}}
+    r.update(extra)
+    return r
+
+
+def test_rules_first_swing_unchanged():
+    r = res(fixCheck={"verdict": "fixed", "reason": "x", "frameIndex": 1})
+    assert server.apply_fix_rules(r, None, "face-on", False, "NEW", 10) == (None, "NEW")
+    assert "fixCheck" not in r and r["topPriority"]["fault"] == "Renamed elbow thing"
+
+
+def test_rules_not_yet_keeps_carried_fault():
+    r = res(fixCheck={"verdict": "not-yet", "reason": "still flies", "frameIndex": 3})
+    assert server.apply_fix_rules(r, ctx(), "down-the-line", False, "NEW", 10) == ("not-yet", "ORIG")
+    assert r["topPriority"]["fault"] == "Trail elbow" and r["topPriority"]["why"] == "carried why"
+    assert r["topPriority"]["drill"] == "nd"  # a new drill is allowed
+    assert r["fixCheck"] == {"verdict": "not-yet", "reason": "still flies", "fault": "Trail elbow", "frameIndex": 3}
+
+
+def test_rules_fixed_starts_new_origin():
+    r = res(fixCheck={"verdict": "fixed", "reason": "nice", "frameIndex": 4})
+    assert server.apply_fix_rules(r, ctx(), "down-the-line", False, "NEW", 10) == ("fixed", "NEW")
+    assert r["topPriority"]["fault"] == "Renamed elbow thing"
+    assert r["fixCheck"]["fault"] == "Trail elbow"
+
+
+def test_rules_invalid_verdict_becomes_cant_check():
+    r = res(fixCheck={"verdict": "great", "reason": "?", "frameIndex": 99})
+    assert server.apply_fix_rules(r, ctx(), "down-the-line", False, "NEW", 10) == ("cant-check", "ORIG")
+    assert r["fixCheck"]["frameIndex"] == 10 and r["topPriority"]["fault"] == "Trail elbow"
+
+
+def test_rules_missing_fixcheck_becomes_cant_check():
+    r = res()
+    assert server.apply_fix_rules(r, ctx(), "down-the-line", False, "NEW", 10) == ("cant-check", "ORIG")
+    assert r["fixCheck"]["verdict"] == "cant-check" and r["fixCheck"]["reason"]
+
+
+def test_rules_no_full_swing_is_cant_check():
+    r = res(fixCheck={"verdict": "fixed", "reason": "x", "frameIndex": 1})
+    assert server.apply_fix_rules(r, ctx(), "down-the-line", True, "NEW", 10) == ("cant-check", "ORIG")
+    assert r["topPriority"]["fault"] == "Trail elbow"
+
+
+def test_rules_other_angle_sets_pending():
+    r = res(fixCheck={"verdict": "fixed", "reason": "x", "frameIndex": 1})
+    assert server.apply_fix_rules(r, ctx(judgeable=False), "face-on", False, "NEW", 10) == (None, "ORIG")
+    assert "fixCheck" not in r
+    assert r["fixPending"] == {"fault": "Trail elbow", "angle": "down-the-line"}
+    assert r["topPriority"]["fault"] == "Trail elbow"
+
+
+# ── Task 2: end to end through /analyze ───────────────────────────────────────
+def analyze_as(email, video, angle="down-the-line", club="iron"):
+    with open(video, "rb") as f:
+        r = client.post("/analyze", data={"email": email, "camera_angle": angle, "club_type": club},
+                        files={"video": ("swing.mp4", f.read(), "video/mp4")})
+    assert r.status_code == 200, r.json()
+    return r.json()
+
+
+def row(sid):
+    conn = server.get_db()
+    try:
+        return dict(conn.execute("SELECT * FROM sessions WHERE id=?", (sid,)).fetchone())
+    finally:
+        conn.close()
+
+
+def n_images(call):
+    return sum(1 for b in call["messages"][0]["content"] if b["type"] == "image")
+
+
+def test_first_swing_prompt_unchanged(synthetic_swing, fake_claude):  # noqa: F811
+    body = analyze_as(new_email(), synthetic_swing)
+    assert "working on" not in fake_claude.last_user_text().lower()
+    assert n_images(fake_claude.calls[-1]) == body["framesExtracted"]
+    assert row(body["sessionId"])["fix_origin_session"] == body["sessionId"]
+
+
+def test_second_swing_prompt_includes_fix_and_previous_frame(synthetic_swing, fake_claude):  # noqa: F811
+    e = new_email()
+    add_swing(e, "down-the-line", "iron", "Trail elbow flies")
+    body = analyze_as(e, synthetic_swing)
+    text = fake_claude.last_user_text()
+    assert "Trail elbow flies" in text and "[Previous swing]" in text
+    assert n_images(fake_claude.calls[-1]) == body["framesExtracted"] + 1
+
+
+def test_verdict_saved_in_columns(synthetic_swing, fake_claude):  # noqa: F811
+    e = new_email()
+    a = add_swing(e, "down-the-line", "iron", "Trail elbow")
+    fake_claude.extra = {"fixCheck": {"verdict": "getting-there", "reason": "closer", "frameIndex": 3},
+                         "alsoNoticed": ["Early extension"]}
+    body = analyze_as(e, synthetic_swing)
+    r = row(body["sessionId"])
+    assert (r["fix_verdict"], r["fix_of_session"], r["fix_origin_session"]) == ("getting-there", a, a)
+    assert body["topPriority"]["fault"] == "Trail elbow" and body["alsoNoticed"] == ["Early extension"]
+
+
+def test_previous_frame_copied_into_new_session(synthetic_swing, fake_claude):  # noqa: F811
+    e = new_email()
+    add_swing(e, "down-the-line", "iron", "Trail elbow")
+    body = analyze_as(e, synthetic_swing)
+    sid = body["sessionId"]
+    assert body["previousFrameUrl"] == f"/frames/{sid}/prev_fix.jpg"
+    assert (server.FRAMES_DIR / sid / "prev_fix.jpg").exists()
+
+
+def test_other_angle_swing_is_pending_with_frame(synthetic_swing, fake_claude):  # noqa: F811
+    e = new_email()
+    a = add_swing(e, "down-the-line", "iron", "Trail elbow")
+    body = analyze_as(e, synthetic_swing, angle="face-on")
+    assert "can't be judged from this angle" in fake_claude.last_user_text()
+    assert body["fixPending"]["angle"] == "down-the-line" and "previousFrameUrl" in body
+    r = row(body["sessionId"])
+    assert r["fix_verdict"] is None and r["fix_origin_session"] == a
+
+
+def test_missing_previous_frame_judges_from_text(synthetic_swing, fake_claude):  # noqa: F811
+    e = new_email()
+    add_swing(e, "down-the-line", "iron", "Trail elbow", write_frame=False)
+    body = analyze_as(e, synthetic_swing)
+    assert "[Previous swing]" not in fake_claude.last_user_text()
+    assert n_images(fake_claude.calls[-1]) == body["framesExtracted"]
+    assert "previousFrameUrl" not in body
+
+
+def test_putter_swing_stores_no_origin(synthetic_swing, fake_claude):  # noqa: F811
+    e = new_email()
+    add_swing(e, "down-the-line", "iron", "Trail elbow")
+    body = analyze_as(e, synthetic_swing, club="putter")
+    assert "working on" not in fake_claude.last_user_text().lower()
+    assert row(body["sessionId"])["fix_origin_session"] is None
