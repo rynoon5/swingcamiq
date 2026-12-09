@@ -449,6 +449,22 @@ def admin_users():
     return [dict(r) for r in rows]
 
 # ── Prompts ────────────────────────────────────────────────────────────────────
+def load_drills(path: Path = BASE_DIR / "static" / "drills.json") -> list:
+    """The vetted drill library (static/drills.json, also read by the page). Refuses duplicate ids and unknown tags."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    tags, seen = set(data["faultTags"]), set()
+    for d in data["drills"]:
+        if d["id"] in seen:
+            raise ValueError(f"duplicate drill id {d['id']}")
+        seen.add(d["id"])
+        if not set(d["faults"]) <= tags:
+            raise ValueError(f"unknown fault tag in {d['id']}")
+    return data["drills"]
+
+
+DRILLS = load_drills()
+DRILLS_BY_ID = {d["id"]: d for d in DRILLS}
+
 DRILL_LIBRARY = {
     "GRIP": {
         "header": "GRIP / CLUBFACE CONTROL",

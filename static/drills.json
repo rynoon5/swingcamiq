@@ -1,0 +1,805 @@
+{
+ "version": 1,
+ "faultTags": [
+  "grip",
+  "setup",
+  "alignment",
+  "ball-position",
+  "takeaway",
+  "sway",
+  "reverse-pivot",
+  "short-turn",
+  "over-the-top",
+  "flying-elbow",
+  "flat-top",
+  "casting",
+  "throwing-from-top",
+  "early-extension",
+  "loss-of-posture",
+  "chicken-wing",
+  "face-open",
+  "face-closed",
+  "low-point-behind",
+  "thin",
+  "shank",
+  "balance",
+  "tempo",
+  "attack-angle",
+  "putt-start-line",
+  "putt-speed",
+  "chip-contact",
+  "bunker"
+ ],
+ "drills": [
+  {
+   "id": "knuckle-check",
+   "name": "Knuckle Check",
+   "family": "full",
+   "faults": [
+    "grip",
+    "face-open",
+    "face-closed"
+   ],
+   "angle": "face-on",
+   "setup": "Your club, and your phone or a mirror.",
+   "steps": [
+    "Take your grip and look down at your lead hand.",
+    "With a neutral grip you see two to two and a half knuckles.",
+    "More knuckles is a strong grip that tends to hook; fewer is a weak grip that tends to slice. Adjust and re-grip."
+   ],
+   "reps": "10 re-grips before every session",
+   "feel": "Two knuckles, every time."
+  },
+  {
+   "id": "weak-grip-checkpoint",
+   "name": "Weak Grip Checkpoint",
+   "family": "full",
+   "faults": [
+    "grip",
+    "face-closed"
+   ],
+   "angle": "face-on",
+   "setup": "A few balls on the range.",
+   "steps": [
+    "Turn your lead hand half a knuckle toward the target, so you see a little less of it.",
+    "Hit five shots and watch the curve.",
+    "If the hook shrinks, your grip was part of it. Keep the new grip."
+   ],
+   "reps": "5 balls, then compare",
+   "feel": "Lead hand a touch more on top."
+  },
+  {
+   "id": "lead-wrist-top",
+   "name": "Lead Wrist at the Top",
+   "family": "full",
+   "faults": [
+    "face-open",
+    "face-closed"
+   ],
+   "angle": "face-on",
+   "setup": "A mirror, or your phone filming you face-on.",
+   "steps": [
+    "Swing to the top and stop.",
+    "Check your lead wrist. It should match your grip: flat with a neutral grip, slightly bowed with a strong one.",
+    "A wrist much more cupped than your grip suggests leaves the face open."
+   ],
+   "reps": "10 stop-at-the-top checks",
+   "feel": "Wrist matches the grip."
+  },
+  {
+   "id": "split-hand",
+   "name": "Split Hand Drill",
+   "family": "full",
+   "faults": [
+    "face-open",
+    "chicken-wing"
+   ],
+   "angle": "face-on",
+   "setup": "A mid iron, hands a few inches apart on the grip.",
+   "steps": [
+    "Grip with your hands separated by a few inches.",
+    "Make slow half swings.",
+    "Feel your trail forearm roll over your lead forearm just after impact."
+   ],
+   "reps": "10 slow half swings, then 5 normal",
+   "feel": "Forearms roll through."
+  },
+  {
+   "id": "hold-off-finish",
+   "name": "Hold-Off Finish",
+   "family": "full",
+   "faults": [
+    "face-closed"
+   ],
+   "angle": "face-on",
+   "setup": "A mid iron.",
+   "steps": [
+    "Make three-quarter swings.",
+    "Stop at waist height after impact.",
+    "Check that the clubface points up toward the sky or slightly forward, not at the ground."
+   ],
+   "reps": "10 three-quarter swings",
+   "feel": "Face stays looking up."
+  },
+  {
+   "id": "wall-posture",
+   "name": "Wall Posture Drill",
+   "family": "full",
+   "faults": [
+    "setup",
+    "loss-of-posture"
+   ],
+   "angle": "down-the-line",
+   "setup": "A wall right behind you.",
+   "steps": [
+    "Stand with your backside lightly touching the wall.",
+    "Hinge from your hips until your arms hang straight down.",
+    "Step away and set up to the ball in that same posture."
+   ],
+   "reps": "5 setups before you hit",
+   "feel": "Hinge from the hips, arms hang."
+  },
+  {
+   "id": "alignment-sticks",
+   "name": "Alignment Stick Check",
+   "family": "full",
+   "faults": [
+    "alignment",
+    "setup",
+    "ball-position"
+   ],
+   "angle": "down-the-line",
+   "setup": "Two alignment sticks or spare clubs on the ground.",
+   "steps": [
+    "Lay one stick along your toes, parallel to the target line.",
+    "Lay the other pointing at the ball, at right angles to the first, to check ball position.",
+    "Hold a club across your hips, then your shoulders: both should match the stick at your toes."
+   ],
+   "reps": "Check before every 5 balls",
+   "feel": "Feet, hips and shoulders on one line."
+  },
+  {
+   "id": "club-across-chest",
+   "name": "Club Across Chest Turn",
+   "family": "full",
+   "faults": [
+    "takeaway",
+    "short-turn",
+    "sway"
+   ],
+   "angle": "face-on",
+   "setup": "A club, no ball.",
+   "steps": [
+    "Cross your arms and hold a club flat across your chest.",
+    "Get into your golf posture.",
+    "Turn back until the club points at the ball, then turn through until it points at the target."
+   ],
+   "reps": "10 slow turns each way",
+   "feel": "Turn around your spine."
+  },
+  {
+   "id": "feet-together",
+   "name": "Feet-Together Swings",
+   "family": "full",
+   "faults": [
+    "sway",
+    "balance"
+   ],
+   "angle": "face-on",
+   "setup": "A mid iron, feet touching.",
+   "steps": [
+    "Set up with your feet together.",
+    "Make smooth three-quarter swings.",
+    "If you slide or lunge you'll lose balance, so turn instead."
+   ],
+   "reps": "10 balls",
+   "feel": "Turn in a barrel."
+  },
+  {
+   "id": "sway-stick",
+   "name": "Stick Outside Trail Hip",
+   "family": "full",
+   "faults": [
+    "sway"
+   ],
+   "angle": "face-on",
+   "setup": "An alignment stick pushed into the ground just outside your trail foot, leaning up toward your hip.",
+   "steps": [
+    "Set up with the stick an inch outside your trail hip.",
+    "Make backswings without your hip touching the stick.",
+    "Feel your trail hip turn back behind you rather than slide sideways."
+   ],
+   "reps": "10 backswings, then 5 balls",
+   "feel": "Hip turns, doesn't slide."
+  },
+  {
+   "id": "trail-side-load",
+   "name": "Trail Side Load",
+   "family": "full",
+   "faults": [
+    "reverse-pivot",
+    "short-turn"
+   ],
+   "angle": "face-on",
+   "setup": "A mid iron.",
+   "steps": [
+    "Make a backswing and stop at the top.",
+    "Check that your chest sits over your trail leg and your head hasn't leaned toward the target.",
+    "Hold for two seconds, then swing through to a full finish."
+   ],
+   "reps": "10 swings with a hold",
+   "feel": "Chest over the trail leg."
+  },
+  {
+   "id": "top-position-check",
+   "name": "Top Position Check",
+   "family": "full",
+   "faults": [
+    "flat-top",
+    "short-turn"
+   ],
+   "angle": "down-the-line",
+   "setup": "Your phone filming from behind.",
+   "steps": [
+    "Swing to the top and stop.",
+    "Check that your hands sit above your trail shoulder and the club points roughly at the target.",
+    "If the club points well left of the target, or your hands are behind your back, lift your hands a little higher."
+   ],
+   "reps": "10 stop-at-the-top checks",
+   "feel": "Hands over the trail shoulder."
+  },
+  {
+   "id": "towel-trail-arm",
+   "name": "Towel Under Trail Arm",
+   "family": "full",
+   "faults": [
+    "flying-elbow",
+    "over-the-top"
+   ],
+   "angle": "down-the-line",
+   "setup": "A small towel tucked under your trail armpit.",
+   "steps": [
+    "Tuck the towel under your trail armpit.",
+    "Make three-quarter swings, lead arm about level with the ground at the top.",
+    "Keep the towel pinned until after impact, then let it drop as your arms extend."
+   ],
+   "reps": "10 three-quarter swings",
+   "feel": "Trail elbow points at the ground."
+  },
+  {
+   "id": "lead-foot-step",
+   "name": "Lead Foot Step",
+   "family": "full",
+   "faults": [
+    "over-the-top",
+    "throwing-from-top",
+    "casting"
+   ],
+   "angle": "face-on",
+   "setup": "A mid iron, feet together.",
+   "steps": [
+    "Set up with your feet together.",
+    "As the club nears the top, step your lead foot toward the target.",
+    "Swing down as the foot lands, so your lower body leads."
+   ],
+   "reps": "10 balls",
+   "feel": "Step, then swing."
+  },
+  {
+   "id": "pump-drill",
+   "name": "Pump Drill",
+   "family": "full",
+   "faults": [
+    "throwing-from-top",
+    "casting",
+    "tempo"
+   ],
+   "angle": "face-on",
+   "setup": "A mid iron.",
+   "steps": [
+    "Swing to the top.",
+    "Pump halfway down and back to the top twice, keeping your wrists hinged.",
+    "On the third move down, swing through."
+   ],
+   "reps": "10 balls",
+   "feel": "Keep the hinge on the way down."
+  },
+  {
+   "id": "pause-at-top",
+   "name": "Pause at the Top",
+   "family": "full",
+   "faults": [
+    "throwing-from-top",
+    "casting",
+    "tempo"
+   ],
+   "angle": "face-on",
+   "setup": "Any club.",
+   "steps": [
+    "Swing to the top.",
+    "Pause for a full second.",
+    "Start down slowly, then swing through."
+   ],
+   "reps": "10 balls",
+   "feel": "Pause, then go."
+  },
+  {
+   "id": "slow-start-down",
+   "name": "Slow Start Down",
+   "family": "full",
+   "faults": [
+    "throwing-from-top",
+    "casting"
+   ],
+   "angle": "face-on",
+   "setup": "A mid iron.",
+   "steps": [
+    "Swing to the top.",
+    "Start down at half speed, letting the handle lead and the clubhead trail.",
+    "Only speed up as your hands pass your trail thigh."
+   ],
+   "reps": "10 slow-motion swings, then 5 balls",
+   "feel": "Handle first, clubhead last."
+  },
+  {
+   "id": "path-gate",
+   "name": "Path Gate",
+   "family": "full",
+   "faults": [
+    "over-the-top",
+    "face-open"
+   ],
+   "angle": "down-the-line",
+   "setup": "Two headcovers: one a few inches ahead of the ball and just outside it, one a few inches behind the ball and just inside it.",
+   "steps": [
+    "Set the two headcovers to make a gap along your target line.",
+    "Swing through the gap without touching either one.",
+    "Hitting the outside one means an over-the-top path. Start slow, then make the gap narrower."
+   ],
+   "reps": "10 balls",
+   "feel": "Swing out past the front headcover."
+  },
+  {
+   "id": "impact-bag",
+   "name": "Impact Bag",
+   "family": "full",
+   "faults": [
+    "casting",
+    "face-open",
+    "low-point-behind"
+   ],
+   "angle": "face-on",
+   "setup": "An impact bag or a firm pillow where the ball would be.",
+   "steps": [
+    "Make slow swings into the bag.",
+    "At contact, your hands should be just ahead of the clubhead.",
+    "Hold the impact position for two seconds and check it."
+   ],
+   "reps": "10 slow swings",
+   "feel": "Hands ahead at impact."
+  },
+  {
+   "id": "towel-both-arms",
+   "name": "Towel Under Both Arms",
+   "family": "full",
+   "faults": [
+    "chicken-wing",
+    "flying-elbow"
+   ],
+   "angle": "face-on",
+   "setup": "A small towel across your chest, under both armpits.",
+   "steps": [
+    "Pin the towel under both arms.",
+    "Make three-quarter swings.",
+    "Keep it pinned until after impact."
+   ],
+   "reps": "10 three-quarter swings",
+   "feel": "Arms stay with the chest."
+  },
+  {
+   "id": "hips-to-chair",
+   "name": "Backside to the Chair",
+   "family": "full",
+   "faults": [
+    "early-extension",
+    "loss-of-posture"
+   ],
+   "angle": "down-the-line",
+   "setup": "A chair or alignment stick just behind you, touching your backside at address.",
+   "steps": [
+    "Set up with your backside lightly touching the chair.",
+    "Swing back: your trail glute stays touching it.",
+    "Through impact, your lead glute moves back onto it. Keep touching it until the ball is gone."
+   ],
+   "reps": "10 half swings, then 5 full",
+   "feel": "Backside stays back."
+  },
+  {
+   "id": "chest-over-ball",
+   "name": "Chest Over the Ball",
+   "family": "full",
+   "faults": [
+    "loss-of-posture",
+    "early-extension",
+    "thin"
+   ],
+   "angle": "down-the-line",
+   "setup": "Your phone filming from behind.",
+   "steps": [
+    "Set up and notice how much your chest points down at the ball.",
+    "Make half swings and keep that chest angle until the ball is gone.",
+    "On the video, your head shouldn't rise before impact."
+   ],
+   "reps": "10 half swings",
+   "feel": "Chest stays down."
+  },
+  {
+   "id": "tee-ahead",
+   "name": "Tee Ahead of the Ball",
+   "family": "full",
+   "faults": [
+    "low-point-behind",
+    "thin"
+   ],
+   "angle": "face-on",
+   "setup": "A tee pushed into the ground about two inches in front of the ball, on the target side.",
+   "steps": [
+    "Set up with the tee in front of the ball.",
+    "Hit the ball, then clip the tee.",
+    "Ball first, then turf, then tee."
+   ],
+   "reps": "10 balls",
+   "feel": "Strike the tee, not the ground behind."
+  },
+  {
+   "id": "towel-behind-ball",
+   "name": "Towel Behind the Ball",
+   "family": "full",
+   "faults": [
+    "low-point-behind"
+   ],
+   "angle": "face-on",
+   "setup": "A towel laid about two inches behind the ball. (For wedges, a strike right at the ball is normal.)",
+   "steps": [
+    "Set the towel behind the ball.",
+    "Hit the ball without touching the towel.",
+    "If you hit the towel, your low point is behind the ball."
+   ],
+   "reps": "10 balls",
+   "feel": "Miss the towel."
+  },
+  {
+   "id": "lead-side-setup",
+   "name": "Lead-Side Setup",
+   "family": "full",
+   "faults": [
+    "low-point-behind",
+    "attack-angle",
+    "thin"
+   ],
+   "angle": "face-on",
+   "setup": "A mid iron.",
+   "steps": [
+    "Set up with a little more weight on your lead foot.",
+    "Set your hands just ahead of the ball.",
+    "Keep that lean as you swing, so you strike down on the ball."
+   ],
+   "reps": "10 balls",
+   "feel": "Lean toward the target."
+  },
+  {
+   "id": "headcover-through-impact",
+   "name": "Headcover Through Impact",
+   "family": "full",
+   "faults": [
+    "chicken-wing"
+   ],
+   "angle": "face-on",
+   "setup": "A headcover tucked under your lead armpit.",
+   "steps": [
+    "Pin the headcover under your lead arm.",
+    "Make three-quarter swings to a three-quarter finish.",
+    "Keep it pinned past impact as both arms extend."
+   ],
+   "reps": "10 three-quarter swings",
+   "feel": "Lead arm stays connected."
+  },
+  {
+   "id": "reach-target",
+   "name": "Reach for the Target",
+   "family": "full",
+   "faults": [
+    "chicken-wing"
+   ],
+   "angle": "face-on",
+   "setup": "Any club.",
+   "steps": [
+    "Make half-speed swings.",
+    "After impact, reach the clubhead down the target line as far as you can.",
+    "Only then let your arms fold."
+   ],
+   "reps": "10 half-speed swings",
+   "feel": "Long arms after the ball."
+  },
+  {
+   "id": "hold-finish",
+   "name": "Hold the Finish",
+   "family": "full",
+   "faults": [
+    "balance"
+   ],
+   "angle": "face-on",
+   "setup": "Any club.",
+   "steps": [
+    "Make your normal swing.",
+    "Hold your finish for a three count.",
+    "If you can't hold it, note which way you fall."
+   ],
+   "reps": "Every ball for a session",
+   "feel": "Pose for the photo."
+  },
+  {
+   "id": "lead-foot-finish",
+   "name": "Finish on Your Lead Foot",
+   "family": "full",
+   "faults": [
+    "balance",
+    "reverse-pivot"
+   ],
+   "angle": "face-on",
+   "setup": "Any club.",
+   "steps": [
+    "Make your normal swing.",
+    "Finish with your weight on your lead foot and your trail toe just touching the ground.",
+    "Your belt buckle faces the target."
+   ],
+   "reps": "10 balls",
+   "feel": "All the weight on the lead foot."
+  },
+  {
+   "id": "walk-through",
+   "name": "Walk-Through Drill",
+   "family": "full",
+   "faults": [
+    "reverse-pivot",
+    "balance"
+   ],
+   "angle": "face-on",
+   "setup": "A mid iron.",
+   "steps": [
+    "Make a smooth swing.",
+    "As you finish, let your trail foot walk through toward the target.",
+    "If you can't step through easily, your weight stayed back."
+   ],
+   "reps": "10 balls",
+   "feel": "Walk after the ball."
+  },
+  {
+   "id": "ball-outside-toe",
+   "name": "Ball Outside the Toe",
+   "family": "full",
+   "faults": [
+    "shank"
+   ],
+   "angle": "down-the-line",
+   "setup": "A second ball just outside the toe of your club at address.",
+   "steps": [
+    "Set up to your ball with a second ball an inch outside the toe.",
+    "Hit your ball without touching the outside one.",
+    "Hitting it means your hands moved out toward the ball."
+   ],
+   "reps": "10 balls",
+   "feel": "Hands stay close to the body."
+  },
+  {
+   "id": "rhythm-count",
+   "name": "1-2-3 Rhythm",
+   "family": "full",
+   "faults": [
+    "tempo"
+   ],
+   "angle": "face-on",
+   "setup": "Any club.",
+   "steps": [
+    "Say \"one\" as you start back.",
+    "Say \"two\" at the top.",
+    "Say \"three\" at impact, keeping the same beat throughout."
+   ],
+   "reps": "10 balls",
+   "feel": "Smooth one-two-three."
+  },
+  {
+   "id": "tee-height",
+   "name": "Tee Height Check",
+   "family": "full",
+   "faults": [
+    "attack-angle",
+    "thin"
+   ],
+   "angle": "face-on",
+   "setup": "Your driver and a tee. (For woods and hybrids, tee the ball barely off the ground.)",
+   "steps": [
+    "Tee the ball so half of it sits above the top of the driver at address.",
+    "Set the ball off your lead heel.",
+    "Swing level or slightly up through the ball."
+   ],
+   "reps": "Every drive",
+   "feel": "Sweep it off the tee."
+  },
+  {
+   "id": "miss-the-headcover",
+   "name": "Miss the Headcover",
+   "family": "full",
+   "faults": [
+    "attack-angle"
+   ],
+   "angle": "face-on",
+   "setup": "A headcover on the ground about a foot behind the teed ball.",
+   "steps": [
+    "Set the headcover a foot behind the ball, on the target line.",
+    "Swing without touching it.",
+    "Missing it means you're coming in shallow and hitting up."
+   ],
+   "reps": "10 drives",
+   "feel": "Low and shallow into the ball."
+  },
+  {
+   "id": "clock-drill",
+   "name": "Clock Drill",
+   "family": "short",
+   "faults": [
+    "chip-contact",
+    "tempo"
+   ],
+   "angle": "face-on",
+   "setup": "A wedge and a few balls.",
+   "steps": [
+    "Picture your lead arm as a clock hand.",
+    "Hit shots with your arm stopping at nine, ten, then eleven o'clock.",
+    "Keep the same rhythm and note each distance."
+   ],
+   "reps": "5 balls per length",
+   "feel": "Same rhythm, shorter swing."
+  },
+  {
+   "id": "bounce-awareness",
+   "name": "Bounce Awareness",
+   "family": "short",
+   "faults": [
+    "chip-contact",
+    "low-point-behind"
+   ],
+   "angle": "face-on",
+   "setup": "A wedge, open the face slightly.",
+   "steps": [
+    "Open the face a little at address.",
+    "Make practice swings feeling the sole slide along the grass.",
+    "Hit chips with the same brushing feel."
+   ],
+   "reps": "10 chips",
+   "feel": "Slide the sole, don't dig."
+  },
+  {
+   "id": "landing-spot",
+   "name": "Landing Spot",
+   "family": "short",
+   "faults": [
+    "chip-contact"
+   ],
+   "angle": "face-on",
+   "setup": "A towel on the green as your landing spot.",
+   "steps": [
+    "Pick a landing spot, not the hole.",
+    "Chip so the ball lands on the spot.",
+    "Let it roll out and note how far it goes."
+   ],
+   "reps": "10 chips",
+   "feel": "Land it on the spot."
+  },
+  {
+   "id": "line-in-sand",
+   "name": "Line in the Sand",
+   "family": "short",
+   "faults": [
+    "bunker"
+   ],
+   "angle": "face-on",
+   "setup": "A line drawn in the sand, no ball.",
+   "steps": [
+    "Draw a line in the sand.",
+    "Splash the sand starting an inch or two behind the line.",
+    "Repeat until you hit the same spot every time, then add a ball."
+   ],
+   "reps": "10 splashes, then 5 balls",
+   "feel": "Hit the sand, not the ball."
+  },
+  {
+   "id": "open-face-bunker",
+   "name": "Open Face, Full Swing",
+   "family": "short",
+   "faults": [
+    "bunker"
+   ],
+   "angle": "face-on",
+   "setup": "A sand wedge in a practice bunker.",
+   "steps": [
+    "Open the face more than feels natural.",
+    "Make a committed, full-length swing.",
+    "Let the sand carry the ball out."
+   ],
+   "reps": "10 balls",
+   "feel": "Open and commit."
+  },
+  {
+   "id": "putting-gate",
+   "name": "Putting Gate",
+   "family": "putt",
+   "faults": [
+    "putt-start-line"
+   ],
+   "angle": "face-on",
+   "setup": "Two tees just wider than your putter head, a few inches in front of the ball.",
+   "steps": [
+    "Set the tees to make a gate.",
+    "Putt through the gate without clipping either tee.",
+    "Narrow it as you improve."
+   ],
+   "reps": "10 putts",
+   "feel": "Through the gate."
+  },
+  {
+   "id": "clock-putting",
+   "name": "Clock Putting",
+   "family": "putt",
+   "faults": [
+    "putt-start-line",
+    "putt-speed"
+   ],
+   "angle": "face-on",
+   "setup": "Balls at 2, 3 and 4 feet around the hole.",
+   "steps": [
+    "Place balls around the hole like a clock face.",
+    "Putt each one in turn.",
+    "Note any side you keep missing on."
+   ],
+   "reps": "One full circle",
+   "feel": "Firm and straight."
+  },
+  {
+   "id": "ball-line-aim",
+   "name": "Ball Line Aim",
+   "family": "putt",
+   "faults": [
+    "putt-start-line",
+    "alignment"
+   ],
+   "angle": "face-on",
+   "setup": "A ball with a line on it.",
+   "steps": [
+    "Aim the line on the ball at your target.",
+    "Set the putter face square to the line.",
+    "Putt along the line."
+   ],
+   "reps": "10 putts",
+   "feel": "Line up, then roll it."
+  },
+  {
+   "id": "eyes-closed-stroke",
+   "name": "Eyes-Closed Stroke",
+   "family": "putt",
+   "faults": [
+    "putt-speed",
+    "tempo"
+   ],
+   "angle": "face-on",
+   "setup": "A putter on a flat putt.",
+   "steps": [
+    "Set up and close your eyes.",
+    "Make a stroke with an even back and through.",
+    "Guess where the ball finished, then look."
+   ],
+   "reps": "10 putts",
+   "feel": "Even back and through."
+  }
+ ]
+}
