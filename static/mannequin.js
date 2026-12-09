@@ -9,11 +9,11 @@
   const rot = (v, k, t) => add(add(mul(v, Math.cos(t)), mul(cross(k, v), Math.sin(t))), mul(k, dot(k, v) * (1 - Math.cos(t))));
   const lerp = (a, b, u) => add(a, mul(sub(b, a), u));
 
-  const BONES = { upper: 30, fore: 27, thigh: 46, shin: 46 };
+  const BONES = { upper: 30, fore: 31, thigh: 46, shin: 46 };
   const BALL = [-1, 1, 82];
   const DEFAULTS = { lAnk: [22, 8, 0], lToe: [30, 1, 20], tAnk: [-22, 8, 0], tToe: [-30, 1, 20],
-                     lkp: [0.15, 0, 1], tkp: [-0.15, 0, 1], clubLen: 90 };
-  const CLAY = { fill: '#d6cfc2', hi: '#fbf8f2', hw: 0.55, dot: '#f0a020', hg: ['#fbf8f2', '#b9b1a2'],
+                     lkp: [0.15, 0, 1], tkp: [-0.15, 0, 1], clubLen: 90, tOff: 7, leadReach: 0.97 };
+  const CLAY = { fill: '#d9d2c5', shade: '#b8ae9e', hi: '#fbf8f2', shoe: '#8f8576', glove: '#f7f4ee', cap: '#1c3829', hg: ['#fbf8f2', '#b9b1a2'],
                  bg: ['#1e2b24', '#0a110d'], ground: '#2d4a3a', club: '#aeb7b3', prop: '#d0602f', propDark: '#7c3417' };
 
   // Two-bone reach: elbow/knee position for a limb from S to H, bending toward pole
@@ -27,9 +27,11 @@
   // Every optional field filled in, so poses can be blended field by field
   function fill(p) {
     const q = Object.assign({}, DEFAULTS, p);
-    q.lHand = p.lHand || p.hands; q.tHand = p.tHand || p.hands;
-    q.club = norm(p.club === 'ball' ? sub(BALL, q.lHand) : p.club);
-    if (p.club === 'ball' && p.clubLen === undefined) q.clubLen = len(sub(BALL, q.lHand));  // clubhead sits on the ball
+    q.lHand = p.lHand || p.hands;  // tHand only when a pose places it; otherwise it sits tOff down the grip
+    q.aimAt = p.aimAt || BALL;  // club: 'ball' soles the clubhead at aimAt (the ball unless a pose says where)
+    q.toBall = p.club === 'ball' && p.clubLen !== 0 ? 1 : 0;  // a number so it blends
+    q.club = norm(p.club === 'ball' ? sub(q.aimAt, q.lHand) : p.club);
+    if (p.club === 'ball' && p.clubLen === undefined) q.clubLen = len(sub(q.aimAt, q.lHand));
     delete q.hands;
     return q;
   }
@@ -43,19 +45,32 @@
     const r = rot(norm(sub([1, 0, 0], mul(dir, dir[0]))), dir, p.ty * R);
     const chest = add(P0, mul(dir, 38)), neck = add(P0, mul(dir, 48));
     const head = add(add(P0, mul(dir, 66)), mul(cross(r, dir), -4));
-    const lS = add(neck, mul(r, 18)), tS = add(neck, mul(r, -18));
+    const fwd = mul(cross(r, dir), -1);  // chest-forward: shoulders reach a little toward the hands, as a golfer's do
+    const lS = add(add(neck, mul(r, 16)), mul(fwd, 5)), tS = add(add(neck, mul(r, -16)), mul(fwd, 5));
     if (p.chestClub) {  // arms crossed, club held flat across the chest: it turns with the chest
       const mid = add(lerp(chest, neck, 0.6), mul(cross(r, dir), -12));
       p.lHand = add(mid, mul(r, -8)); p.tHand = add(mid, mul(r, 8));
       p.club = r; p.clubLen = 56; p.grip = add(mid, mul(r, -28));
     }
+    else if (p.leadReach >= 0.5) {  // the lead arm stays (nearly) straight: hands sit at arm's length in the posed direction
+      p.lHand = add(lS, mul(norm(sub(p.lHand, lS)), p.leadReach * (BONES.upper + BONES.fore)));
+    }
+    if (p.toBall > 0 && !p.chestClub) {  // re-aim after the hands moved, so the clubhead stays soled
+      const toB = sub(p.aimAt, p.lHand);
+      p.club = norm(lerp(p.club, norm(toB), p.toBall)); p.clubLen += (len(toB) - p.clubLen) * p.toBall;
+    }
+    if (!p.tHand) {  // trail hand on the grip below the lead hand; slides up the grip if the arm still can't reach
+      let t = p.tOff;
+      while (t > 0 && len(sub(add(p.lHand, mul(p.club, t)), tS)) > BONES.upper + BONES.fore - 0.05) t -= 0.25;
+      p.tHand = add(p.lHand, mul(p.club, Math.max(t, 0)));
+    }
     const [lE, lH] = ik(lS, p.lHand, BONES.upper, BONES.fore, [0.1, -1, 0.4]);
-    const [tE, tH] = ik(tS, p.tHand, BONES.upper, BONES.fore, [-0.15, -1, 0.15]);
+    const [tE, tH] = ik(tS, p.tHand, BONES.upper, BONES.fore, [-0.1, -1, -0.15]);
     const [lK, lA] = ik(lHip, p.lAnk, BONES.thigh, BONES.shin, p.lkp);
     const [tK, tA] = ik(tHip, p.tAnk, BONES.thigh, BONES.shin, p.tkp);
     const grip = p.grip || p.lHand, C = p.clubLen > 0 ? add(grip, mul(p.club, p.clubLen)) : null;
     return { P0, lHip, tHip, chest, neck, head, lS, tS, lE, lH, tE, tH, lK, lA, tK, tA,
-             lToe: p.lToe, tToe: p.tToe, grip, C, dir };
+             lToe: p.lToe, tToe: p.tToe, grip, C, dir, fwd };
   }
 
   function project(v, view) {
@@ -99,24 +114,44 @@
     const s = build(pose);
     const f = n => n.toFixed(1), P = v => project(v, view);
     const items = [], I = (d, html) => items.push([d, html]);
-    const cap = (a, b, w, dotEnd) => {
-      const A = P(a), B = P(b), o = w * 0.16, xy = `x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" stroke-linecap="round"`;
-      return `<line ${xy} stroke="${CLAY.fill}" stroke-width="${f(w)}"/>` +
-        `<line x1="${f(A[0] - o)}" y1="${f(A[1] - o)}" x2="${f(B[0] - o)}" y2="${f(B[1] - o)}" stroke-linecap="round" stroke="${CLAY.hi}" stroke-width="${f(w * CLAY.hw)}" opacity=".85"/>` +
-        (dotEnd ? `<circle cx="${f(B[0])}" cy="${f(B[1])}" r="2.8" fill="${CLAY.dot}"/>` : '');
+    // A clay limb: tapered from width wa at a to wb at b, shaded so it reads as round
+    const blob = (A, B, ra, rb, color, dx = 0, dy = 0, op) => {
+      const ax = A[0] + dx, ay = A[1] + dy, bx = B[0] + dx, by = B[1] + dy, L = Math.hypot(bx - ax, by - ay);
+      let h = `<circle cx="${f(ax)}" cy="${f(ay)}" r="${f(ra)}"/><circle cx="${f(bx)}" cy="${f(by)}" r="${f(rb)}"/>`;
+      if (L > 0.5) { const nx = -(by - ay) / L, ny = (bx - ax) / L;
+        h += `<path d="M${f(ax + nx * ra)} ${f(ay + ny * ra)}L${f(bx + nx * rb)} ${f(by + ny * rb)}L${f(bx - nx * rb)} ${f(by - ny * rb)}L${f(ax - nx * ra)} ${f(ay - ny * ra)}Z"/>`; }
+      return `<g fill="${color}"${op ? ` opacity="${op}"` : ''}>${h}</g>`;
     };
-    const seg = (a, b, w, dt) => I((P(a)[2] + P(b)[2]) / 2, cap(a, b, w, dt));
+    const limb = (a, b, wa, wb, color) => {
+      const A = P(a), B = P(b), ra = wa / 2, rb = wb / 2;
+      return color ? blob(A, B, ra, rb, color) :
+        blob(A, B, ra, rb, CLAY.shade) + blob(A, B, ra * 0.84, rb * 0.84, CLAY.fill, -ra * 0.12, -ra * 0.12) +
+        blob(A, B, ra * 0.34, rb * 0.34, CLAY.hi, -ra * 0.32, -ra * 0.32, 0.8);
+    };
+    const seg = (a, b, wa, wb, color) => I((P(a)[2] + P(b)[2]) / 2, limb(a, b, wa, wb ?? wa, color));
     const ball = (c, r, fillC) => { const p = P(c); return `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${r}" fill="${fillC}"/>`; };
 
-    seg(s.tHip, s.tK, 15, true); seg(s.tK, s.tA, 12); seg(s.tA, s.tToe, 9);
-    seg(s.lHip, s.lK, 15, true); seg(s.lK, s.lA, 12); seg(s.lA, s.lToe, 9);
-    seg(s.tHip, s.lHip, 21); seg(s.tS, s.lS, 13); seg(s.P0, s.chest, 26);
-    I(P(s.neck)[2], cap(s.chest, s.head, 8));
-    I(P(s.head)[2] + 0.5, ball(s.head, 11, 'url(#hg)'));
-    seg(s.tS, s.tE, 10, true); seg(s.tE, s.tH, 9);
-    seg(s.lS, s.lE, 10, true); seg(s.lE, s.lH, 9);
-    I(P(s.lH)[2] + 1, ball(s.lH, 4.6, CLAY.fill));
-    if (len(sub(s.lH, s.tH)) > 4) I(P(s.tH)[2] + 1, ball(s.tH, 4.6, CLAY.fill));
+    // legs and shoes (heel a little behind the ankle)
+    for (const [hip, K, A, toe] of [[s.tHip, s.tK, s.tA, s.tToe], [s.lHip, s.lK, s.lA, s.lToe]]) {
+      seg(hip, K, 16, 12); seg(K, A, 11.5, 7.5);
+      const heel = add(A, mul(norm(sub(A, toe)), 3));
+      seg(heel, toe, 7.5, 6.5, CLAY.shoe);
+    }
+    // pelvis, waist to chest, shoulders, neck
+    seg(s.tHip, s.lHip, 19, 19);
+    seg(s.P0, s.chest, 22, 29);
+    seg(s.tS, s.lS, 12, 12);
+    I(P(s.neck)[2], limb(s.neck, add(s.neck, mul(s.dir, 12)), 8, 7));
+    // head with a cap: brim points where the face looks
+    I(P(s.head)[2] + 0.5, ball(s.head, 10.5, 'url(#hg)'));
+    const crown = add(s.head, mul(s.dir, 4)), brim = add(add(s.head, mul(s.fwd, 9)), mul(s.dir, 2.5));
+    I(P(s.head)[2] + 0.6, limb(add(crown, mul(s.fwd, -2)), add(crown, mul(s.fwd, 3)), 15, 13, CLAY.cap));
+    I(P(brim)[2] + 0.7, limb(add(s.head, mul(s.dir, 2.5)), brim, 7, 3, CLAY.cap));
+    // arms; the gloved lead hand sits on the grip, the trail hand just below it
+    seg(s.tS, s.tE, 9.5, 7.5); seg(s.tE, s.tH, 7.5, 5.5);
+    seg(s.lS, s.lE, 9.5, 7.5); seg(s.lE, s.lH, 7.5, 5.5);
+    I(P(s.tH)[2] + 1, ball(s.tH, 4, CLAY.fill));
+    I(P(s.lH)[2] + 1.1, ball(s.lH, 4.2, CLAY.glove));
     if (s.C) {
       const A = P(s.grip), B = P(s.C);
       I((A[2] + B[2]) / 2 - 0.3, `<line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" stroke="#2c3330" stroke-width="3.4" stroke-linecap="round"/><line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" stroke="${CLAY.club}" stroke-width="2" stroke-linecap="round"/><circle cx="${f(B[0])}" cy="${f(B[1])}" r="3.6" fill="#59615e"/>`);

@@ -17,7 +17,7 @@ for (const p of [address, top]) {
   close(dist(s.lHip, s.lK), M.BONES.thigh); close(dist(s.lK, s.lA), M.BONES.shin);
   close(dist(s.tHip, s.tK), M.BONES.thigh); close(dist(s.tK, s.tA), M.BONES.shin);
   // the grip end of the club is the hands point
-  assert.deepStrictEqual(s.grip, M.fill(p).lHand);
+  assert.deepStrictEqual(s.grip, s.lH);
   assert.ok(s.C, 'club drawn');
 }
 
@@ -37,7 +37,7 @@ assert.ok(together.lA.every(Number.isFinite) && together.tK.every(Number.isFinit
 assert.strictEqual(M.build({ ...address, clubLen: 0 }).C, null);
 
 // split hands give two different wrists
-const split = M.build({ ...address, lHand: [3, 84, 40], tHand: [3, 72, 42] });
+const split = M.build({ ...address, tOff: 16, leadReach: 0.78 });
 assert.ok(dist(split.lH, split.tH) > 5);
 
 // projection
@@ -69,4 +69,20 @@ assert.ok(M.svg(address, { props: [{ type: 'hole', pos: [80, 0, 82] }] }).includ
 const mixed = { poses: { keys: { a: address, c: { ...address, ty: -80, chestClub: true, noBall: true } }, timeline: [[0, 'a'], [1, 'c']] } };
 for (const t of [0.25, 0.75]) { const s = M.build(M.poseAt(mixed, t)); assert.ok(s.C.every(Number.isFinite) && s.lH.every(Number.isFinite)); }
 assert.strictEqual(M.poseAt(mixed, 0.75).noBall, true);
+// a good move: lead arm straight, trail hand just below the lead hand on the grip, trail elbow points at the ground
+const reach = BONES => BONES.upper + BONES.fore;
+for (const p of [address, top]) {
+  const s = M.build(p);
+  assert.ok(dist(s.lS, s.lH) > 0.95 * reach(M.BONES), 'lead arm straight');
+  assert.ok(dist(s.lH, s.tH) <= 8, 'trail hand on the grip next to the lead hand');
+}
+const st = M.build(top);
+assert.ok(st.tE[1] < Math.min(st.tS[1], st.tH[1]) - 3, 'trail elbow below shoulder and hands at the top');
+// address with club 'ball' still soles the club at the ball after the arm is straightened
+close(dist(M.build(address).C, M.BALL), 0, 0.5);
+// a folded lead arm on request (finish)
+assert.ok(dist(M.build({ ...top, leadReach: 0.75 }).lS, M.build({ ...top, leadReach: 0.75 }).lH) < 0.8 * reach(M.BONES));
+// aimAt soles the clubhead at any point (a chip's low point, a putt's follow-through)
+close(dist(M.build({ ...address, aimAt: [40, 10, 80] }).C, [40, 10, 80]), 0, 0.5);
 console.log('mannequin ok');
+assert.ok(!M.svg(address, { view: 'face-on' }).includes('NaN') && !M.svg(top, { view: 'down-the-line' }).includes('NaN'), 'no NaN in the drawing');
