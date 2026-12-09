@@ -17,7 +17,7 @@ FAKE_RESULT = {
         {"name": "Finish", "emoji": "", "rating": "great", "whatISee": "a", "whyItMatters": "b",
          "fix": "c", "feelCue": "d", "frameIndex": 0},
     ],
-    "topPriority": {"fault": "f", "why": "w", "drill": "dr", "feelCue": "fc", "frameIndex": 4},
+    "topPriority": {"fault": "f", "why": "w", "drill": "dr", "feelCue": "fc", "frameIndex": 4, "drillId": "impact-bag"},
     "strengths": ["s"], "encouragement": "e",
 }
 

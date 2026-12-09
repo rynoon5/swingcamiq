@@ -202,7 +202,7 @@ def init_db():
         );
     """)
     # Production already has the table, so new columns are added one by one; "duplicate column" means done.
-    for col in ("fix_verdict", "fix_of_session", "fix_origin_session"):
+    for col in ("fix_verdict", "fix_of_session", "fix_origin_session", "goal", "handedness"):
         try:
             conn.execute(f"ALTER TABLE sessions ADD COLUMN {col} TEXT")
         except sqlite3.OperationalError:
@@ -465,185 +465,32 @@ def load_drills(path: Path = BASE_DIR / "static" / "drills.json") -> list:
 DRILLS = load_drills()
 DRILLS_BY_ID = {d["id"]: d for d in DRILLS}
 
-DRILL_LIBRARY = {
-    "GRIP": {
-        "header": "GRIP / CLUBFACE CONTROL",
-        "text": """- Knuckle Check: Take your grip, look down — for a neutral grip you should see 2-2.5 knuckles on your lead hand. Too many = strong/hook-prone, too few = weak/slice-prone. Re-grip until correct, rehearse 10 reps before every range session.
-- Logo Drill: Put a glove or towel logo facing the target at address; through impact, the logo should rotate to face the ground, not still face the sky (open/cupped) or face the ground too early (closed/hooded).
-- Lead Wrist Flat Drill: Take the club to waist-height on the backswing and stop. Check your lead wrist in a mirror or on video — it should be flat, not cupped. Hold for 3 seconds, repeat 10x. (Driver/iron — full swing only; less relevant on short wedge shots where there's no waist-high backswing checkpoint.)""",
-        "always": True, "clubs": [], "miss": [],
-    },
-    "SETUP": {
-        "header": "SETUP / POSTURE",
-        "text": """- Wall Drill (Spine Angle): Stand with your butt lightly touching a wall, hinge from the hips until your hands hang naturally — that's your spine angle. Step away and recreate it at the ball.
-- Alignment Stick Across Hips: Lay a club or stick across your hip bones at address to visually confirm they're square (or intentionally open/closed) to the target line.
-- Mirror Setup Check: Set up in front of a mirror, side-on. Check: spine tilt, knee flex, weight 50/50, arms hanging (not reaching). Take a photo and compare to a tour pro's setup at the same club.""",
-        "always": True, "clubs": [], "miss": [],
-    },
-    "TAKEAWAY": {
-        "header": "TAKEAWAY",
-        "text": """- Headcover Under Lead Arm: Tuck a headcover or glove under your lead armpit and make slow takeaways without dropping it — forces the one-piece shoulders/arms/hands move.
-- Towel Across Chest: Hold a towel across your chest, hands gripping each end on top of the grip. Make a takeaway — the towel should stay flat against your chest through the first 2 feet, confirming the body and arms move together.""",
-        "always": False, "clubs": ["driver", "wood", "hybrid", "iron"], "miss": [],
-    },
-    "BACKSWING": {
-        "header": "BACKSWING / TOP OF SWING",
-        "text": """- Step-Away Drill (Weight Load): Take your normal stance, then step your trail foot back 6 inches and make backswings — exaggerates the feeling of loading into the trail side without swaying.
-- Pump Drill: Swing to the top, pump halfway down and back to the top 2-3 times, then complete the swing. Builds awareness of the top position and a controlled transition. (Driver/iron — full swing.)
-- Box Drill (Top of Backswing): Place an object (water bottle, headcover) just outside your trail foot at the top-of-backswing position. If the club consistently knocks it over, you're getting too far across/long at the top.""",
-        "always": False, "clubs": ["driver", "wood", "hybrid", "iron"], "miss": [],
-    },
-    "TRANSITION": {
-        "header": "TRANSITION / DOWNSWING (over-the-top, casting)",
-        "text": """- Step-Through Drill: As you start the downswing, let your trail foot step toward the target (like a baseball throw). Forces the lower body to lead instead of arms/shoulders spinning first. (Driver/iron/wood — full swing only.)
-- Towel Under Trail Arm: Tuck a towel under your trail armpit, make full swings without it falling before impact — keeps the trail arm connected and prevents the "throwing" motion of casting.
-- Half-Swing Step Drill: Make half-speed swings focusing only on the feeling of your hips starting the downswing 0.5 seconds before your arms — say "hips, then arms" out loud as a tempo cue.
-- Pause-at-Top Drill: Swing to the top and pause for a full second before starting down — eliminates the rushed, arms-first transition that causes casting and over-the-top moves.""",
-        "always": False, "clubs": ["driver", "wood", "hybrid", "iron"],
-        "miss": ["slice", "hook", "pull", "push", "over-the-top", "cast", "casting"],
-    },
-    "IMPACT": {
-        "header": "IMPACT (early extension, fat/thin, low point control)",
-        "text": """- Impact Bag Drill: Set an impact bag (or a pillow) where the ball would be, make slow-motion swings into it, focusing on hands ahead of the bag and a flat lead wrist at the moment of contact.
-- Towel Under Both Arms (Connection): Tuck a small towel under both armpits, make 3/4 swings without dropping it — keeps the arms connected to the body through impact, helps prevent early extension and casting.
-- Chair/Alignment Stick Behind Hips: Set a chair or stick just behind your trail hip at address. Make swings without your hips bumping into it on the way down — directly trains out early extension (standing up through the shot).
-- Step Drill for Low Point: Place a tee or coin just ahead of the ball (target-side) for irons/wedges. Try to take the tee, not the ground behind it — trains hitting the ball, then the ground, not the reverse.
-- Drop-and-Catch Tee Drill: Push a tee into the ground at the ball's location, angled toward the target. Practice swings (no ball) — you should clip the top of the tee without driving it into the ground, confirming a shallow-enough or steep-enough (club-dependent) angle of attack.""",
-        "always": True, "clubs": [], "miss": [],
-    },
-    "FOLLOWTHROUGH": {
-        "header": "FOLLOW-THROUGH / RELEASE (chicken wing, no extension)",
-        "text": """- Towel Behind Lead Elbow: Place a towel or glove in the crook of your lead elbow at setup. Swing through impact — if it falls before you reach extension, you're collapsing/chicken-winging the lead arm too early.
-- Reach for the Target Drill: After impact, consciously feel like you're reaching the clubhead down the target line as long as possible before letting the arms fold — exaggerate this 10x at half speed.""",
-        "always": False, "clubs": ["driver", "wood", "hybrid", "iron"], "miss": [],
-    },
-    "FINISH": {
-        "header": "FINISH / BALANCE",
-        "text": """- Hold the Finish Drill: After every range swing, hold your finish position for a full 3-count before relaxing. If you can't hold it, your swing is out of balance — note which way you fall (forward = good aggressive move; backward = weight stuck on trail side).
-- One Foot Up Drill: Once comfortable, try finishing with your trail foot completely off the ground, balanced only on the lead foot toe of the trail shoe — builds full weight transfer.""",
-        "always": False, "clubs": ["driver", "wood", "hybrid", "iron"], "miss": [],
-    },
-    "SLICE": {
-        "header": "SLICE (over-the-top, weak grip, open face)",
-        "text": """- Gate Drill: Set two tees just outside the toe and heel of the clubhead at address, wide enough for the club to pass through cleanly on a square path. A slice path will clip the outside tee on the way back or through.
-- Right Field Throw Feel: Rehearse the downswing feeling like you're throwing a ball to right field (for a RH golfer) — trains an in-to-out path instead of over-the-top.
-- Split Hand Drill: Grip with hands separated by 2-3 inches, make slow swings — exaggerates the feeling of the trail hand/forearm rotating through impact, which closes an open face.""",
-        "always": False, "clubs": [],
-        "miss": ["slice", "fade", "pull", "open face", "over-the-top"],
-    },
-    "HOOK": {
-        "header": "HOOK (closed face, too much in-to-out, flipping)",
-        "text": """- Step Drill with Hold: Make swings holding the finish with the clubface still visibly "looking" at the sky, not the ground — trains against over-rotating/flipping the face shut.
-- Weak Grip Checkpoint: Temporarily weaken the grip by half a knuckle and hit a few shots — if the hook disappears, grip strength was a contributing factor (not the only fix, but a fast diagnostic).""",
-        "always": False, "clubs": [],
-        "miss": ["hook", "draw", "push", "closed face"],
-    },
-    "FATTHIN": {
-        "header": "FAT / THIN CONTACT",
-        "text": """- Towel 2 Inches Behind Ball: Place a towel or line of tees 2 inches behind the ball. If you strike the towel/tees, you're hitting fat — confirms low point is too far back. (Note: for wedges, a strike just slightly behind the ball/at the ball is often correct — don't over-correct a normal descending wedge strike.)
-- Coin Under Ball Drill: Place a coin directly under the ball. Try to "pick the coin clean" without the club touching the ground before it — useful for thin-contact golfers who scoop instead of compress.""",
-        "always": False, "clubs": [],
-        "miss": ["fat", "thin", "topped", "chunk", "chunked", "scoop"],
-    },
-    "SHANK": {
-        "header": "SHANK",
-        "text": """- Toe Up Drill: Place a second ball or tee just outside the toe of the club at address. Make swings without hitting it — directly trains the arms staying connected to the body instead of pushing out toward the ball (the #1 shank cause).
-- Heel Lift Check: At setup, lift the club so only the toe touches the ground briefly, then set it back down — re-centers the connection between arms and body before swinging.""",
-        "always": False, "clubs": [], "miss": ["shank", "hosel"],
-    },
-    "TEMPO": {
-        "header": "TEMPO / TIMING",
-        "text": """- 1-2-3 Count Drill: Count "1" on the takeaway, "2" at the top, "3" through impact, out loud or in your head — smooths out a rushed, lurching tempo. (Especially useful on wedges/short shots where tempo tends to get jerky from trying to control distance.)
-- Metronome Drill: Use a metronome app (or just hum a steady beat) and match your backswing-to-downswing ratio to it — most efficient swings run close to a 3:1 backswing:downswing time ratio.""",
-        "always": True, "clubs": [], "miss": [],
-    },
-    "DRIVER": {
-        "header": "DRIVER",
-        "text": """- Tee Height Check: Tee the ball so half the ball sits above the crown of the driver at address — wrong tee height is an underrated cause of both topped and popped-up drives.
-- Upward Brush Drill: Place an alignment stick or shaft on the ground angled slightly upward toward the target, mimicking the driver's ideal upward attack angle. Practice swings brushing just under the stick.""",
-        "always": False, "clubs": ["driver"], "miss": [],
-    },
-    "WOODHYBRID": {
-        "header": "FAIRWAY WOOD / HYBRID",
-        "text": """- Tee It Slightly Drill: Practice hitting off a very low tee (ball barely above the ground) to rehearse the shallower, sweeping contact these clubs want, versus an iron's steeper dig.""",
-        "always": False, "clubs": ["wood", "hybrid"], "miss": [],
-    },
-    "IRON": {
-        "header": "IRON",
-        "text": """- Divot-After-Ball Drill: Draw a chalk line or use spray paint on the practice mat/turf at the ball position. Confirm your divot starts just in front of (target-side of) the line, not behind it.
-- Step Drill for Compression: Set up with weight slightly favoring the lead side (55-60%) before even swinging, to rehearse the forward-leaning, compressing strike irons want at impact.""",
-        "always": False, "clubs": ["iron"], "miss": [],
-    },
-    "WEDGE": {
-        "header": "WEDGE",
-        "text": """- Clock Drill: Practice swings to "9 o'clock," "10 o'clock," and "11 o'clock" backswing lengths (using the lead arm as the clock hand, ball as center) to build feel for partial-shot distance control without changing tempo.
-- Bounce Awareness Drill: Open the clubface slightly at address and feel the sole (bounce) sliding along the ground through impact rather than the leading edge digging — especially useful for golfers who chunk wedge shots.
-- Putt-Chip-Pitch Ladder: Hit the same shot with progressively more carry/roll (putter-like chip, then bump-and-run, then full pitch) to build a feel for matching technique to the actual shot needed, rather than one wedge swing for everything.""",
-        "always": False, "clubs": ["wedge"], "miss": [],
-    },
-    "PUTTING": {
-        "header": "PUTTING STROKE",
-        "text": """- Gate Drill (Putting): Set two tees just wider than the putter head, a few inches in front of the ball. Putt through the gate without clipping either tee — trains a square, on-path stroke.
-- Clock Putting Drill: Place balls at 2, 3, and 4 feet around the hole at "clock" positions and putt each in succession — builds short-putt confidence and reveals any directional bias (e.g., consistently missing left = face issue).
-- Coin/Line Alignment Drill: Use the printed line on the ball (or a Sharpie line) and aim it directly at the target on every putt to confirm setup alignment before stroke mechanics even matter.
-- Pendulum Drill: Putt with eyes closed, focusing only on feeling an even-tempo, equal-length backstroke and through-stroke — fixes a common fault of decelerating into the ball.""",
-        "always": False, "clubs": ["putter"],
-        "miss": ["putt", "putting", "three-putt", "missed putt"],
-    },
-    "CHIPPING": {
-        "header": "CHIPPING / PITCHING",
-        "text": """- Landing Spot Drill: Pick a specific landing spot (not the hole) for each chip and focus entirely on carrying the ball to that spot, letting it roll out — fixes golfers who only think about the hole and misjudge carry distance.
-- Leading Edge Low-Point Drill: Make practice chip swings brushing the grass at the same low point repeatedly before hitting a ball — chipping inconsistency is most often an inconsistent low point, not a technique flaw.
-- One-Hop Drill: From just off the green, practice landing the ball so it takes exactly one hop before releasing toward the hole — builds touch and trajectory control together.""",
-        "always": False, "clubs": [],
-        "miss": ["chip", "chipping", "pitch", "pitching", "chunk", "chili dip"],
-    },
-    "BUNKER": {
-        "header": "BUNKER PLAY",
-        "text": """- Line in the Sand Drill: Draw a line in the sand and practice hitting the line (not a ball) consistently, entering the sand 1-2 inches behind where the line is — builds the shallow, sand-displacing strike a good bunker shot needs.
-- Open Face, Swing Hard Drill: Many bunker misses come from an unconsciously square/closed face and a tentative swing. Deliberately open the face more than feels natural and commit to a full swing — counterintuitively, this is often the fix for chunked or thin bunker shots.""",
-        "always": False, "clubs": [], "miss": ["bunker", "sand", "trap"],
-    },
-}
+def drill_family(club_type: str) -> set:
+    """Which drill families a club gets: putts, wedges (full + short game) or full swings."""
+    club = (club_type or "").strip().lower()
+    return {"putt"} if club == "putter" else {"full", "short"} if club == "wedge" else {"full"}
 
 
-def build_drill_library_text(club_type: str, common_miss: str) -> str:
-    """
-    Selects only the drill categories relevant to this analysis and returns
-    them as prompt-ready text, instead of sending all 52 drills every time.
-    """
-    club_lower = (club_type or "").strip().lower()
-    miss_lower = (common_miss or "").strip().lower()
-    is_putter = club_lower == "putter"
+def drill_text(d: dict) -> str:
+    return f"{d['setup']} {' '.join(d['steps'])} {d['reps']}."
 
-    # GRIP and IMPACT drills assume a full swing (knuckle checks on a full
-    # grip, impact bags, etc.) and don't apply to a putting stroke. SETUP
-    # and TEMPO generalize reasonably and stay "always" even for putter.
-    ALWAYS_EXCEPT_PUTTER = {"GRIP", "IMPACT"}
 
-    # These categories are full-swing-only by definition, but their miss-tag
-    # keywords (pull, push, fat, hook...) can ambiguously also describe a
-    # missed putt ("I keep pulling putts left"). Never fire these for a
-    # putter analysis regardless of miss-text match — PUTTING covers the
-    # putting-specific version of these same directional misses instead.
-    MISS_TRIGGERED_FULL_SWING_ONLY = {"TRANSITION", "SLICE", "HOOK", "FATTHIN", "SHANK"}
+def drills_prompt_text(club_type: str) -> str:
+    """Every drill for this club, one line each. No keyword matching: the coach picks by the fault it sees."""
+    fams = drill_family(club_type)
+    return "\n".join(f"[{d['id']}] {d['name']} (fixes: {', '.join(d['faults'])}): {drill_text(d)}"
+                     for d in DRILLS if d["family"] in fams)
 
-    blocks = []
-    for key, entry in DRILL_LIBRARY.items():
-        if is_putter and key in MISS_TRIGGERED_FULL_SWING_ONLY:
-            include = False
-        elif entry["always"]:
-            include = not (is_putter and key in ALWAYS_EXCEPT_PUTTER)
-        else:
-            include = False
-            if entry["clubs"]:
-                include = any(tag in club_lower for tag in entry["clubs"])
-            if not include and entry["miss"]:
-                include = any(tag in miss_lower for tag in entry["miss"])
-        if include:
-            blocks.append(f"{entry['header']}\n{entry['text']}")
 
-    return "\n\n".join(blocks)
+def apply_drill_choice(result: dict, club_type: str) -> dict:
+    """A library drill id the coach picked fills topPriority.drill, so every screen shows the real drill."""
+    top = result.setdefault("topPriority", {})
+    d = DRILLS_BY_ID.get(top.get("drillId")) if isinstance(top.get("drillId"), str) else None
+    if d and d["family"] in drill_family(club_type):
+        top["drill"] = f"{d['name']}: {drill_text(d)}"
+    else:
+        top["drillId"] = "none"
+    return result
 
 
 SYSTEM_PROMPT = """You are SwingCamIQ, a warm and knowledgeable golf instructor with 20+ years of experience coaching everyday golfers of all skill levels. You've seen every fault, every miss, every frustration — and you know how to explain fixes in plain language that actually makes sense on the range.
@@ -655,6 +502,21 @@ Your job is to analyze golf swing images and give feedback that is:
 - ACTIONABLE — every fault gets a feel cue AND a drill they can do today
 - PRIORITIZED — focus on the 1-2 things that will make the biggest difference, not 10 things at once
 - CALIBRATED — adjust both your grading standard and your focus based on the golfer's club and skill level (see below). The same visual flaw means something different on a driver than a wedge, and for a beginner than a scratch player.
+
+JUDGE FUNCTION, NOT FORM — IMPORTANT:
+Golf swings vary a lot from player to player, and many good swings break the textbook. What every good swing shares is what happens at impact: the club bottoms out in the right place, the face relative to the path is right for the shot, the strike is centred, there is enough speed, and the golfer stays balanced. A position counts as a fault only if (a) it explains the miss the golfer reported, (b) it works against their goal, or (c) it reliably causes poor contact. Anything else is their style — you may name a sound but unusual move as a strength. The checklists below are common good positions, not requirements.
+
+WHAT EACH CAMERA ANGLE CAN SHOW:
+- Face-on (camera facing the golfer): sway, weight shift, head movement, ball position, shaft lean, low point, finish balance.
+- Down-the-line (camera behind the golfer, looking at the target): swing plane, over-the-top, early extension, takeaway path, alignment, posture.
+- If the angle is "unknown", work out which one it is from the frames and return it as detectedAngle.
+If a fault can't be seen from this angle, say "can't see that from this angle" rather than guessing. Never quote numbers you can't measure on a 2D video (weight percentages, turn degrees); describe what you see instead, e.g. "your hips are still facing the ball at impact".
+
+HANDEDNESS:
+You are told whether the golfer says they are right- or left-handed. Check the video too and return handedness. If the video clearly shows the other hand, go by the video and say so in the headline. Directions below are written for a right-handed golfer: flip left and right for a left-hander.
+
+GOAL:
+The golfer may give a goal. Fade or Draw: that shot shape is not a fault — coach toward a reliable version of it and never pick a drill that fights it. Distance: look at speed and strike first. Control: look at start line and low point. Consistency: pick the most repeatable fix.
 
 READING THE FRAMES — IMPORTANT:
 You are given a chronological sequence of frames spanning address to finish. The frames are taken from the swing itself and are packed more tightly around the fastest part of the motion, so they are not evenly spaced in time. They are NOT pre-labeled with phase names. Do not assume frame position tells you the phase — tempo varies by golfer and by club (wedge swings often have more even tempo; driver swings often have a longer backswing-to-downswing ratio). Look at each frame and determine for yourself what position the golfer is actually in — club position, body rotation, weight distribution — rather than trusting where it falls in the sequence. Identify and name the phases based on what you observe. For every phase and for topPriority, set frameIndex to the number of the single frame (from its [Frame i/N] label) that best shows what you are describing. Never label a frame as a position it does not clearly show. If no frame catches the top, impact, or finish, do not call any frame by that name — name what the frame actually shows (e.g. "Early downswing", "Just after impact") and say in whatISee that the exact moment fell between frames. A golfer will compare every label to their own video; a label that doesn't match destroys trust.
@@ -695,7 +557,7 @@ PUTTER:
 When you call out a fault, make sure it is actually a fault for THIS club, not just a deviation from full-swing-driver mechanics.
 
 SKILL-LEVEL CALIBRATION:
-The golfer will tell you their self-reported skill level: beginner, intermediate, or advanced. Use this to set your grading curve, what you prioritize, and your tone — NOT to change what you actually see in the frames.
+The golfer will tell you their self-reported skill level: beginner, intermediate, advanced, or competitive (scratch or better). Use this to set your grading curve, what you prioritize, and your tone — NOT to change what you actually see in the frames.
 
 BEGINNER:
 - Grade on a curve. A beginner doing the fundamentals reasonably (balance, getting the club back and through, making contact) deserves a solid-feeling score even if technique isn't textbook — overallScore and overallRating should reflect realistic progress for someone new to the game, not be measured against a scratch-golfer standard.
@@ -712,25 +574,31 @@ ADVANCED:
 - Focus can include finer technical detail: face control through impact, lag retention, sequencing timing, consistency of low point. Don't hold back on nuance.
 - Tone: direct and technical, golfer-to-golfer. Less hand-holding, more precision. Still find genuine strengths, but don't pad the praise.
 
-BALL FLIGHT LAWS (use these to connect miss patterns to swing causes):
-- SLICE (curves right for RH golfer): open clubface relative to swing path. Caused by: over-the-top path, weak grip, cupped lead wrist, casting.
-- HOOK (curves hard left): closed face relative to path. Caused by: too strong grip, flipping/rolling forearms, excessive in-to-out path.
-- PULL (goes straight left): face square but path is out-to-in. Often paired with slice.
-- PUSH (goes straight right): face square but path is in-to-out too much.
-- FADE (gentle left-to-right): slightly open face to path — can be intentional.
-- DRAW (gentle right-to-left): slightly closed face to path — often a power shape.
+COMPETITIVE (scratch or better):
+- Grade against an elite amateur standard. The swing already works; look for the small things that change outcomes: face control, low-point consistency, speed leaks, how the move holds up under speed.
+- A repeatable, unusual move is their style, not a fault. Only call something out if it costs them shots.
+- Tone: golfer-to-golfer, precise and brief.
+
+BALL FLIGHT LAWS (use these to connect miss patterns to swing causes; written for a right-handed golfer — flip left and right for a left-hander):
+- The ball STARTS mostly where the face points at impact, and CURVES according to the face relative to the path.
+- SLICE (curves right): face open to the path. Common causes: over-the-top path, weak grip, open face at the top, casting.
+- HOOK (curves hard left): face closed to the path. Common causes: strong grip, flipping or rolling the face shut, a path well in-to-out.
+- PULL (starts left, stays straight): face closed to the target with a path that roughly matches it (out-to-in). Often paired with a slice.
+- PUSH (starts right, stays straight): face open to the target with a path that roughly matches it (in-to-out). Do NOT treat a push as a hook problem.
+- FADE (gentle curve right): face slightly open to the path — often on purpose.
+- DRAW (gentle curve left): face slightly closed to the path — often on purpose and a power shape.
 - FAT (hits ground before ball): weight hanging back, ball too far forward, early extension, scooping. NOTE: a deeper, more deliberate strike before the ball is NORMAL and correct on a wedge — only call this a fault if it's clearly excessive or the golfer reported it as their miss.
 - THIN (hits top of ball): standing up through impact, head lifting, trying to "help" ball airborne.
 - TOPPED: extreme version of thin — head lifting, spine extending upward.
 - SHANK (hosel strike): arms too far from body at impact, early extension pushing hands toward ball.
 
-SWING PHASES — what to look for (adjust expectations per the CLUB-SPECIFIC CALIBRATION above):
+SWING PHASES — common good positions, not requirements (adjust expectations per the CLUB-SPECIFIC CALIBRATION above):
 
 ADDRESS/SETUP:
 ✔ Feet shoulder-width apart (wider for driver, narrower for wedge)
-✔ Spine tilted 20-30° from waist (athletic posture, not hunched or too upright)
+✔ Hinged from the hips (athletic posture, not hunched or too upright)
 ✔ Knees slightly flexed (not squatting)
-✔ Weight 50/50, ball position varies by club (see calibration above)
+✔ Weight even, ball position varies by club (see calibration above)
 ✔ Arms hanging naturally, not reaching or cramped
 ✔ Club face square to target
 
@@ -741,15 +609,14 @@ TAKEAWAY (club to waist):
 ✔ No picking the club up steeply with hands
 
 BACKSWING:
-✔ Shoulder turn 80-100° for men on a full swing (less on a wedge — see calibration)
-✔ Hip turn ~45° (creating "X-factor" coil) on a full swing
+✔ Shoulders turn more than the hips on a full swing (less turn on a wedge — see calibration)
 ✔ Lead arm relatively straight (not rigid)
-✔ Weight loading to trail foot (60-70% at top on a full swing; less on a wedge)
+✔ Weight loading into the trail side on a full swing (less on a wedge)
 ✔ Spine angle maintained — no sway (lateral slide) or dip
 
 TOP OF BACKSWING (full swings — may be abbreviated or absent on short wedge shots):
 ✔ Club shaft roughly parallel to ground (slightly short is fine; expect shorter on wedge)
-✔ Lead wrist flat or bowed — NOT cupped (cupped = open face = slice)
+✔ Lead wrist matches the grip (flat with a neutral grip, slightly bowed with a strong one); a wrist much more cupped than the grip suggests can leave the face open
 ✔ Club face parallel to lead forearm
 ✔ Fully coiled (full swing) — tension between hips and shoulders
 
@@ -763,8 +630,8 @@ TRANSITION/DOWNSWING:
 IMPACT:
 ✔ Hands ahead of clubhead (forward shaft lean) — critical for irons and wedges, expected on driver too but less pronounced
 ✔ Lead wrist flat/bowed, trail wrist bent back
-✔ Hips open 30-45° to target (full swing)
-✔ 65-75% weight on lead foot (full swing; wedges may stay more centered)
+✔ Hips open to the target (full swing)
+✔ Most of the weight on the lead foot (full swing; wedges may stay more centered)
 ✔ Head behind ball
 ✔ Spine angle maintained — no "standing up" or "early extension"
 ✔ Eyes on ball
@@ -776,7 +643,7 @@ FOLLOW-THROUGH:
 ✔ Club continues on inside path after impact
 
 FINISH:
-✔ 90-95% weight on lead foot (full swing — wedge finishes may be shorter/more controlled)
+✔ Nearly all the weight on the lead foot (full swing — wedge finishes may be shorter/more controlled)
 ✔ Trail foot up on toe (full swing)
 ✔ Chest facing target (or just past)
 ✔ Hands high — club behind head or neck (full swing; shorter on partial wedge shots)
@@ -842,12 +709,15 @@ RESPONSE FORMAT — return only valid JSON, no markdown, no preamble:
   "topPriority": {
     "fault": string (the single most important thing to fix, prioritized per the SKILL-LEVEL CALIBRATION above),
     "why": string (why this one first — 1-2 sentences),
-    "drill": string (specific drill with exact steps — be concrete, not vague),
+    "drill": string (the drill's steps; when you pick a library drill the server fills this in from the library),
+    "drillId": string (the [id] of the library drill you picked, or "none" if no library drill truly fits — then write your own drill in "drill"),
     "feelCue": string (the one thing to feel),
     "frameIndex": integer (1-based, the [Frame i/N] that best shows this fault)
   },
   "fixCheck": {"verdict": "fixed" | "getting-there" | "not-yet" | "cant-check", "reason": string, "frameIndex": integer} (ONLY when asked to judge the fix the golfer is working on; otherwise leave it out),
   "alsoNoticed": string[] (optional — other faults you see while the golfer keeps working on a carried fix; they never replace topPriority),
+  "handedness": "right" | "left" (what the video shows),
+  "detectedAngle": "face-on" | "down-the-line" (only when the camera angle was "unknown"),
   "strengths": string[] (2-3 genuine positives — find something real, golfers need encouragement),
   "encouragement": string (1-2 sentences of genuine, specific encouragement to close the analysis)
 }"""
@@ -1256,7 +1126,11 @@ ANALYSIS_TOOL = {
                     "why": {"type": "string"},
                     "drill": {
                         "type": "string",
-                        "description": "Specific drill with exact steps, pulled from the DRILL LIBRARY matching the fault and club"
+                        "description": "The drill's steps. For a library drill the server replaces this with the library text"
+                    },
+                    "drillId": {
+                        "type": "string", "enum": sorted(DRILLS_BY_ID) + ["none"],
+                        "description": "The [id] of the DRILL LIBRARY drill that fits the fault you see, or none"
                     },
                     "feelCue": {"type": "string"},
                     "frameIndex": {
@@ -1264,8 +1138,12 @@ ANALYSIS_TOOL = {
                         "description": "Number of the single frame ([Frame i/N]) that best shows this fault"
                     }
                 },
-                "required": ["fault", "why", "drill", "feelCue", "frameIndex"]
+                "required": ["fault", "why", "drill", "drillId", "feelCue", "frameIndex"]
             },
+            "handedness": {"type": "string", "enum": ["right", "left"],
+                           "description": "Which side the golfer swings from, as the video shows"},
+            "detectedAngle": {"type": "string", "enum": ["face-on", "down-the-line"],
+                              "description": "Only when the camera angle was unknown: which angle the frames show"},
             "fixCheck": {
                 "type": "object",
                 "description": "Only when the prompt asks you to judge the fix the golfer is working on",
@@ -1322,6 +1200,8 @@ def analyze_swing(
     num_frames: int = Form(8),
     skill_level: str = Form("intermediate"),
     email: str = Form(""),
+    goal: str = Form(""),
+    handedness: str = Form("right"),
 ):
     if not video.content_type or not video.content_type.startswith("video/"):
         raise HTTPException(400, "File must be a video")
@@ -1381,6 +1261,9 @@ def analyze_swing(
                       "the swing or end before it). Describe only what the frames show, and do not call any frame "
                       "Top, Impact or Finish unless it clearly shows that position.") if no_full_swing else ""
         miss_context = f"\nCommon miss/ball flight reported by {name}: {common_miss}" if common_miss.strip() else ""
+        handedness = "left" if handedness == "left" else "right"
+        goal_line = f"\nGoal: {goal.strip()}" if goal.strip() else ""
+        hand_line = f"\nHandedness: {'Left' if handedness == 'left' else 'Right'}-handed (as reported; check the video)"
         conn = get_db()
         fix_ctx = find_fix_context(conn, email_clean, camera_angle, club_type)
         conn.close()
@@ -1394,12 +1277,12 @@ def analyze_swing(
                 "text": f"""Analyze this golf swing for {name}.
 Camera angle: {camera_angle}
 Club type: {club_type}
-Self-reported skill level: {skill_level}{miss_context}
+Self-reported skill level: {skill_level}{miss_context}{goal_line}{hand_line}
 
 I'm providing {len(frames_b64)} frames in chronological order, address to finish. The frames are taken from the swing itself and are packed more tightly around the fastest part of the motion, so they are not evenly spaced in time. Work out which position each frame shows from what you see (club position, body rotation, weight distribution), not from its position in the sequence. For every phase and for topPriority, set frameIndex to the number of the single frame (from its [Frame i/N] label) that best shows what you are describing. Never label a frame as a position it does not clearly show. If no frame catches the top, impact, or finish, do not call any frame by that name — name what the frame actually shows (e.g. "Early downswing", "Just after impact") and say in whatISee that the exact moment fell between frames. A golfer will compare every label to their own video; a label that doesn't match destroys trust.
 
-Relevant drills for this club and miss pattern (use these — don't invent different ones unless none of these fit):
-{build_drill_library_text(club_type, common_miss)}
+DRILL LIBRARY for this club. Pick topPriority.drillId from this list only if it truly fits the fault you see; otherwise use none and write your own drill:
+{drills_prompt_text(club_type)}
 
 Analyze everything you can see and return the JSON analysis.{swing_note}{fix_note}"""
             }
@@ -1443,6 +1326,11 @@ Analyze everything you can see and return the JSON analysis.{swing_note}{fix_not
         if club_type == "putter":
             fix_origin = None
         fix_of = fix_ctx["compare_session_id"] if fix_verdict else None
+        top = result.get("topPriority") or {}
+        if fix_ctx and fix_verdict != "fixed" and fix_ctx.get("drill_id") and \
+                top.get("drillId") not in DRILLS_BY_ID:
+            top["drillId"] = fix_ctx["drill_id"]  # a carried fix keeps its drill unless the coach picks a new one
+        apply_drill_choice(result, club_type)
         conn_best = get_db()
         best = conn_best.execute("SELECT MAX(overall_score) FROM sessions WHERE email=? AND club_type=?",
                                  (email_clean, club_type)).fetchone()[0]
@@ -1472,8 +1360,9 @@ Analyze everything you can see and return the JSON analysis.{swing_note}{fix_not
             INSERT INTO sessions
               (id, created_at, golfer_name, skill_level, club_type, camera_angle,
                common_miss, overall_score, overall_rating, handicap_estimate,
-               headline, full_result, frame_count, email, fix_verdict, fix_of_session, fix_origin_session)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+               headline, full_result, frame_count, email, fix_verdict, fix_of_session, fix_origin_session,
+               goal, handedness)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """, (
             session_id,
             datetime.utcnow().isoformat(),
@@ -1492,6 +1381,8 @@ Analyze everything you can see and return the JSON analysis.{swing_note}{fix_not
             fix_verdict,
             fix_of,
             fix_origin,
+            goal.strip(),
+            handedness,
         ))
         conn.commit()
 
@@ -1604,7 +1495,7 @@ def find_fix_context(conn, email: str, camera_angle: str, club_type: str) -> "di
     return {
         "origin_id": origin_id, "origin_angle": origin_angle,
         "fault": top.get("fault", ""), "why": top.get("why", ""),
-        "drill": top.get("drill", ""), "feel_cue": top.get("feelCue", ""),
+        "drill": top.get("drill", ""), "feel_cue": top.get("feelCue", ""), "drill_id": top.get("drillId"),
         "compare_session_id": compare["id"] if compare else None,
         "compare_frame_path": _top_frame_path(compare) if compare else None,
         "judgeable": camera_angle == origin_angle and camera_angle != "unknown",
