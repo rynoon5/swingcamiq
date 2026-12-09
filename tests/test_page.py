@@ -44,7 +44,7 @@ def test_upload_remembers_answers():
 
 
 def test_submit_fields_unchanged():
-    for field in ("golfer_name", "skill_level", "club_type", "camera_angle", "common_miss"):
+    for field in ("golfer_name", "skill_level", "club_type", "camera_angle", "common_miss", "goal", "handedness"):
         assert f"fd.append('{field}'" in HTML
 
 
@@ -108,3 +108,18 @@ def test_trend_marks_fixes():
 
 def test_pending_unknown_angle_says_either_side():
     assert "facing you or from behind" in fn_body("fixCheckHtml")
+
+
+def test_submit_sends_goal_and_handedness():
+    assert "fd.append('goal'" in HTML and "fd.append('handedness'" in HTML
+    assert "'Goal: '" not in HTML
+
+
+def test_lefty_chip_and_flipped_labels():
+    assert 'data-field="handedness"' in HTML
+    body = fn_body("missLabels")
+    assert "curves left" in body and "curves right" in body
+
+
+def test_handedness_remembered():
+    assert "hand:" in fn_body("saveForm") and "f.hand" in fn_body("restoreForm")

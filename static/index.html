@@ -534,6 +534,8 @@ textarea.text-in{min-height:72px;resize:vertical;line-height:1.5}
     <div class="q">Club</div>
     <div class="chips" data-field="clubType"><button type="button" class="chip" data-value="driver">Driver</button><button type="button" class="chip" data-value="fairway wood">Wood / Hybrid</button><button type="button" class="chip" data-value="iron">Iron</button><button type="button" class="chip" data-value="wedge">Wedge</button><button type="button" class="chip" data-value="putter">Putter</button></div>
       <input type="hidden" id="clubType">
+    <div class="chips" data-field="handedness" style="margin-top:8px"><button type="button" class="chip" data-value="right">Right-handed</button><button type="button" class="chip" data-value="left">Left-handed</button></div>
+      <input type="hidden" id="handedness">
     <div class="q">Filmed from</div>
     <div class="chips" data-field="cameraAngle"><button type="button" class="chip" data-value="face-on">Facing me</button><button type="button" class="chip" data-value="down-the-line">Behind me</button><button type="button" class="chip" data-value="unknown">Not sure</button></div>
       <input type="hidden" id="cameraAngle">
@@ -667,6 +669,22 @@ document.querySelectorAll('.chips').forEach(group => group.addEventListener('cli
   const off = group.hasAttribute('data-optional') && chip.classList.contains('on');
   setChip(group.dataset.field, off ? '' : chip.dataset.value);
 }));
+// Miss chips describe the curve as a left-hander sees it; the value sent stays the same miss name
+function missLabels(hand) {
+  const right = { 'Slice (curves right)': 'Slice · curves right', 'Hook (curves hard left)': 'Hook · curves left',
+                  'Pull (straight left)': 'Pull · starts left', 'Push (straight right)': 'Push · starts right' };
+  const left  = { 'Slice (curves right)': 'Slice · curves left', 'Hook (curves hard left)': 'Hook · curves right',
+                  'Pull (straight left)': 'Pull · starts right', 'Push (straight right)': 'Push · starts left' };
+  const text = hand === 'left' ? left : right;
+  document.querySelectorAll('.chips[data-field="commonMissSelect"] .chip').forEach(c => {
+    if (text[c.dataset.value]) c.textContent = text[c.dataset.value];
+  });
+}
+document.querySelector('.chips[data-field="handedness"]').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (chip) missLabels(chip.dataset.value);
+});
+
 function showWhoFields() {
   document.getElementById('whoSummary').hidden = true;
   document.getElementById('whoFields').hidden = false;
@@ -675,6 +693,8 @@ function restoreForm() {
   let f = {};
   try { f = JSON.parse(localStorage.getItem('sciq_form') || '{}'); } catch (e) {}
   setChip('clubType', f.club || 'iron');
+  setChip('handedness', f.hand || 'right');
+  missLabels(f.hand || 'right');
   setChip('cameraAngle', f.angle || 'down-the-line');
   setChip('commonMissSelect', f.miss || '');
   setChip('skillLevel', f.level || 'intermediate');
@@ -688,7 +708,7 @@ function restoreForm() {
 function saveForm() {
   const v = id => document.getElementById(id).value;
   localStorage.setItem('sciq_form', JSON.stringify({
-    club: v('clubType'), angle: v('cameraAngle'), miss: v('commonMissSelect'), name: v('golferName').trim(), level: v('skillLevel')
+    club: v('clubType'), hand: v('handedness'), angle: v('cameraAngle'), miss: v('commonMissSelect'), name: v('golferName').trim(), level: v('skillLevel')
   }));
 }
 restoreForm();
@@ -831,9 +851,10 @@ async function runAnalysis() {
   const missText = document.getElementById('commonMiss').value.trim();
   let combinedMiss = '';
   if (missSelect.value) combinedMiss += 'Common miss: ' + missSelect.value;
-  if (goalSelect.value) combinedMiss += (combinedMiss ? '. ' : '') + 'Goal: ' + goalSelect.value;
   if (missText) combinedMiss += (combinedMiss ? '. ' : '') + missText;
   fd.append('common_miss', combinedMiss);
+  fd.append('goal', goalSelect.value);
+  fd.append('handedness', document.getElementById('handedness').value || 'right');
   fd.append('email', pendingEmail);
 
   try {
