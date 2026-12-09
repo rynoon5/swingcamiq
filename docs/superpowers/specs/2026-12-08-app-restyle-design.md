@@ -72,6 +72,15 @@ more golfers reach their 2 free analyses, and so the paywall.
 
 **Waiting screen (Claude's call, Ryan agreed):** same four steps, restyled to match.
 
+**Report email links to the report (added by Ryan after approval)**
+- The email already sent after each analysis (`send_swing_report`, via Resend; `RESEND_API_KEY` is set in
+  Railway) has a "View Full Report" button that only opens the home page. It will link to
+  `https://swingcamiq.com/?session=<session id>`, and the page opens that session's results on load.
+- Session ids are random UUIDs, so the link works without signing in, the same way the results page
+  already loads a session by id. Anyone with the link can see that one report; that matches today.
+- The email leads with the #1 fix (as the results page does) and adds a "Film your next swing" button to
+  the home page.
+
 ## Left to the builder
 
 - The list of past swings needs each swing's #1 fix. `/sessions` does not return it today; add it
