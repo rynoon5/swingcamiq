@@ -17,3 +17,17 @@ def test_page_opens_session_from_link():
 
 def test_page_has_escape_helper():
     assert "function esc(" in HTML
+
+
+def test_home_has_no_stat_boxes():
+    for gone in ("statSessions", "statAvg", "statBest", "statTrend"):
+        assert gone not in HTML
+
+
+def test_home_buttons_open_the_picker():
+    assert 'id="homeRecord"' in HTML and 'id="homeLibrary"' in HTML
+
+
+def test_menu_is_home_and_history():
+    nav = HTML[HTML.index("<nav>"):HTML.index("</nav>")]
+    assert "showPage('analyze')" not in nav and "showPage('history')" in nav
