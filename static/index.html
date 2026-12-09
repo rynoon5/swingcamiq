@@ -905,6 +905,11 @@ function scoreClass(s) {
   if (s >= 40) return 'fair';
   return 'poor';
 }
+// Analysis text and names come from outside the page: escape before putting them into innerHTML.
+function esc(s) {
+  return s == null ? '' : String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 function scoreColor(s) {
   return { great:'#d4edda', good:'#fdf6de', fair:'#fff3e0', poor:'#fdecea' }[scoreClass(s)] || '#eee';
 }
@@ -1565,6 +1570,14 @@ document.getElementById('fsFullscreen').addEventListener('touchend', e => {
 
 // ── Init ───────────────────────────────────────────────────────────────────────
 loadDashboard();
+
+// ── Opened from the report email: /?session=<id> ─────────────────────────────
+(function () {
+  const id = new URLSearchParams(location.search).get('session');
+  if (!id) return;
+  history.replaceState(null, '', location.pathname);
+  if (/^[0-9a-f-]{36}$/.test(id)) openSession(id);
+})();
 
 // ── Back from Stripe checkout ─────────────────────────────────────────────────
 (function () {
