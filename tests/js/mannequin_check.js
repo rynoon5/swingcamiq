@@ -56,4 +56,17 @@ const svg = M.svg(address, { view: 'face-on' });
 assert.ok(svg.startsWith('<svg') && svg.includes('viewBox'));
 assert.ok(M.svg(address, { view: 'face-on', lefty: true }).includes('scale(-1 1)'));
 assert.ok(M.svg(address, { view: 'down-the-line', props: [{ type: 'towel', at: 'trail-arm' }] }).includes('data-prop="towel"'));
+// club held across the chest turns with the chest and both hands sit on it
+const cc0 = M.build({ ...address, chestClub: true }), cc1 = M.build({ ...address, ty: -80, chestClub: true });
+assert.ok(cc0.C && Math.abs(cc0.C[1] - cc0.grip[1]) < 15, 'club roughly level across the chest');
+assert.ok(dist(cc0.C, cc1.C) > 20, 'chest club turns with the chest');
+assert.ok(dist(cc0.lH, cc0.tH) > 5);
+// wall shows in both views; hole is a prop
+for (const v of ['face-on', 'down-the-line'])
+  assert.ok(M.svg(address, { view: v, props: [{ type: 'wall', pos: [-60, 0, -36], pos2: [60, 150, -36] }] }).includes('data-prop="wall"'));
+assert.ok(M.svg(address, { props: [{ type: 'hole', pos: [80, 0, 82] }] }).includes('data-prop="hole"'));
+// a field only one pose has (or a flag) does not turn into NaN mid-blend
+const mixed = { poses: { keys: { a: address, c: { ...address, ty: -80, chestClub: true, noBall: true } }, timeline: [[0, 'a'], [1, 'c']] } };
+for (const t of [0.25, 0.75]) { const s = M.build(M.poseAt(mixed, t)); assert.ok(s.C.every(Number.isFinite) && s.lH.every(Number.isFinite)); }
+assert.strictEqual(M.poseAt(mixed, 0.75).noBall, true);
 console.log('mannequin ok');

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Drill pictures: contact sheet</title>
+<style>
+  body { font-family: Lato, system-ui, sans-serif; background: #f4efe4; color: #1a1a16; margin: 0; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .drill { background: #fff; border-radius: 12px; padding: 12px; margin: 14px 0; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .drill h2 { font-size: 16px; margin: 0; } .drill small { color: #6b6457; }
+  .drill ol { font-size: 13px; margin: 6px 0 10px; padding-left: 20px; }
+  .rows { display: grid; grid-template-columns: 90px repeat(3, 1fr) 1.2fr; gap: 6px; align-items: start; }
+  .rows b { font-size: 11px; text-transform: uppercase; color: #6b6457; padding-top: 30px; }
+  figure { margin: 0; } figure svg, .anim svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+  figcaption { font-size: 11px; font-weight: 700; color: #1c3829; margin-top: 3px; line-height: 1.25; }
+  .anim { position: relative; } .anim span { position: absolute; left: 8px; top: 6px; color: #fff; font-size: 12px; font-weight: 900; }
+  button { border: 1.5px solid #1c3829; background: #fff; color: #1c3829; font-weight: 900; border-radius: 20px; padding: 4px 12px; cursor: pointer; }
+  button.on { background: #1c3829; color: #fff; }
+</style>
+</head>
+<body>
+<h1>Drill pictures: contact sheet</h1>
+<p>Every drill's three stills from both camera angles, plus the animation. Not linked from the app. <button id="all">Play all</button></p>
+<div id="list"></div>
+<script src="/static/mannequin.js"></script>
+<script>
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const VIEWS = [['face-on', 'Facing'], ['down-the-line', 'Behind']];
+const players = [];
+fetch('/static/drills.json').then(r => r.json()).then(data => {
+  const list = document.getElementById('list');
+  for (const d of data.drills) {
+    const P = d.poses, box = document.createElement('div');
+    box.className = 'drill'; box.id = d.id;
+    box.innerHTML = `<h2>${esc(d.name)} <small>${esc(d.id)} · ${esc(d.family)} · filmed ${esc(d.angle)}</small></h2>
+      <ol>${d.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` +
+      (P ? `<button class="play">Play</button><div class="rows">` + VIEWS.map(([v, label]) =>
+        `<b>${label}</b>` + P.panels.map(([n, cap, t]) =>
+          `<figure>${Mannequin.svg(P.keys[n], {view: v, props: P.props, t: t || 0})}<figcaption>${esc(cap)}</figcaption></figure>`).join('') +
+        `<div class="anim" data-view="${v}"><div></div><span></span></div>`).join('') + `</div>` : '<p><i>Text only (no picture).</i></p>');
+    list.appendChild(box);
+    if (!P) continue;
+    const anims = [...box.querySelectorAll('.anim')], btn = box.querySelector('.play');
+    let raf = null, start = null;
+    const frame = ts => {
+      if (start === null) start = ts;
+      const t = ((ts - start) / 1000) % P.loop, pose = Mannequin.poseAt(d, t);
+      const lab = (P.labels || []).filter(l => l[0] <= t).pop();
+      for (const a of anims) { Mannequin.render(a.firstChild, pose, {view: a.dataset.view, props: P.props, t}); a.lastChild.textContent = lab ? lab[1] : ''; }
+      raf = requestAnimationFrame(frame);
+    };
+    const set = on => { btn.classList.toggle('on', on); btn.textContent = on ? 'Stop' : 'Play';
+      if (on && raf === null) { start = null; raf = requestAnimationFrame(frame); }
+      if (!on && raf !== null) { cancelAnimationFrame(raf); raf = null; } };
+    for (const a of anims) Mannequin.render(a.firstChild, P.keys[P.timeline[0][1]], {view: a.dataset.view, props: P.props});
+    btn.onclick = () => set(raf === null);
+    players.push(set);
+  }
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+});
+document.getElementById('all').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); players.forEach(p => p(on)); };
+</script>
+</body>
+</html>

@@ -74,3 +74,23 @@ def test_load_drills_rejects_duplicates_and_unknown_tags(tmp_path, defect):
     p.write_text(json.dumps(bad), encoding="utf-8")
     with pytest.raises(ValueError):
         server.load_drills(p)
+
+
+PROP_TYPES = {"towel", "headcover", "headcover-ground", "stick", "tee", "gate", "bag", "chair", "wall", "coin", "ball", "hole"}
+NO_PICTURE = {"knuckle-check", "weak-grip-checkpoint"}
+
+
+def test_poses_complete():
+    for d in DRILLS:
+        if d["id"] in NO_PICTURE:
+            assert "poses" not in d
+            continue
+        p = d.get("poses")
+        assert p, d["id"]
+        assert len(p["panels"]) == 3 and all(x[0] in p["keys"] and x[1] for x in p["panels"]), d["id"]
+        times = [t for t, _ in p["timeline"]]
+        assert times == sorted(times) and len(set(times)) == len(times), d["id"]
+        assert all(n in p["keys"] for _, n in p["timeline"]), d["id"]
+        assert p["loop"] >= times[-1], d["id"]
+        assert all(pr["type"] in PROP_TYPES for pr in p["props"]), d["id"]
+        assert all(len(l) == 2 and isinstance(l[1], str) for l in p["labels"]), d["id"]

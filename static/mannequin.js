@@ -44,11 +44,16 @@
     const chest = add(P0, mul(dir, 38)), neck = add(P0, mul(dir, 48));
     const head = add(add(P0, mul(dir, 66)), mul(cross(r, dir), -4));
     const lS = add(neck, mul(r, 18)), tS = add(neck, mul(r, -18));
+    if (p.chestClub) {  // arms crossed, club held flat across the chest: it turns with the chest
+      const mid = add(lerp(chest, neck, 0.6), mul(cross(r, dir), -12));
+      p.lHand = add(mid, mul(r, -8)); p.tHand = add(mid, mul(r, 8));
+      p.club = r; p.clubLen = 56; p.grip = add(mid, mul(r, -28));
+    }
     const [lE, lH] = ik(lS, p.lHand, BONES.upper, BONES.fore, [0.1, -1, 0.4]);
     const [tE, tH] = ik(tS, p.tHand, BONES.upper, BONES.fore, [-0.15, -1, 0.15]);
     const [lK, lA] = ik(lHip, p.lAnk, BONES.thigh, BONES.shin, p.lkp);
     const [tK, tA] = ik(tHip, p.tAnk, BONES.thigh, BONES.shin, p.tkp);
-    const grip = p.lHand, C = p.clubLen > 0 ? add(grip, mul(p.club, p.clubLen)) : null;
+    const grip = p.grip || p.lHand, C = p.clubLen > 0 ? add(grip, mul(p.club, p.clubLen)) : null;
     return { P0, lHip, tHip, chest, neck, head, lS, tS, lE, lH, tE, tH, lK, lA, tK, tA,
              lToe: p.lToe, tToe: p.tToe, grip, C, dir };
   }
@@ -61,20 +66,22 @@
   function poseAt(drill, t) {
     const K = drill.poses.timeline, keys = drill.poses.keys;
     const P = K.map(k => fill(keys[k[1]]));
-    const names = Object.keys(P[0]);
+    const blendable = v => typeof v === 'number' || (Array.isArray(v) && v.length === 3);
+    // fields every pose has as numbers blend; anything else (flags, a field only some poses set) comes from the nearer key
+    const names = Object.keys(P[0]).filter(n => P.every(q => blendable(q[n])));
     const flat = q => names.flatMap(n => Array.isArray(q[n]) ? q[n] : [q[n]]);
-    const unflat = a => { const o = {}; let i = 0;
+    const unflat = (a, near) => { const o = Object.assign({}, near); let i = 0;
       for (const n of names) { if (Array.isArray(P[0][n])) { o[n] = a.slice(i, i + 3); i += 3; } else o[n] = a[i++]; }
       o.club = norm(o.club); return o; };
     const F = P.map(flat);
     const tan = i => (i <= 0 || i >= K.length - 1 || K[i - 1][1] === K[i][1] || K[i + 1][1] === K[i][1])
       ? F[i].map(() => 0) : F[i].map((v, j) => (F[i + 1][j] - F[i - 1][j]) / (K[i + 1][0] - K[i - 1][0]));
     let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++;
-    if (K[i][1] === K[i + 1][1] || t <= K[i][0]) return unflat(F[i].slice());
+    if (K[i][1] === K[i + 1][1] || t <= K[i][0]) return unflat(F[i].slice(), P[i]);
     const h = K[i + 1][0] - K[i][0], u = Math.min(1, (t - K[i][0]) / h);
     const h00 = 2 * u ** 3 - 3 * u ** 2 + 1, h10 = u ** 3 - 2 * u ** 2 + u, h01 = -2 * u ** 3 + 3 * u ** 2, h11 = u ** 3 - u ** 2;
     const T0 = tan(i), T1 = tan(i + 1);
-    return unflat(F[i].map((p0, j) => h00 * p0 + h10 * h * T0[j] + h01 * F[i + 1][j] + h11 * h * T1[j]));
+    return unflat(F[i].map((p0, j) => h00 * p0 + h10 * h * T0[j] + h01 * F[i + 1][j] + h11 * h * T1[j]), u < 0.5 ? P[i] : P[i + 1]);
   }
 
   // Where a prop sits for this skeleton; `at` names a body anchor, otherwise `pos` is a world point
@@ -112,7 +119,7 @@
     if (len(sub(s.lH, s.tH)) > 4) I(P(s.tH)[2] + 1, ball(s.tH, 4.6, CLAY.fill));
     if (s.C) {
       const A = P(s.grip), B = P(s.C);
-      I((A[2] + B[2]) / 2 - 0.3, `<line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" stroke="${CLAY.club}" stroke-width="2" stroke-linecap="round"/><circle cx="${f(B[0])}" cy="${f(B[1])}" r="3.6" fill="#59615e"/>`);
+      I((A[2] + B[2]) / 2 - 0.3, `<line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" stroke="#2c3330" stroke-width="3.4" stroke-linecap="round"/><line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" stroke="${CLAY.club}" stroke-width="2" stroke-linecap="round"/><circle cx="${f(B[0])}" cy="${f(B[1])}" r="3.6" fill="#59615e"/>`);
     }
 
     for (const pr of opts.props || []) {
@@ -127,7 +134,10 @@
       if (pr.type === 'towel') html = `<rect ${tag} x="${f(p[0] - 5.5)}" y="${f(p[1] - 3.5)}" width="11" height="7" rx="2.2" fill="${CLAY.prop}" stroke="${CLAY.propDark}" stroke-width=".9" transform="rotate(-30 ${f(p[0])} ${f(p[1])})"/>`;
       else if (pr.type === 'headcover' || pr.type === 'headcover-ground') html = `<ellipse ${tag} cx="${f(p[0])}" cy="${f(p[1])}" rx="6" ry="4" fill="${CLAY.prop}" stroke="${CLAY.propDark}" stroke-width=".9"/>`;
       else if (pr.type === 'gate') { const q = P(pr.pos2 || c); html = `<g ${tag}><ellipse cx="${f(p[0])}" cy="${f(p[1])}" rx="5" ry="3.5" fill="${CLAY.prop}"/><ellipse cx="${f(q[0])}" cy="${f(q[1])}" rx="5" ry="3.5" fill="${CLAY.prop}"/></g>`; }
-      else if (pr.type === 'stick' || pr.type === 'wall') { const q = P(pr.pos2 || c); html = `<line ${tag} x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="${pr.type === 'wall' ? '#3b4a42' : '#e8c34a'}" stroke-width="${pr.type === 'wall' ? 6 : 1.8}" stroke-linecap="round"/>`; }
+      else if (pr.type === 'wall') { const q = P(pr.pos2 || c), x = Math.min(p[0], q[0]), w = Math.max(5, Math.abs(q[0] - p[0])), y = Math.min(p[1], q[1]);
+        html = `<rect ${tag} x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(Math.abs(q[1] - p[1]))}" fill="#3b4a42" opacity=".75"/>`; }
+      else if (pr.type === 'hole') html = `<ellipse ${tag} cx="${f(p[0])}" cy="${f(p[1])}" rx="5" ry="1.8" fill="#050a07"/>`;
+      else if (pr.type === 'stick') { const q = P(pr.pos2 || c); html = `<line ${tag} x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="#e8c34a" stroke-width="1.8" stroke-linecap="round"/>`; }
       else if (pr.type === 'tee') html = `<line ${tag} x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(p[0])}" y2="${f(p[1] - 4)}" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
       else if (pr.type === 'coin') html = `<ellipse ${tag} cx="${f(p[0])}" cy="${f(p[1])}" rx="3" ry="1.2" fill="#e8c34a"/>`;
       else if (pr.type === 'ball') html = `<circle ${tag} cx="${f(p[0])}" cy="${f(p[1] - 1)}" r="2.6" fill="#fff"/>`;

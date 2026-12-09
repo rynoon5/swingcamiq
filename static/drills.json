@@ -84,7 +84,275 @@
     "A wrist much more cupped than your grip suggests leaves the face open."
    ],
    "reps": "10 stop-at-the-top checks",
-   "feel": "Wrist matches the grip."
+   "feel": "Wrist matches the grip.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Set up as normal"
+     ],
+     [
+      "top3q",
+      "Swing to the top and stop"
+     ],
+     [
+      "top3q",
+      "Lead wrist matches your grip"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      3.6,
+      "top3q"
+     ],
+     [
+      3.92,
+      "delivery"
+     ],
+     [
+      4.1,
+      "impact"
+     ],
+     [
+      4.32,
+      "release"
+     ],
+     [
+      4.7,
+      "fin3q"
+     ],
+     [
+      5.4,
+      "fin3q"
+     ],
+     [
+      6.4,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Set up"
+     ],
+     [
+      1.0,
+      "Swing to the top"
+     ],
+     [
+      2.05,
+      "Stop. Check your lead wrist"
+     ],
+     [
+      3.6,
+      "Swing through"
+     ]
+    ],
+    "props": [],
+    "loop": 6.8
+   }
   },
   {
    "id": "split-hand",
@@ -102,7 +370,201 @@
     "Feel your trail forearm roll over your lead forearm just after impact."
    ],
    "reps": "10 slow half swings, then 5 normal",
-   "feel": "Forearms roll through."
+   "feel": "Forearms roll through.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball",
+      "tHand": [
+       2,
+       71,
+       43
+      ]
+     },
+     "halfBack": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -22,
+      "ty": -58,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -38,
+       104,
+       40
+      ],
+      "club": [
+       -0.25,
+       0.95,
+       0.15
+      ],
+      "tHand": [
+       -41.0,
+       115.4,
+       41.8
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ],
+      "tHand": [
+       8,
+       71,
+       44
+      ]
+     },
+     "halfThru": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 55,
+      "fb": 38,
+      "sb": 9,
+      "hands": [
+       36,
+       104,
+       38
+      ],
+      "club": [
+       0.25,
+       0.95,
+       0.15
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ],
+      "tHand": [
+       39.0,
+       115.4,
+       39.8
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Hands a few inches apart"
+     ],
+     [
+      "halfBack",
+      "Slow half swings"
+     ],
+     [
+      "halfThru",
+      "Trail forearm rolls over"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.5,
+      "halfBack"
+     ],
+     [
+      1.9,
+      "halfBack"
+     ],
+     [
+      2.35,
+      "impact"
+     ],
+     [
+      2.85,
+      "halfThru"
+     ],
+     [
+      3.6,
+      "halfThru"
+     ],
+     [
+      4.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Hands apart"
+     ],
+     [
+      0.8,
+      "Slow half swing"
+     ],
+     [
+      2.35,
+      "Let the forearms roll"
+     ]
+    ],
+    "props": [],
+    "loop": 5.0
+   }
   },
   {
    "id": "hold-off-finish",
@@ -119,7 +581,231 @@
     "Check that the clubface points up toward the sky or slightly forward, not at the ground."
    ],
    "reps": "10 three-quarter swings",
-   "feel": "Face stays looking up."
+   "feel": "Face stays looking up.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "holdoff": {
+      "pel": [
+       9,
+       94,
+       -14
+      ],
+      "py": 48,
+      "ty": 38,
+      "fb": 38,
+      "sb": 10,
+      "hands": [
+       30,
+       94,
+       42
+      ],
+      "club": [
+       0.45,
+       0.85,
+       0.2
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     }
+    },
+    "panels": [
+     [
+      "top3q",
+      "Three-quarter swing"
+     ],
+     [
+      "impact",
+      "Swing through the ball"
+     ],
+     [
+      "holdoff",
+      "Stop at waist height: face up"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      2.4,
+      "top3q"
+     ],
+     [
+      2.72,
+      "delivery"
+     ],
+     [
+      2.9,
+      "impact"
+     ],
+     [
+      3.15,
+      "holdoff"
+     ],
+     [
+      4.6,
+      "holdoff"
+     ],
+     [
+      5.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Three-quarter swing"
+     ],
+     [
+      2.9,
+      "Stop at waist height"
+     ],
+     [
+      3.3,
+      "Clubface points up"
+     ]
+    ],
+    "props": [],
+    "loop": 6.0
+   }
   },
   {
    "id": "wall-posture",
@@ -137,7 +823,149 @@
     "Step away and set up to the ball in that same posture."
    ],
    "reps": "5 setups before you hit",
-   "feel": "Hinge from the hips, arms hang."
+   "feel": "Hinge from the hips, arms hang.",
+   "poses": {
+    "keys": {
+     "stand": {
+      "pel": [
+       0,
+       99,
+       -24
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 6,
+      "sb": 2,
+      "hands": [
+       8,
+       88,
+       2
+      ],
+      "club": [
+       0,
+       -1,
+       0
+      ],
+      "clubLen": 0,
+      "noBall": true
+     },
+     "hinge": {
+      "pel": [
+       0,
+       93,
+       -26
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 2,
+      "hands": [
+       6,
+       66,
+       30
+      ],
+      "club": [
+       0,
+       -1,
+       0
+      ],
+      "clubLen": 0,
+      "noBall": true
+     },
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     }
+    },
+    "panels": [
+     [
+      "stand",
+      "Backside lightly on the wall"
+     ],
+     [
+      "hinge",
+      "Hinge until your arms hang"
+     ],
+     [
+      "address",
+      "Keep that posture at the ball"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "stand"
+     ],
+     [
+      0.8,
+      "stand"
+     ],
+     [
+      1.8,
+      "hinge"
+     ],
+     [
+      3.0,
+      "hinge"
+     ],
+     [
+      3.8,
+      "address"
+     ],
+     [
+      5.2,
+      "address"
+     ],
+     [
+      6.0,
+      "stand"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Backside on the wall"
+     ],
+     [
+      0.8,
+      "Hinge from your hips"
+     ],
+     [
+      3.0,
+      "Same posture at the ball"
+     ]
+    ],
+    "props": [
+     {
+      "type": "wall",
+      "pos": [
+       -60,
+       0,
+       -36
+      ],
+      "pos2": [
+       60,
+       150,
+       -36
+      ],
+      "to": 3.2
+     }
+    ],
+    "loop": 6.4
+   }
   },
   {
    "id": "alignment-sticks",
@@ -156,7 +984,189 @@
     "Hold a club across your hips, then your shoulders: both should match the stick at your toes."
    ],
    "reps": "Check before every 5 balls",
-   "feel": "Feet, hips and shoulders on one line."
+   "feel": "Feet, hips and shoulders on one line.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "hips": {
+      "pel": [
+       0,
+       99,
+       -18
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 8,
+      "sb": 2,
+      "lHand": [
+       -12,
+       92,
+       12
+      ],
+      "tHand": [
+       12,
+       92,
+       12
+      ],
+      "club": [
+       1,
+       0,
+       0
+      ],
+      "clubLen": 52,
+      "grip": [
+       -26,
+       92,
+       12
+      ],
+      "hands": [
+       -26,
+       92,
+       12
+      ]
+     },
+     "shoulders": {
+      "pel": [
+       0,
+       99,
+       -18
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 8,
+      "sb": 2,
+      "lHand": [
+       -12,
+       137,
+       4
+      ],
+      "tHand": [
+       12,
+       137,
+       4
+      ],
+      "club": [
+       1,
+       0,
+       0
+      ],
+      "clubLen": 52,
+      "grip": [
+       -26,
+       137,
+       4
+      ],
+      "hands": [
+       -26,
+       137,
+       4
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Sticks along toes and at the ball"
+     ],
+     [
+      "hips",
+      "Club across your hips matches"
+     ],
+     [
+      "shoulders",
+      "Then across your shoulders"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      1.6,
+      "address"
+     ],
+     [
+      2.4,
+      "hips"
+     ],
+     [
+      3.6,
+      "hips"
+     ],
+     [
+      4.2,
+      "shoulders"
+     ],
+     [
+      5.4,
+      "shoulders"
+     ],
+     [
+      6.2,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Toes along the stick"
+     ],
+     [
+      1.6,
+      "Check your hips"
+     ],
+     [
+      4.2,
+      "Check your shoulders"
+     ]
+    ],
+    "props": [
+     {
+      "type": "stick",
+      "pos": [
+       -75,
+       1,
+       26
+      ],
+      "pos2": [
+       75,
+       1,
+       26
+      ]
+     },
+     {
+      "type": "stick",
+      "pos": [
+       -1,
+       1,
+       34
+      ],
+      "pos2": [
+       -1,
+       1,
+       120
+      ]
+     }
+    ],
+    "loop": 6.6000000000000005
+   }
   },
   {
    "id": "club-across-chest",
@@ -175,7 +1185,155 @@
     "Turn back until the club points at the ball, then turn through until it points at the target."
    ],
    "reps": "10 slow turns each way",
-   "feel": "Turn around your spine."
+   "feel": "Turn around your spine.",
+   "poses": {
+    "keys": {
+     "ccAddress": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 6,
+      "hands": [
+       0,
+       110,
+       10
+      ],
+      "club": [
+       1,
+       0,
+       0
+      ],
+      "chestClub": true,
+      "noBall": true
+     },
+     "ccBack": {
+      "pel": [
+       -3,
+       92,
+       -17
+      ],
+      "py": -45,
+      "ty": -92,
+      "fb": 43,
+      "sb": 6,
+      "hands": [
+       0,
+       110,
+       10
+      ],
+      "club": [
+       1,
+       0,
+       0
+      ],
+      "chestClub": true,
+      "noBall": true
+     },
+     "ccThru": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 36,
+      "sb": 6,
+      "hands": [
+       0,
+       110,
+       10
+      ],
+      "club": [
+       1,
+       0,
+       0
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ],
+      "chestClub": true,
+      "noBall": true
+     }
+    },
+    "panels": [
+     [
+      "ccAddress",
+      "Club across your chest, golf posture"
+     ],
+     [
+      "ccBack",
+      "Turn until it points at the ball"
+     ],
+     [
+      "ccThru",
+      "Turn through to face the target"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "ccAddress"
+     ],
+     [
+      0.8,
+      "ccAddress"
+     ],
+     [
+      1.9,
+      "ccBack"
+     ],
+     [
+      2.6,
+      "ccBack"
+     ],
+     [
+      3.9,
+      "ccThru"
+     ],
+     [
+      4.6,
+      "ccThru"
+     ],
+     [
+      5.6,
+      "ccAddress"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Club across your chest"
+     ],
+     [
+      0.8,
+      "Turn back"
+     ],
+     [
+      2.6,
+      "Turn through"
+     ]
+    ],
+    "props": [],
+    "loop": 6.0
+   }
   },
   {
    "id": "feet-together",
@@ -193,7 +1351,401 @@
     "If you slide or lunge you'll lose balance, so turn instead."
    ],
    "reps": "10 balls",
-   "feel": "Turn in a barrel."
+   "feel": "Turn in a barrel.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0.0,
+       93,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball",
+      "lAnk": [
+       6,
+       8,
+       0
+      ],
+      "lToe": [
+       11,
+       1,
+       20
+      ],
+      "tAnk": [
+       -6,
+       8,
+       0
+      ],
+      "tToe": [
+       -11,
+       1,
+       20
+      ],
+      "tkp": [
+       -0.15,
+       0,
+       1
+      ]
+     },
+     "takeaway": {
+      "pel": [
+       -0.5,
+       93,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ],
+      "lAnk": [
+       6,
+       8,
+       0
+      ],
+      "lToe": [
+       11,
+       1,
+       20
+      ],
+      "tAnk": [
+       -6,
+       8,
+       0
+      ],
+      "tToe": [
+       -11,
+       1,
+       20
+      ],
+      "tkp": [
+       -0.15,
+       0,
+       1
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -1.0,
+       93,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ],
+      "lAnk": [
+       6,
+       8,
+       0
+      ],
+      "lToe": [
+       11,
+       1,
+       20
+      ],
+      "tAnk": [
+       -6,
+       8,
+       0
+      ],
+      "tToe": [
+       -11,
+       1,
+       20
+      ],
+      "tkp": [
+       -0.15,
+       0,
+       1
+      ]
+     },
+     "delivery": {
+      "pel": [
+       1.5,
+       93,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ],
+      "lAnk": [
+       6,
+       8,
+       0
+      ],
+      "lToe": [
+       11,
+       1,
+       20
+      ],
+      "tAnk": [
+       -6,
+       8,
+       0
+      ],
+      "tToe": [
+       -11,
+       1,
+       20
+      ],
+      "tkp": [
+       -0.15,
+       0,
+       1
+      ]
+     },
+     "impact": {
+      "pel": [
+       3.5,
+       94,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -6,
+       8,
+       0
+      ],
+      "tToe": [
+       -11,
+       1,
+       20
+      ],
+      "tkp": [
+       -0.15,
+       0,
+       1
+      ],
+      "lAnk": [
+       6,
+       8,
+       0
+      ],
+      "lToe": [
+       11,
+       1,
+       20
+      ]
+     },
+     "release": {
+      "pel": [
+       5.0,
+       96,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -5,
+       12,
+       5
+      ],
+      "tToe": [
+       -2,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ],
+      "lAnk": [
+       6,
+       8,
+       0
+      ],
+      "lToe": [
+       11,
+       1,
+       20
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       5.5,
+       98,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -5,
+       12,
+       5
+      ],
+      "tToe": [
+       -2,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ],
+      "lAnk": [
+       6,
+       8,
+       0
+      ],
+      "lToe": [
+       11,
+       1,
+       20
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Feet together"
+     ],
+     [
+      "top3q",
+      "Smooth three-quarter swing"
+     ],
+     [
+      "fin3q",
+      "Turn, don't slide"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      2.6,
+      "top3q"
+     ],
+     [
+      2.92,
+      "delivery"
+     ],
+     [
+      3.1,
+      "impact"
+     ],
+     [
+      3.32,
+      "release"
+     ],
+     [
+      3.7,
+      "fin3q"
+     ],
+     [
+      4.6,
+      "fin3q"
+     ],
+     [
+      5.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Feet together"
+     ],
+     [
+      0.8,
+      "Turn back"
+     ],
+     [
+      2.6,
+      "Turn through, stay balanced"
+     ]
+    ],
+    "props": [],
+    "loop": 6.0
+   }
   },
   {
    "id": "sway-stick",
@@ -210,7 +1762,140 @@
     "Feel your trail hip turn back behind you rather than slide sideways."
    ],
    "reps": "10 backswings, then 5 balls",
-   "feel": "Hip turns, doesn't slide."
+   "feel": "Hip turns, doesn't slide.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Stick just outside your trail hip"
+     ],
+     [
+      "takeaway",
+      "Turn back"
+     ],
+     [
+      "top3q",
+      "Hip turns behind you, misses the stick"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.8,
+      "address"
+     ],
+     [
+      1.6,
+      "takeaway"
+     ],
+     [
+      2.3,
+      "top3q"
+     ],
+     [
+      3.4,
+      "top3q"
+     ],
+     [
+      4.4,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Stick outside trail hip"
+     ],
+     [
+      0.8,
+      "Turn back"
+     ],
+     [
+      2.3,
+      "Don't touch the stick"
+     ]
+    ],
+    "props": [
+     {
+      "type": "stick",
+      "pos": [
+       -31,
+       0,
+       -15
+      ],
+      "pos2": [
+       -31,
+       108,
+       -15
+      ]
+     }
+    ],
+    "loop": 4.800000000000001
+   }
   },
   {
    "id": "trail-side-load",
@@ -228,7 +1913,275 @@
     "Hold for two seconds, then swing through to a full finish."
    ],
    "reps": "10 swings with a hold",
-   "feel": "Chest over the trail leg."
+   "feel": "Chest over the trail leg.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top": {
+      "pel": [
+       -3,
+       92,
+       -17
+      ],
+      "py": -45,
+      "ty": -92,
+      "fb": 42,
+      "sb": 10,
+      "hands": [
+       -32,
+       146,
+       14
+      ],
+      "club": [
+       0.92,
+       -0.1,
+       -0.38
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "finish": {
+      "pel": [
+       13,
+       99,
+       -11
+      ],
+      "py": 88,
+      "ty": 105,
+      "fb": 12,
+      "sb": 4,
+      "hands": [
+       22,
+       150,
+       2
+      ],
+      "club": [
+       -0.75,
+       -0.45,
+       -0.45
+      ],
+      "tAnk": [
+       -14,
+       16,
+       8
+      ],
+      "tToe": [
+       -12,
+       1,
+       22
+      ],
+      "tkp": [
+       0.7,
+       0,
+       0.7
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Set up"
+     ],
+     [
+      "top",
+      "Chest over your trail leg. Hold"
+     ],
+     [
+      "finish",
+      "Swing through to a full finish"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.4,
+      "takeaway"
+     ],
+     [
+      2.1,
+      "top"
+     ],
+     [
+      4.1,
+      "top"
+     ],
+     [
+      4.42,
+      "delivery"
+     ],
+     [
+      4.6,
+      "impact"
+     ],
+     [
+      4.8,
+      "release"
+     ],
+     [
+      5.2,
+      "finish"
+     ],
+     [
+      6.2,
+      "finish"
+     ],
+     [
+      7.2,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Set up"
+     ],
+     [
+      0.8,
+      "Swing back"
+     ],
+     [
+      2.1,
+      "Chest over trail leg: hold 2 seconds"
+     ],
+     [
+      4.1,
+      "Swing through"
+     ]
+    ],
+    "props": [],
+    "loop": 7.6000000000000005
+   }
   },
   {
    "id": "top-position-check",
@@ -246,7 +2199,126 @@
     "If the club points well left of the target, or your hands are behind your back, lift your hands a little higher."
    ],
    "reps": "10 stop-at-the-top checks",
-   "feel": "Hands over the trail shoulder."
+   "feel": "Hands over the trail shoulder.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top": {
+      "pel": [
+       -3,
+       92,
+       -17
+      ],
+      "py": -45,
+      "ty": -92,
+      "fb": 42,
+      "sb": 10,
+      "hands": [
+       -32,
+       146,
+       14
+      ],
+      "club": [
+       0.92,
+       -0.1,
+       -0.38
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Set up"
+     ],
+     [
+      "takeaway",
+      "Swing back"
+     ],
+     [
+      "top",
+      "Hands over trail shoulder, club at target"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.4,
+      "takeaway"
+     ],
+     [
+      2.1,
+      "top"
+     ],
+     [
+      4.0,
+      "top"
+     ],
+     [
+      5.0,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Set up"
+     ],
+     [
+      0.8,
+      "Swing to the top"
+     ],
+     [
+      2.1,
+      "Hands above trail shoulder"
+     ]
+    ],
+    "props": [],
+    "loop": 5.4
+   }
   },
   {
    "id": "towel-trail-arm",
@@ -264,7 +2336,287 @@
     "Keep the towel pinned until after impact, then let it drop as your arms extend."
    ],
    "reps": "10 three-quarter swings",
-   "feel": "Trail elbow points at the ground."
+   "feel": "Trail elbow points at the ground.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Towel under your trail arm"
+     ],
+     [
+      "top3q",
+      "Three-quarters, keep it pinned"
+     ],
+     [
+      "fin3q",
+      "It drops as your arms extend",
+      4.0
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      2.6,
+      "top3q"
+     ],
+     [
+      2.92,
+      "delivery"
+     ],
+     [
+      3.1,
+      "impact"
+     ],
+     [
+      3.32,
+      "release"
+     ],
+     [
+      3.7,
+      "fin3q"
+     ],
+     [
+      4.6,
+      "fin3q"
+     ],
+     [
+      5.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Tuck the towel"
+     ],
+     [
+      0.8,
+      "Keep it pinned"
+     ],
+     [
+      3.22,
+      "Let it drop"
+     ]
+    ],
+    "props": [
+     {
+      "type": "towel",
+      "at": "trail-arm",
+      "drop": [
+       3.22,
+       3.6
+      ],
+      "pos": [
+       -14,
+       2,
+       30
+      ],
+      "to": 5.1
+     }
+    ],
+    "loop": 6.0
+   }
   },
   {
    "id": "lead-foot-step",
@@ -283,7 +2635,356 @@
     "Swing down as the foot lands, so your lower body leads."
    ],
    "reps": "10 balls",
-   "feel": "Step, then swing."
+   "feel": "Step, then swing.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       93,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball",
+      "lAnk": [
+       6,
+       8,
+       0
+      ],
+      "lToe": [
+       11,
+       1,
+       20
+      ],
+      "tAnk": [
+       -6,
+       8,
+       0
+      ],
+      "tToe": [
+       -11,
+       1,
+       20
+      ],
+      "tkp": [
+       -0.15,
+       0,
+       1
+      ]
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ],
+      "lAnk": [
+       6,
+       8,
+       0
+      ],
+      "lToe": [
+       11,
+       1,
+       20
+      ],
+      "tAnk": [
+       -6,
+       8,
+       0
+      ],
+      "tToe": [
+       -11,
+       1,
+       20
+      ],
+      "tkp": [
+       -0.15,
+       0,
+       1
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ],
+      "lAnk": [
+       12,
+       15,
+       2
+      ],
+      "lToe": [
+       19,
+       7,
+       21
+      ],
+      "tAnk": [
+       -6,
+       8,
+       0
+      ],
+      "tToe": [
+       -11,
+       1,
+       20
+      ],
+      "lkp": [
+       0.3,
+       0.2,
+       1
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ],
+      "tAnk": [
+       -6,
+       8,
+       0
+      ],
+      "tToe": [
+       -11,
+       1,
+       20
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -6,
+       9,
+       3
+      ],
+      "tToe": [
+       -12,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -5,
+       11,
+       5
+      ],
+      "tToe": [
+       -6,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -4,
+       12,
+       6
+      ],
+      "tToe": [
+       -2,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Feet together"
+     ],
+     [
+      "top3q",
+      "Step toward the target near the top"
+     ],
+     [
+      "impact",
+      "Swing down as it lands"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      2.6,
+      "top3q"
+     ],
+     [
+      2.92,
+      "delivery"
+     ],
+     [
+      3.1,
+      "impact"
+     ],
+     [
+      3.32,
+      "release"
+     ],
+     [
+      3.7,
+      "fin3q"
+     ],
+     [
+      4.6,
+      "fin3q"
+     ],
+     [
+      5.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Feet together"
+     ],
+     [
+      1.45,
+      "Step your lead foot"
+     ],
+     [
+      2.8,
+      "Swing as it lands"
+     ]
+    ],
+    "props": [],
+    "loop": 6.0
+   }
   },
   {
    "id": "pump-drill",
@@ -302,7 +3003,308 @@
     "On the third move down, swing through."
    ],
    "reps": "10 balls",
-   "feel": "Keep the hinge on the way down."
+   "feel": "Keep the hinge on the way down.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     },
+     "pump": {
+      "pel": [
+       1,
+       92,
+       -16
+      ],
+      "py": -10,
+      "ty": -50,
+      "fb": 42,
+      "sb": 10,
+      "hands": [
+       -36,
+       108,
+       36
+      ],
+      "club": [
+       -0.05,
+       0.9,
+       -0.4
+      ]
+     }
+    },
+    "panels": [
+     [
+      "top3q",
+      "Swing to the top"
+     ],
+     [
+      "pump",
+      "Pump halfway down, wrists hinged"
+     ],
+     [
+      "fin3q",
+      "Third time, swing through"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.4,
+      "takeaway"
+     ],
+     [
+      2.0,
+      "top3q"
+     ],
+     [
+      2.5,
+      "pump"
+     ],
+     [
+      3.0,
+      "top3q"
+     ],
+     [
+      3.5,
+      "pump"
+     ],
+     [
+      4.0,
+      "top3q"
+     ],
+     [
+      4.32,
+      "delivery"
+     ],
+     [
+      4.5,
+      "impact"
+     ],
+     [
+      4.72,
+      "release"
+     ],
+     [
+      5.1,
+      "fin3q"
+     ],
+     [
+      5.9,
+      "fin3q"
+     ],
+     [
+      6.9,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Swing to the top"
+     ],
+     [
+      2.0,
+      "Pump one"
+     ],
+     [
+      3.0,
+      "Pump two"
+     ],
+     [
+      4.0,
+      "Now swing through"
+     ]
+    ],
+    "props": [],
+    "loop": 7.300000000000001
+   }
   },
   {
    "id": "pause-at-top",
@@ -321,7 +3323,271 @@
     "Start down slowly, then swing through."
    ],
    "reps": "10 balls",
-   "feel": "Pause, then go."
+   "feel": "Pause, then go.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top": {
+      "pel": [
+       -3,
+       92,
+       -17
+      ],
+      "py": -45,
+      "ty": -92,
+      "fb": 42,
+      "sb": 10,
+      "hands": [
+       -32,
+       146,
+       14
+      ],
+      "club": [
+       0.92,
+       -0.1,
+       -0.38
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "finish": {
+      "pel": [
+       13,
+       99,
+       -11
+      ],
+      "py": 88,
+      "ty": 105,
+      "fb": 12,
+      "sb": 4,
+      "hands": [
+       22,
+       150,
+       2
+      ],
+      "club": [
+       -0.75,
+       -0.45,
+       -0.45
+      ],
+      "tAnk": [
+       -14,
+       16,
+       8
+      ],
+      "tToe": [
+       -12,
+       1,
+       22
+      ],
+      "tkp": [
+       0.7,
+       0,
+       0.7
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Set up"
+     ],
+     [
+      "top",
+      "Pause a full second"
+     ],
+     [
+      "finish",
+      "Start down slowly, swing through"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.4,
+      "takeaway"
+     ],
+     [
+      2.1,
+      "top"
+     ],
+     [
+      3.3,
+      "top"
+     ],
+     [
+      3.8,
+      "delivery"
+     ],
+     [
+      4.0,
+      "impact"
+     ],
+     [
+      4.2,
+      "release"
+     ],
+     [
+      4.6,
+      "finish"
+     ],
+     [
+      5.6,
+      "finish"
+     ],
+     [
+      6.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Swing back"
+     ],
+     [
+      2.1,
+      "Pause"
+     ],
+     [
+      3.3,
+      "Start down slowly"
+     ]
+    ],
+    "props": [],
+    "loop": 7.0
+   }
   },
   {
    "id": "slow-start-down",
@@ -339,7 +3605,271 @@
     "Only speed up as your hands pass your trail thigh."
    ],
    "reps": "10 slow-motion swings, then 5 balls",
-   "feel": "Handle first, clubhead last."
+   "feel": "Handle first, clubhead last.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top": {
+      "pel": [
+       -3,
+       92,
+       -17
+      ],
+      "py": -45,
+      "ty": -92,
+      "fb": 42,
+      "sb": 10,
+      "hands": [
+       -32,
+       146,
+       14
+      ],
+      "club": [
+       0.92,
+       -0.1,
+       -0.38
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "finish": {
+      "pel": [
+       13,
+       99,
+       -11
+      ],
+      "py": 88,
+      "ty": 105,
+      "fb": 12,
+      "sb": 4,
+      "hands": [
+       22,
+       150,
+       2
+      ],
+      "club": [
+       -0.75,
+       -0.45,
+       -0.45
+      ],
+      "tAnk": [
+       -14,
+       16,
+       8
+      ],
+      "tToe": [
+       -12,
+       1,
+       22
+      ],
+      "tkp": [
+       0.7,
+       0,
+       0.7
+      ]
+     }
+    },
+    "panels": [
+     [
+      "top",
+      "Swing to the top"
+     ],
+     [
+      "delivery",
+      "Half speed down, handle leads"
+     ],
+     [
+      "impact",
+      "Speed up past your thigh"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.4,
+      "takeaway"
+     ],
+     [
+      2.1,
+      "top"
+     ],
+     [
+      2.4,
+      "top"
+     ],
+     [
+      3.4,
+      "delivery"
+     ],
+     [
+      3.6,
+      "impact"
+     ],
+     [
+      3.8,
+      "release"
+     ],
+     [
+      4.2,
+      "finish"
+     ],
+     [
+      5.2,
+      "finish"
+     ],
+     [
+      6.2,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Swing back"
+     ],
+     [
+      2.4,
+      "Start down at half speed"
+     ],
+     [
+      3.35,
+      "Now speed up"
+     ]
+    ],
+    "props": [],
+    "loop": 6.6000000000000005
+   }
   },
   {
    "id": "path-gate",
@@ -357,7 +3887,285 @@
     "Hitting the outside one means an over-the-top path. Start slow, then make the gap narrower."
    ],
    "reps": "10 balls",
-   "feel": "Swing out past the front headcover."
+   "feel": "Swing out past the front headcover.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Headcovers make a gap"
+     ],
+     [
+      "top3q",
+      "Swing back"
+     ],
+     [
+      "impact",
+      "Swing through the gap"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      2.6,
+      "top3q"
+     ],
+     [
+      2.92,
+      "delivery"
+     ],
+     [
+      3.1,
+      "impact"
+     ],
+     [
+      3.32,
+      "release"
+     ],
+     [
+      3.7,
+      "fin3q"
+     ],
+     [
+      4.6,
+      "fin3q"
+     ],
+     [
+      5.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Set the gap"
+     ],
+     [
+      0.8,
+      "Swing back"
+     ],
+     [
+      2.6,
+      "Through the gap"
+     ]
+    ],
+    "props": [
+     {
+      "type": "gate",
+      "pos": [
+       16,
+       3,
+       68
+      ],
+      "pos2": [
+       16,
+       3,
+       97
+      ]
+     }
+    ],
+    "loop": 6.0
+   }
   },
   {
    "id": "impact-bag",
@@ -376,7 +4184,205 @@
     "Hold the impact position for two seconds and check it."
    ],
    "reps": "10 slow swings",
-   "feel": "Hands ahead at impact."
+   "feel": "Hands ahead at impact.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball",
+      "noBall": true
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ],
+      "noBall": true
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ],
+      "noBall": true
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ],
+      "noBall": true
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ],
+      "noBall": true
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Bag where the ball would be"
+     ],
+     [
+      "top3q",
+      "Slow swing back"
+     ],
+     [
+      "impact",
+      "Hands ahead at contact. Hold"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.6,
+      "takeaway"
+     ],
+     [
+      2.4,
+      "top3q"
+     ],
+     [
+      2.8,
+      "top3q"
+     ],
+     [
+      3.3,
+      "delivery"
+     ],
+     [
+      3.6,
+      "impact"
+     ],
+     [
+      5.6,
+      "impact"
+     ],
+     [
+      6.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Set up to the bag"
+     ],
+     [
+      0.8,
+      "Slow swing"
+     ],
+     [
+      3.6,
+      "Hold the impact position"
+     ]
+    ],
+    "props": [
+     {
+      "type": "bag",
+      "pos": [
+       6,
+       1,
+       84
+      ]
+     }
+    ],
+    "loop": 7.0
+   }
   },
   {
    "id": "towel-both-arms",
@@ -394,7 +4400,280 @@
     "Keep it pinned until after impact."
    ],
    "reps": "10 three-quarter swings",
-   "feel": "Arms stay with the chest."
+   "feel": "Arms stay with the chest.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Towel under both arms"
+     ],
+     [
+      "top3q",
+      "Three-quarter swing"
+     ],
+     [
+      "release",
+      "Pinned until after impact"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      2.6,
+      "top3q"
+     ],
+     [
+      2.92,
+      "delivery"
+     ],
+     [
+      3.1,
+      "impact"
+     ],
+     [
+      3.32,
+      "release"
+     ],
+     [
+      3.7,
+      "fin3q"
+     ],
+     [
+      4.6,
+      "fin3q"
+     ],
+     [
+      5.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Pin the towel"
+     ],
+     [
+      0.8,
+      "Three-quarter swing"
+     ],
+     [
+      2.9,
+      "Keep it pinned"
+     ]
+    ],
+    "props": [
+     {
+      "type": "towel",
+      "at": "trail-arm"
+     },
+     {
+      "type": "towel",
+      "at": "lead-arm"
+     }
+    ],
+    "loop": 6.0
+   }
   },
   {
    "id": "hips-to-chair",
@@ -412,7 +4691,280 @@
     "Through impact, your lead glute moves back onto it. Keep touching it until the ball is gone."
    ],
    "reps": "10 half swings, then 5 full",
-   "feel": "Backside stays back."
+   "feel": "Backside stays back.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -18
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -18
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -18
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -18
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -18
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -18
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -18
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Backside touching the chair"
+     ],
+     [
+      "top3q",
+      "Trail glute stays on it"
+     ],
+     [
+      "impact",
+      "Lead glute moves back onto it"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      2.6,
+      "top3q"
+     ],
+     [
+      2.92,
+      "delivery"
+     ],
+     [
+      3.1,
+      "impact"
+     ],
+     [
+      3.32,
+      "release"
+     ],
+     [
+      3.7,
+      "fin3q"
+     ],
+     [
+      4.6,
+      "fin3q"
+     ],
+     [
+      5.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Backside on the chair"
+     ],
+     [
+      0.8,
+      "Trail glute stays on"
+     ],
+     [
+      2.7,
+      "Lead glute back on"
+     ]
+    ],
+    "props": [
+     {
+      "type": "chair",
+      "pos": [
+       6,
+       0,
+       -38
+      ]
+     }
+    ],
+    "loop": 6.0
+   }
   },
   {
    "id": "chest-over-ball",
@@ -431,7 +4983,181 @@
     "On the video, your head shouldn't rise before impact."
    ],
    "reps": "10 half swings",
-   "feel": "Chest stays down."
+   "feel": "Chest stays down.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "halfBack": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -22,
+      "ty": -58,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -38,
+       104,
+       40
+      ],
+      "club": [
+       -0.25,
+       0.95,
+       0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "halfThru": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 55,
+      "fb": 38,
+      "sb": 9,
+      "hands": [
+       36,
+       104,
+       38
+      ],
+      "club": [
+       0.25,
+       0.95,
+       0.15
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Notice your chest angle"
+     ],
+     [
+      "halfBack",
+      "Half swing, keep it"
+     ],
+     [
+      "impact",
+      "Head doesn't rise before impact"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.5,
+      "halfBack"
+     ],
+     [
+      1.9,
+      "halfBack"
+     ],
+     [
+      2.35,
+      "impact"
+     ],
+     [
+      2.85,
+      "halfThru"
+     ],
+     [
+      3.6,
+      "halfThru"
+     ],
+     [
+      4.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Chest points at the ball"
+     ],
+     [
+      0.8,
+      "Keep that angle"
+     ],
+     [
+      2.35,
+      "Stay down through it"
+     ]
+    ],
+    "props": [],
+    "loop": 5.0
+   }
   },
   {
    "id": "tee-ahead",
@@ -449,7 +5175,280 @@
     "Ball first, then turf, then tee."
    ],
    "reps": "10 balls",
-   "feel": "Strike the tee, not the ground behind."
+   "feel": "Strike the tee, not the ground behind.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Tee just ahead of the ball"
+     ],
+     [
+      "impact",
+      "Ball first"
+     ],
+     [
+      "release",
+      "Then clip the tee"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      2.6,
+      "top3q"
+     ],
+     [
+      2.92,
+      "delivery"
+     ],
+     [
+      3.1,
+      "impact"
+     ],
+     [
+      3.32,
+      "release"
+     ],
+     [
+      3.7,
+      "fin3q"
+     ],
+     [
+      4.6,
+      "fin3q"
+     ],
+     [
+      5.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Tee ahead of the ball"
+     ],
+     [
+      0.8,
+      "Swing"
+     ],
+     [
+      3.1,
+      "Ball, turf, tee"
+     ]
+    ],
+    "props": [
+     {
+      "type": "tee",
+      "pos": [
+       14,
+       1,
+       82
+      ]
+     }
+    ],
+    "loop": 6.0
+   }
   },
   {
    "id": "towel-behind-ball",
@@ -466,7 +5465,280 @@
     "If you hit the towel, your low point is behind the ball."
    ],
    "reps": "10 balls",
-   "feel": "Miss the towel."
+   "feel": "Miss the towel.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Towel behind the ball"
+     ],
+     [
+      "impact",
+      "Miss the towel"
+     ],
+     [
+      "release",
+      "Low point ahead of the ball"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      2.6,
+      "top3q"
+     ],
+     [
+      2.92,
+      "delivery"
+     ],
+     [
+      3.1,
+      "impact"
+     ],
+     [
+      3.32,
+      "release"
+     ],
+     [
+      3.7,
+      "fin3q"
+     ],
+     [
+      4.6,
+      "fin3q"
+     ],
+     [
+      5.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Towel behind the ball"
+     ],
+     [
+      0.8,
+      "Swing"
+     ],
+     [
+      3.1,
+      "Don't touch the towel"
+     ]
+    ],
+    "props": [
+     {
+      "type": "towel",
+      "pos": [
+       -22,
+       2,
+       82
+      ]
+     }
+    ],
+    "loop": 6.0
+   }
   },
   {
    "id": "lead-side-setup",
@@ -485,7 +5757,181 @@
     "Keep that lean as you swing, so you strike down on the ball."
    ],
    "reps": "10 balls",
-   "feel": "Lean toward the target."
+   "feel": "Lean toward the target.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       4,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 5,
+      "hands": [
+       10,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "halfBack": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -22,
+      "ty": -58,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -38,
+       104,
+       40
+      ],
+      "club": [
+       -0.25,
+       0.95,
+       0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "halfThru": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 55,
+      "fb": 38,
+      "sb": 9,
+      "hands": [
+       36,
+       104,
+       38
+      ],
+      "club": [
+       0.25,
+       0.95,
+       0.15
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Weight forward, hands ahead"
+     ],
+     [
+      "halfBack",
+      "Keep the lean"
+     ],
+     [
+      "impact",
+      "Strike down on it"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.5,
+      "halfBack"
+     ],
+     [
+      1.9,
+      "halfBack"
+     ],
+     [
+      2.35,
+      "impact"
+     ],
+     [
+      2.85,
+      "halfThru"
+     ],
+     [
+      3.6,
+      "halfThru"
+     ],
+     [
+      4.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Lean toward the target"
+     ],
+     [
+      0.8,
+      "Keep it"
+     ],
+     [
+      2.35,
+      "Strike down"
+     ]
+    ],
+    "props": [],
+    "loop": 5.0
+   }
   },
   {
    "id": "headcover-through-impact",
@@ -502,7 +5948,276 @@
     "Keep it pinned past impact as both arms extend."
    ],
    "reps": "10 three-quarter swings",
-   "feel": "Lead arm stays connected."
+   "feel": "Lead arm stays connected.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Headcover under your lead arm"
+     ],
+     [
+      "top3q",
+      "Three-quarter swing"
+     ],
+     [
+      "release",
+      "Pinned past impact"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      2.6,
+      "top3q"
+     ],
+     [
+      2.92,
+      "delivery"
+     ],
+     [
+      3.1,
+      "impact"
+     ],
+     [
+      3.32,
+      "release"
+     ],
+     [
+      3.7,
+      "fin3q"
+     ],
+     [
+      4.6,
+      "fin3q"
+     ],
+     [
+      5.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Pin the headcover"
+     ],
+     [
+      0.8,
+      "Three-quarter swing"
+     ],
+     [
+      2.9,
+      "Keep it pinned"
+     ]
+    ],
+    "props": [
+     {
+      "type": "headcover",
+      "at": "lead-arm"
+     }
+    ],
+    "loop": 6.0
+   }
   },
   {
    "id": "reach-target",
@@ -519,7 +6234,275 @@
     "Only then let your arms fold."
    ],
    "reps": "10 half-speed swings",
-   "feel": "Long arms after the ball."
+   "feel": "Long arms after the ball.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     },
+     "reach": {
+      "pel": [
+       11,
+       95,
+       -14
+      ],
+      "py": 58,
+      "ty": 52,
+      "fb": 38,
+      "sb": 10,
+      "hands": [
+       42,
+       92,
+       46
+      ],
+      "club": [
+       0.95,
+       0.15,
+       0.05
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     }
+    },
+    "panels": [
+     [
+      "impact",
+      "Half-speed swing"
+     ],
+     [
+      "reach",
+      "Reach down the target line"
+     ],
+     [
+      "fin3q",
+      "Then let your arms fold"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.6,
+      "takeaway"
+     ],
+     [
+      2.4,
+      "top3q"
+     ],
+     [
+      2.7,
+      "top3q"
+     ],
+     [
+      3.15,
+      "delivery"
+     ],
+     [
+      3.4,
+      "impact"
+     ],
+     [
+      3.8,
+      "reach"
+     ],
+     [
+      4.6,
+      "reach"
+     ],
+     [
+      5.1,
+      "fin3q"
+     ],
+     [
+      5.8,
+      "fin3q"
+     ],
+     [
+      6.8,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Half-speed swing"
+     ],
+     [
+      3.4,
+      "Reach to the target"
+     ],
+     [
+      4.6,
+      "Now fold"
+     ]
+    ],
+    "props": [],
+    "loop": 7.2
+   }
   },
   {
    "id": "hold-finish",
@@ -536,7 +6519,267 @@
     "If you can't hold it, note which way you fall."
    ],
    "reps": "Every ball for a session",
-   "feel": "Pose for the photo."
+   "feel": "Pose for the photo.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top": {
+      "pel": [
+       -3,
+       92,
+       -17
+      ],
+      "py": -45,
+      "ty": -92,
+      "fb": 42,
+      "sb": 10,
+      "hands": [
+       -32,
+       146,
+       14
+      ],
+      "club": [
+       0.92,
+       -0.1,
+       -0.38
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "finish": {
+      "pel": [
+       13,
+       99,
+       -11
+      ],
+      "py": 88,
+      "ty": 105,
+      "fb": 12,
+      "sb": 4,
+      "hands": [
+       22,
+       150,
+       2
+      ],
+      "club": [
+       -0.75,
+       -0.45,
+       -0.45
+      ],
+      "tAnk": [
+       -14,
+       16,
+       8
+      ],
+      "tToe": [
+       -12,
+       1,
+       22
+      ],
+      "tkp": [
+       0.7,
+       0,
+       0.7
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Normal swing"
+     ],
+     [
+      "top",
+      "Swing back"
+     ],
+     [
+      "finish",
+      "Hold the finish for three"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.4,
+      "takeaway"
+     ],
+     [
+      2.1,
+      "top"
+     ],
+     [
+      2.5,
+      "top"
+     ],
+     [
+      2.82,
+      "delivery"
+     ],
+     [
+      3.0,
+      "impact"
+     ],
+     [
+      3.2,
+      "release"
+     ],
+     [
+      3.6,
+      "finish"
+     ],
+     [
+      6.0,
+      "finish"
+     ],
+     [
+      7.0,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Normal swing"
+     ],
+     [
+      3.6,
+      "Hold: one, two, three"
+     ]
+    ],
+    "props": [],
+    "loop": 7.4
+   }
   },
   {
    "id": "lead-foot-finish",
@@ -554,7 +6797,271 @@
     "Your belt buckle faces the target."
    ],
    "reps": "10 balls",
-   "feel": "All the weight on the lead foot."
+   "feel": "All the weight on the lead foot.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top": {
+      "pel": [
+       -3,
+       92,
+       -17
+      ],
+      "py": -45,
+      "ty": -92,
+      "fb": 42,
+      "sb": 10,
+      "hands": [
+       -32,
+       146,
+       14
+      ],
+      "club": [
+       0.92,
+       -0.1,
+       -0.38
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "finish": {
+      "pel": [
+       13,
+       99,
+       -11
+      ],
+      "py": 88,
+      "ty": 105,
+      "fb": 12,
+      "sb": 4,
+      "hands": [
+       22,
+       150,
+       2
+      ],
+      "club": [
+       -0.75,
+       -0.45,
+       -0.45
+      ],
+      "tAnk": [
+       -14,
+       16,
+       8
+      ],
+      "tToe": [
+       -12,
+       1,
+       22
+      ],
+      "tkp": [
+       0.7,
+       0,
+       0.7
+      ]
+     }
+    },
+    "panels": [
+     [
+      "top",
+      "Normal swing"
+     ],
+     [
+      "impact",
+      "Turn through"
+     ],
+     [
+      "finish",
+      "Lead foot, trail toe, buckle at target"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.4,
+      "takeaway"
+     ],
+     [
+      2.1,
+      "top"
+     ],
+     [
+      2.5,
+      "top"
+     ],
+     [
+      2.82,
+      "delivery"
+     ],
+     [
+      3.0,
+      "impact"
+     ],
+     [
+      3.2,
+      "release"
+     ],
+     [
+      3.6,
+      "finish"
+     ],
+     [
+      4.8,
+      "finish"
+     ],
+     [
+      5.9,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Normal swing"
+     ],
+     [
+      3.0,
+      "Weight to your lead foot"
+     ],
+     [
+      3.6,
+      "Belt buckle at the target"
+     ]
+    ],
+    "props": [],
+    "loop": 6.300000000000001
+   }
   },
   {
    "id": "walk-through",
@@ -572,7 +7079,321 @@
     "If you can't step through easily, your weight stayed back."
    ],
    "reps": "10 balls",
-   "feel": "Walk after the ball."
+   "feel": "Walk after the ball.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top": {
+      "pel": [
+       -3,
+       92,
+       -17
+      ],
+      "py": -45,
+      "ty": -92,
+      "fb": 42,
+      "sb": 10,
+      "hands": [
+       -32,
+       146,
+       14
+      ],
+      "club": [
+       0.92,
+       -0.1,
+       -0.38
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "finish": {
+      "pel": [
+       13,
+       99,
+       -11
+      ],
+      "py": 88,
+      "ty": 105,
+      "fb": 12,
+      "sb": 4,
+      "hands": [
+       22,
+       150,
+       2
+      ],
+      "club": [
+       -0.75,
+       -0.45,
+       -0.45
+      ],
+      "tAnk": [
+       -14,
+       16,
+       8
+      ],
+      "tToe": [
+       -12,
+       1,
+       22
+      ],
+      "tkp": [
+       0.7,
+       0,
+       0.7
+      ]
+     },
+     "walk": {
+      "pel": [
+       30,
+       100,
+       -11
+      ],
+      "py": 88,
+      "ty": 105,
+      "fb": 12,
+      "sb": 4,
+      "hands": [
+       22,
+       150,
+       2
+      ],
+      "club": [
+       -0.75,
+       -0.45,
+       -0.45
+      ],
+      "tAnk": [
+       46,
+       8,
+       2
+      ],
+      "tToe": [
+       54,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ],
+      "lAnk": [
+       22,
+       10,
+       0
+      ],
+      "lToe": [
+       30,
+       1,
+       20
+      ]
+     }
+    },
+    "panels": [
+     [
+      "top",
+      "Smooth swing"
+     ],
+     [
+      "finish",
+      "Finish"
+     ],
+     [
+      "walk",
+      "Trail foot walks through"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.4,
+      "takeaway"
+     ],
+     [
+      2.1,
+      "top"
+     ],
+     [
+      2.5,
+      "top"
+     ],
+     [
+      2.82,
+      "delivery"
+     ],
+     [
+      3.0,
+      "impact"
+     ],
+     [
+      3.2,
+      "release"
+     ],
+     [
+      3.6,
+      "finish"
+     ],
+     [
+      4.2,
+      "finish"
+     ],
+     [
+      5.0,
+      "walk"
+     ],
+     [
+      5.8,
+      "walk"
+     ],
+     [
+      6.8,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Smooth swing"
+     ],
+     [
+      3.6,
+      "Walk through to the target"
+     ]
+    ],
+    "props": [],
+    "loop": 7.2
+   }
   },
   {
    "id": "ball-outside-toe",
@@ -589,7 +7410,280 @@
     "Hitting it means your hands moved out toward the ball."
    ],
    "reps": "10 balls",
-   "feel": "Hands stay close to the body."
+   "feel": "Hands stay close to the body.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Second ball outside the toe"
+     ],
+     [
+      "top3q",
+      "Swing back"
+     ],
+     [
+      "impact",
+      "Miss the outside ball"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      2.6,
+      "top3q"
+     ],
+     [
+      2.92,
+      "delivery"
+     ],
+     [
+      3.1,
+      "impact"
+     ],
+     [
+      3.32,
+      "release"
+     ],
+     [
+      3.7,
+      "fin3q"
+     ],
+     [
+      4.6,
+      "fin3q"
+     ],
+     [
+      5.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Ball outside the toe"
+     ],
+     [
+      0.8,
+      "Swing"
+     ],
+     [
+      2.8,
+      "Don't touch the outside ball"
+     ]
+    ],
+    "props": [
+     {
+      "type": "ball",
+      "pos": [
+       -1,
+       1,
+       96
+      ]
+     }
+    ],
+    "loop": 6.0
+   }
   },
   {
    "id": "rhythm-count",
@@ -606,7 +7700,279 @@
     "Say \"three\" at impact, keeping the same beat throughout."
    ],
    "reps": "10 balls",
-   "feel": "Smooth one-two-three."
+   "feel": "Smooth one-two-three.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top": {
+      "pel": [
+       -3,
+       92,
+       -17
+      ],
+      "py": -45,
+      "ty": -92,
+      "fb": 42,
+      "sb": 10,
+      "hands": [
+       -32,
+       146,
+       14
+      ],
+      "club": [
+       0.92,
+       -0.1,
+       -0.38
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "finish": {
+      "pel": [
+       13,
+       99,
+       -11
+      ],
+      "py": 88,
+      "ty": 105,
+      "fb": 12,
+      "sb": 4,
+      "hands": [
+       22,
+       150,
+       2
+      ],
+      "club": [
+       -0.75,
+       -0.45,
+       -0.45
+      ],
+      "tAnk": [
+       -14,
+       16,
+       8
+      ],
+      "tToe": [
+       -12,
+       1,
+       22
+      ],
+      "tkp": [
+       0.7,
+       0,
+       0.7
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "\"One\" as you start back"
+     ],
+     [
+      "top",
+      "\"Two\" at the top"
+     ],
+     [
+      "impact",
+      "\"Three\" at impact"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.4,
+      "takeaway"
+     ],
+     [
+      2.1,
+      "top"
+     ],
+     [
+      2.5,
+      "top"
+     ],
+     [
+      2.82,
+      "delivery"
+     ],
+     [
+      3.0,
+      "impact"
+     ],
+     [
+      3.2,
+      "release"
+     ],
+     [
+      3.6,
+      "finish"
+     ],
+     [
+      4.8,
+      "finish"
+     ],
+     [
+      5.9,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      ""
+     ],
+     [
+      0.7,
+      "One"
+     ],
+     [
+      2.1,
+      "Two"
+     ],
+     [
+      3.0,
+      "Three"
+     ],
+     [
+      3.6,
+      ""
+     ]
+    ],
+    "props": [],
+    "loop": 6.300000000000001
+   }
   },
   {
    "id": "tee-height",
@@ -624,7 +7990,420 @@
     "Swing level or slightly up through the ball."
    ],
    "reps": "Every drive",
-   "feel": "Sweep it off the tee."
+   "feel": "Sweep it off the tee.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 10,
+      "hands": [
+       6,
+       83,
+       42
+      ],
+      "club": [
+       0.096,
+       -0.854,
+       0.512
+      ],
+      "lAnk": [
+       26,
+       8,
+       0
+      ],
+      "lToe": [
+       34,
+       1,
+       20
+      ],
+      "tAnk": [
+       -26,
+       8,
+       0
+      ],
+      "tToe": [
+       -34,
+       1,
+       20
+      ],
+      "clubLen": 93.7,
+      "noBall": true
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ],
+      "lAnk": [
+       26,
+       8,
+       0
+      ],
+      "lToe": [
+       34,
+       1,
+       20
+      ],
+      "tAnk": [
+       -26,
+       8,
+       0
+      ],
+      "tToe": [
+       -34,
+       1,
+       20
+      ],
+      "clubLen": 105,
+      "noBall": true
+     },
+     "top": {
+      "pel": [
+       -3,
+       92,
+       -17
+      ],
+      "py": -45,
+      "ty": -92,
+      "fb": 42,
+      "sb": 10,
+      "hands": [
+       -32,
+       146,
+       14
+      ],
+      "club": [
+       0.92,
+       -0.1,
+       -0.38
+      ],
+      "lAnk": [
+       26,
+       8,
+       0
+      ],
+      "lToe": [
+       34,
+       1,
+       20
+      ],
+      "tAnk": [
+       -26,
+       8,
+       0
+      ],
+      "tToe": [
+       -34,
+       1,
+       20
+      ],
+      "clubLen": 105,
+      "noBall": true
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ],
+      "lAnk": [
+       26,
+       8,
+       0
+      ],
+      "lToe": [
+       34,
+       1,
+       20
+      ],
+      "tAnk": [
+       -26,
+       8,
+       0
+      ],
+      "tToe": [
+       -34,
+       1,
+       20
+      ],
+      "clubLen": 105,
+      "noBall": true
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 15,
+      "hands": [
+       10,
+       83,
+       42
+      ],
+      "club": [
+       0.054,
+       -0.856,
+       0.514
+      ],
+      "tAnk": [
+       -26,
+       8,
+       0
+      ],
+      "tToe": [
+       -34,
+       1,
+       20
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ],
+      "lAnk": [
+       26,
+       8,
+       0
+      ],
+      "lToe": [
+       34,
+       1,
+       20
+      ],
+      "clubLen": 93.4,
+      "noBall": true
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -26,
+       8,
+       0
+      ],
+      "tToe": [
+       -34,
+       1,
+       20
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ],
+      "lAnk": [
+       26,
+       8,
+       0
+      ],
+      "lToe": [
+       34,
+       1,
+       20
+      ],
+      "clubLen": 105,
+      "noBall": true
+     },
+     "finish": {
+      "pel": [
+       13,
+       99,
+       -11
+      ],
+      "py": 88,
+      "ty": 105,
+      "fb": 12,
+      "sb": 4,
+      "hands": [
+       22,
+       150,
+       2
+      ],
+      "club": [
+       -0.75,
+       -0.45,
+       -0.45
+      ],
+      "tAnk": [
+       -14,
+       16,
+       8
+      ],
+      "tToe": [
+       -12,
+       1,
+       22
+      ],
+      "tkp": [
+       0.7,
+       0,
+       0.7
+      ],
+      "lAnk": [
+       26,
+       8,
+       0
+      ],
+      "lToe": [
+       34,
+       1,
+       20
+      ],
+      "clubLen": 105,
+      "noBall": true
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Half the ball above the driver"
+     ],
+     [
+      "top",
+      "Ball off your lead heel"
+     ],
+     [
+      "impact",
+      "Swing level or slightly up"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.4,
+      "takeaway"
+     ],
+     [
+      2.1,
+      "top"
+     ],
+     [
+      2.5,
+      "top"
+     ],
+     [
+      2.82,
+      "delivery"
+     ],
+     [
+      3.0,
+      "impact"
+     ],
+     [
+      3.2,
+      "release"
+     ],
+     [
+      3.6,
+      "finish"
+     ],
+     [
+      4.8,
+      "finish"
+     ],
+     [
+      5.9,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Tee it high, off the lead heel"
+     ],
+     [
+      1.4,
+      "Swing"
+     ],
+     [
+      2.9,
+      "Level or up through it"
+     ]
+    ],
+    "props": [
+     {
+      "type": "tee",
+      "pos": [
+       17,
+       1,
+       90
+      ]
+     },
+     {
+      "type": "ball",
+      "pos": [
+       17,
+       5,
+       90
+      ]
+     }
+    ],
+    "loop": 6.300000000000001
+   }
   },
   {
    "id": "miss-the-headcover",
@@ -641,7 +8420,280 @@
     "Missing it means you're coming in shallow and hitting up."
    ],
    "reps": "10 drives",
-   "feel": "Low and shallow into the ball."
+   "feel": "Low and shallow into the ball.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball"
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ]
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -20,
+       9,
+       3
+      ],
+      "tToe": [
+       -27,
+       1,
+       21
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -18,
+       11,
+       5
+      ],
+      "tToe": [
+       -22,
+       1,
+       22
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -16,
+       12,
+       6
+      ],
+      "tToe": [
+       -16,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Headcover a foot behind the ball"
+     ],
+     [
+      "top3q",
+      "Swing back"
+     ],
+     [
+      "impact",
+      "Miss it"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.45,
+      "takeaway"
+     ],
+     [
+      2.05,
+      "top3q"
+     ],
+     [
+      2.6,
+      "top3q"
+     ],
+     [
+      2.92,
+      "delivery"
+     ],
+     [
+      3.1,
+      "impact"
+     ],
+     [
+      3.32,
+      "release"
+     ],
+     [
+      3.7,
+      "fin3q"
+     ],
+     [
+      4.6,
+      "fin3q"
+     ],
+     [
+      5.6,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Headcover behind the ball"
+     ],
+     [
+      0.8,
+      "Swing"
+     ],
+     [
+      2.8,
+      "Don't touch it"
+     ]
+    ],
+    "props": [
+     {
+      "type": "headcover-ground",
+      "pos": [
+       -31,
+       3,
+       82
+      ]
+     }
+    ],
+    "loop": 6.0
+   }
   },
   {
    "id": "clock-drill",
@@ -659,7 +8711,379 @@
     "Keep the same rhythm and note each distance."
    ],
    "reps": "5 balls per length",
-   "feel": "Same rhythm, shorter swing."
+   "feel": "Same rhythm, shorter swing.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       3,
+       93,
+       -15
+      ],
+      "py": 5,
+      "ty": 8,
+      "fb": 44,
+      "sb": 4,
+      "hands": [
+       8,
+       79,
+       40
+      ],
+      "club": "ball",
+      "lAnk": [
+       13,
+       8,
+       0
+      ],
+      "lToe": [
+       20,
+       1,
+       20
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ]
+     },
+     "nine": {
+      "pel": [
+       2,
+       93,
+       -16
+      ],
+      "py": -25,
+      "ty": -62,
+      "fb": 43,
+      "sb": 6,
+      "hands": [
+       -40,
+       110,
+       36
+      ],
+      "club": [
+       0.1,
+       0.95,
+       -0.2
+      ],
+      "lAnk": [
+       13,
+       8,
+       0
+      ],
+      "lToe": [
+       20,
+       1,
+       20
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ]
+     },
+     "ten": {
+      "pel": [
+       2,
+       93,
+       -16
+      ],
+      "py": -30,
+      "ty": -72,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       -44,
+       124,
+       30
+      ],
+      "club": [
+       0.35,
+       0.85,
+       -0.35
+      ],
+      "lAnk": [
+       13,
+       8,
+       0
+      ],
+      "lToe": [
+       20,
+       1,
+       20
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ]
+     },
+     "eleven": {
+      "pel": [
+       1,
+       93,
+       -16
+      ],
+      "py": -36,
+      "ty": -82,
+      "fb": 42,
+      "sb": 8,
+      "hands": [
+       -38,
+       138,
+       22
+      ],
+      "club": [
+       0.7,
+       0.55,
+       -0.4
+      ],
+      "lAnk": [
+       13,
+       8,
+       0
+      ],
+      "lToe": [
+       20,
+       1,
+       20
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ],
+      "lAnk": [
+       13,
+       8,
+       0
+      ],
+      "lToe": [
+       20,
+       1,
+       20
+      ]
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -12,
+       12,
+       6
+      ],
+      "tToe": [
+       -10,
+       1,
+       22
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ],
+      "lAnk": [
+       13,
+       8,
+       0
+      ],
+      "lToe": [
+       20,
+       1,
+       20
+      ]
+     }
+    },
+    "panels": [
+     [
+      "nine",
+      "Nine o'clock"
+     ],
+     [
+      "ten",
+      "Ten o'clock"
+     ],
+     [
+      "eleven",
+      "Eleven o'clock"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.6,
+      "address"
+     ],
+     [
+      1.4,
+      "nine"
+     ],
+     [
+      1.8,
+      "nine"
+     ],
+     [
+      2.15,
+      "impact"
+     ],
+     [
+      2.6,
+      "fin3q"
+     ],
+     [
+      3.3,
+      "fin3q"
+     ],
+     [
+      3.9,
+      "address"
+     ],
+     [
+      4.2,
+      "address"
+     ],
+     [
+      5.0,
+      "ten"
+     ],
+     [
+      5.4,
+      "ten"
+     ],
+     [
+      5.75,
+      "impact"
+     ],
+     [
+      6.2,
+      "fin3q"
+     ],
+     [
+      6.9,
+      "fin3q"
+     ],
+     [
+      7.5,
+      "address"
+     ],
+     [
+      7.8,
+      "address"
+     ],
+     [
+      8.6,
+      "eleven"
+     ],
+     [
+      9.0,
+      "eleven"
+     ],
+     [
+      9.35,
+      "impact"
+     ],
+     [
+      9.8,
+      "fin3q"
+     ],
+     [
+      10.5,
+      "fin3q"
+     ],
+     [
+      11.2,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Nine o'clock"
+     ],
+     [
+      3.9,
+      "Ten o'clock"
+     ],
+     [
+      7.5,
+      "Eleven o'clock"
+     ]
+    ],
+    "props": [],
+    "loop": 11.6
+   }
   },
   {
    "id": "bounce-awareness",
@@ -677,7 +9101,196 @@
     "Hit chips with the same brushing feel."
    ],
    "reps": "10 chips",
-   "feel": "Slide the sole, don't dig."
+   "feel": "Slide the sole, don't dig.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       3,
+       93,
+       -15
+      ],
+      "py": 5,
+      "ty": 8,
+      "fb": 44,
+      "sb": 4,
+      "hands": [
+       8,
+       79,
+       40
+      ],
+      "club": "ball",
+      "lAnk": [
+       13,
+       8,
+       0
+      ],
+      "lToe": [
+       20,
+       1,
+       20
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ]
+     },
+     "chipBack": {
+      "pel": [
+       3,
+       93,
+       -15
+      ],
+      "py": 0,
+      "ty": -22,
+      "fb": 44,
+      "sb": 5,
+      "hands": [
+       -14,
+       83,
+       42
+      ],
+      "lAnk": [
+       13,
+       8,
+       0
+      ],
+      "lToe": [
+       20,
+       1,
+       20
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ],
+      "club": [
+       -0.328,
+       -0.833,
+       0.446
+      ],
+      "clubLen": 85.3
+     },
+     "chipThru": {
+      "pel": [
+       4,
+       93,
+       -15
+      ],
+      "py": 20,
+      "ty": 30,
+      "fb": 43,
+      "sb": 4,
+      "hands": [
+       22,
+       84,
+       40
+      ],
+      "lAnk": [
+       13,
+       8,
+       0
+      ],
+      "lToe": [
+       20,
+       1,
+       20
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ],
+      "club": [
+       0.328,
+       -0.82,
+       0.469
+      ],
+      "clubLen": 85.3
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Face open a little"
+     ],
+     [
+      "chipBack",
+      "Small swing back"
+     ],
+     [
+      "chipThru",
+      "Sole brushes the grass"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.8,
+      "address"
+     ],
+     [
+      1.6,
+      "chipBack"
+     ],
+     [
+      1.9,
+      "chipBack"
+     ],
+     [
+      2.35,
+      "address"
+     ],
+     [
+      2.7,
+      "chipThru"
+     ],
+     [
+      3.6,
+      "chipThru"
+     ],
+     [
+      4.4,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Open the face a little"
+     ],
+     [
+      0.8,
+      "Swing back"
+     ],
+     [
+      2.2,
+      "Brush the grass"
+     ]
+    ],
+    "props": [],
+    "loop": 4.800000000000001
+   }
   },
   {
    "id": "landing-spot",
@@ -694,7 +9307,205 @@
     "Let it roll out and note how far it goes."
    ],
    "reps": "10 chips",
-   "feel": "Land it on the spot."
+   "feel": "Land it on the spot.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       3,
+       93,
+       -15
+      ],
+      "py": 5,
+      "ty": 8,
+      "fb": 44,
+      "sb": 4,
+      "hands": [
+       8,
+       79,
+       40
+      ],
+      "club": "ball",
+      "lAnk": [
+       13,
+       8,
+       0
+      ],
+      "lToe": [
+       20,
+       1,
+       20
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ]
+     },
+     "chipBack": {
+      "pel": [
+       3,
+       93,
+       -15
+      ],
+      "py": 0,
+      "ty": -22,
+      "fb": 44,
+      "sb": 5,
+      "hands": [
+       -14,
+       83,
+       42
+      ],
+      "lAnk": [
+       13,
+       8,
+       0
+      ],
+      "lToe": [
+       20,
+       1,
+       20
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ],
+      "club": [
+       -0.328,
+       -0.833,
+       0.446
+      ],
+      "clubLen": 85.3
+     },
+     "chipThru": {
+      "pel": [
+       4,
+       93,
+       -15
+      ],
+      "py": 20,
+      "ty": 30,
+      "fb": 43,
+      "sb": 4,
+      "hands": [
+       22,
+       84,
+       40
+      ],
+      "lAnk": [
+       13,
+       8,
+       0
+      ],
+      "lToe": [
+       20,
+       1,
+       20
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ],
+      "club": [
+       0.328,
+       -0.82,
+       0.469
+      ],
+      "clubLen": 85.3
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Pick a landing spot"
+     ],
+     [
+      "chipBack",
+      "Chip to the spot"
+     ],
+     [
+      "chipThru",
+      "Let it roll out"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.8,
+      "address"
+     ],
+     [
+      1.6,
+      "chipBack"
+     ],
+     [
+      1.9,
+      "chipBack"
+     ],
+     [
+      2.35,
+      "address"
+     ],
+     [
+      2.7,
+      "chipThru"
+     ],
+     [
+      3.6,
+      "chipThru"
+     ],
+     [
+      4.4,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Pick your spot"
+     ],
+     [
+      0.8,
+      "Chip"
+     ],
+     [
+      2.4,
+      "Land it on the spot"
+     ]
+    ],
+    "props": [
+     {
+      "type": "coin",
+      "pos": [
+       70,
+       1,
+       82
+      ]
+     }
+    ],
+    "loop": 4.800000000000001
+   }
   },
   {
    "id": "line-in-sand",
@@ -711,7 +9522,271 @@
     "Repeat until you hit the same spot every time, then add a ball."
    ],
    "reps": "10 splashes, then 5 balls",
-   "feel": "Hit the sand, not the ball."
+   "feel": "Hit the sand, not the ball.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": [
+       -0.091,
+       -0.874,
+       0.477
+      ],
+      "lAnk": [
+       18,
+       8,
+       -4
+      ],
+      "lToe": [
+       22,
+       1,
+       17
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ],
+      "noBall": true,
+      "clubLen": 88.1
+     },
+     "top3q": {
+      "pel": [
+       -2,
+       92,
+       -17
+      ],
+      "py": -35,
+      "ty": -78,
+      "fb": 42,
+      "sb": 9,
+      "hands": [
+       -45,
+       130,
+       28
+      ],
+      "club": [
+       0.15,
+       0.95,
+       -0.25
+      ],
+      "lAnk": [
+       18,
+       8,
+       -4
+      ],
+      "lToe": [
+       22,
+       1,
+       17
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ],
+      "noBall": true,
+      "clubLen": 88
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": [
+       -0.154,
+       -0.879,
+       0.451
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ],
+      "lAnk": [
+       18,
+       8,
+       -4
+      ],
+      "lToe": [
+       22,
+       1,
+       17
+      ],
+      "noBall": true,
+      "clubLen": 91.0
+     },
+     "fin3q": {
+      "pel": [
+       11,
+       97,
+       -13
+      ],
+      "py": 70,
+      "ty": 78,
+      "fb": 30,
+      "sb": 8,
+      "hands": [
+       42,
+       128,
+       22
+      ],
+      "club": [
+       -0.15,
+       0.95,
+       -0.25
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ],
+      "tkp": [
+       0.6,
+       0,
+       0.8
+      ],
+      "lAnk": [
+       18,
+       8,
+       -4
+      ],
+      "lToe": [
+       22,
+       1,
+       17
+      ],
+      "noBall": true,
+      "clubLen": 88
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Draw a line in the sand"
+     ],
+     [
+      "top3q",
+      "Swing back"
+     ],
+     [
+      "impact",
+      "Splash just behind the line"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.5,
+      "top3q"
+     ],
+     [
+      1.8,
+      "top3q"
+     ],
+     [
+      2.2,
+      "impact"
+     ],
+     [
+      2.7,
+      "fin3q"
+     ],
+     [
+      3.6,
+      "fin3q"
+     ],
+     [
+      4.5,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Line in the sand"
+     ],
+     [
+      0.8,
+      "Swing"
+     ],
+     [
+      2.2,
+      "Hit the sand behind the line"
+     ]
+    ],
+    "props": [
+     {
+      "type": "stick",
+      "pos": [
+       -1,
+       1,
+       68
+      ],
+      "pos2": [
+       -1,
+       1,
+       96
+      ]
+     }
+    ],
+    "loop": 4.9
+   }
   },
   {
    "id": "open-face-bunker",
@@ -728,7 +9803,381 @@
     "Let the sand carry the ball out."
    ],
    "reps": "10 balls",
-   "feel": "Open and commit."
+   "feel": "Open and commit.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       92,
+       -17
+      ],
+      "py": 0,
+      "ty": 0,
+      "fb": 43,
+      "sb": 7,
+      "hands": [
+       3,
+       80,
+       40
+      ],
+      "club": "ball",
+      "lAnk": [
+       18,
+       8,
+       -4
+      ],
+      "lToe": [
+       22,
+       1,
+       17
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ]
+     },
+     "takeaway": {
+      "pel": [
+       -1,
+       92,
+       -17
+      ],
+      "py": -14,
+      "ty": -42,
+      "fb": 43,
+      "sb": 8,
+      "hands": [
+       -35,
+       92,
+       45
+      ],
+      "club": [
+       -1,
+       0.12,
+       0.15
+      ],
+      "lAnk": [
+       18,
+       8,
+       -4
+      ],
+      "lToe": [
+       22,
+       1,
+       17
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ]
+     },
+     "top": {
+      "pel": [
+       -3,
+       92,
+       -17
+      ],
+      "py": -45,
+      "ty": -92,
+      "fb": 42,
+      "sb": 10,
+      "hands": [
+       -32,
+       146,
+       14
+      ],
+      "club": [
+       0.92,
+       -0.1,
+       -0.38
+      ],
+      "lAnk": [
+       18,
+       8,
+       -4
+      ],
+      "lToe": [
+       22,
+       1,
+       17
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ]
+     },
+     "delivery": {
+      "pel": [
+       3,
+       92,
+       -16
+      ],
+      "py": 10,
+      "ty": -25,
+      "fb": 42,
+      "sb": 11,
+      "hands": [
+       -24,
+       90,
+       42
+      ],
+      "club": [
+       -0.9,
+       0.4,
+       -0.15
+      ],
+      "lAnk": [
+       18,
+       8,
+       -4
+      ],
+      "lToe": [
+       22,
+       1,
+       17
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ]
+     },
+     "impact": {
+      "pel": [
+       7,
+       93,
+       -15
+      ],
+      "py": 35,
+      "ty": 15,
+      "fb": 41,
+      "sb": 12,
+      "hands": [
+       9,
+       80,
+       41
+      ],
+      "club": "ball",
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ],
+      "tkp": [
+       0,
+       0,
+       1
+      ],
+      "lAnk": [
+       18,
+       8,
+       -4
+      ],
+      "lToe": [
+       22,
+       1,
+       17
+      ]
+     },
+     "release": {
+      "pel": [
+       10,
+       95,
+       -14
+      ],
+      "py": 55,
+      "ty": 45,
+      "fb": 37,
+      "sb": 10,
+      "hands": [
+       32,
+       96,
+       40
+      ],
+      "club": [
+       0.85,
+       0.5,
+       0.1
+      ],
+      "tAnk": [
+       -13,
+       8,
+       0
+      ],
+      "tToe": [
+       -20,
+       1,
+       20
+      ],
+      "tkp": [
+       0.4,
+       0,
+       0.9
+      ],
+      "lAnk": [
+       18,
+       8,
+       -4
+      ],
+      "lToe": [
+       22,
+       1,
+       17
+      ]
+     },
+     "finish": {
+      "pel": [
+       13,
+       99,
+       -11
+      ],
+      "py": 88,
+      "ty": 105,
+      "fb": 12,
+      "sb": 4,
+      "hands": [
+       22,
+       150,
+       2
+      ],
+      "club": [
+       -0.75,
+       -0.45,
+       -0.45
+      ],
+      "tAnk": [
+       -12,
+       16,
+       8
+      ],
+      "tToe": [
+       -10,
+       1,
+       22
+      ],
+      "tkp": [
+       0.7,
+       0,
+       0.7
+      ],
+      "lAnk": [
+       18,
+       8,
+       -4
+      ],
+      "lToe": [
+       22,
+       1,
+       17
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Open the face wide"
+     ],
+     [
+      "top",
+      "Full-length swing"
+     ],
+     [
+      "finish",
+      "Let the sand carry it"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.7,
+      "address"
+     ],
+     [
+      1.4,
+      "takeaway"
+     ],
+     [
+      2.1,
+      "top"
+     ],
+     [
+      2.5,
+      "top"
+     ],
+     [
+      2.82,
+      "delivery"
+     ],
+     [
+      3.0,
+      "impact"
+     ],
+     [
+      3.2,
+      "release"
+     ],
+     [
+      3.6,
+      "finish"
+     ],
+     [
+      4.8,
+      "finish"
+     ],
+     [
+      5.9,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Open the face"
+     ],
+     [
+      0.7,
+      "Commit to a full swing"
+     ],
+     [
+      3.0,
+      "Sand carries the ball out"
+     ]
+    ],
+    "props": [],
+    "loop": 6.300000000000001
+   }
   },
   {
    "id": "putting-gate",
@@ -745,7 +10194,210 @@
     "Narrow it as you improve."
    ],
    "reps": "10 putts",
-   "feel": "Through the gate."
+   "feel": "Through the gate.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       95,
+       -12
+      ],
+      "py": 0,
+      "ty": 0.0,
+      "fb": 44,
+      "sb": 0,
+      "hands": [
+       2,
+       76,
+       52
+      ],
+      "club": [
+       -0.037,
+       -0.928,
+       0.371
+      ],
+      "clubLen": 80.8,
+      "lAnk": [
+       16,
+       8,
+       0
+      ],
+      "lToe": [
+       22,
+       1,
+       20
+      ],
+      "tAnk": [
+       -16,
+       8,
+       0
+      ],
+      "tToe": [
+       -22,
+       1,
+       20
+      ]
+     },
+     "puttBack": {
+      "pel": [
+       0,
+       95,
+       -12
+      ],
+      "py": 0,
+      "ty": -13.5,
+      "fb": 44,
+      "sb": 0,
+      "hands": [
+       -13,
+       76,
+       52
+      ],
+      "club": [
+       -0.111,
+       -0.923,
+       0.369
+      ],
+      "clubLen": 81.3,
+      "lAnk": [
+       16,
+       8,
+       0
+      ],
+      "lToe": [
+       22,
+       1,
+       20
+      ],
+      "tAnk": [
+       -16,
+       8,
+       0
+      ],
+      "tToe": [
+       -22,
+       1,
+       20
+      ]
+     },
+     "puttThru": {
+      "pel": [
+       0,
+       95,
+       -12
+      ],
+      "py": 0,
+      "ty": 13.5,
+      "fb": 44,
+      "sb": 0,
+      "hands": [
+       17,
+       76,
+       52
+      ],
+      "club": [
+       0.049,
+       -0.927,
+       0.371
+      ],
+      "clubLen": 80.9,
+      "lAnk": [
+       16,
+       8,
+       0
+      ],
+      "lToe": [
+       22,
+       1,
+       20
+      ],
+      "tAnk": [
+       -16,
+       8,
+       0
+      ],
+      "tToe": [
+       -22,
+       1,
+       20
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Tees make a gate"
+     ],
+     [
+      "puttBack",
+      "Even stroke"
+     ],
+     [
+      "puttThru",
+      "Through the gate"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.8,
+      "address"
+     ],
+     [
+      1.7,
+      "puttBack"
+     ],
+     [
+      2.6,
+      "puttThru"
+     ],
+     [
+      3.6,
+      "puttThru"
+     ],
+     [
+      4.4,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Set the gate"
+     ],
+     [
+      0.8,
+      "Stroke"
+     ],
+     [
+      2.2,
+      "Through the gate"
+     ]
+    ],
+    "props": [
+     {
+      "type": "tee",
+      "pos": [
+       24,
+       1,
+       78
+      ]
+     },
+     {
+      "type": "tee",
+      "pos": [
+       24,
+       1,
+       86
+      ]
+     }
+    ],
+    "loop": 4.800000000000001
+   }
   },
   {
    "id": "clock-putting",
@@ -763,7 +10415,214 @@
     "Note any side you keep missing on."
    ],
    "reps": "One full circle",
-   "feel": "Firm and straight."
+   "feel": "Firm and straight.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       95,
+       -12
+      ],
+      "py": 0,
+      "ty": 0.0,
+      "fb": 44,
+      "sb": 0,
+      "hands": [
+       2,
+       76,
+       52
+      ],
+      "club": [
+       -0.037,
+       -0.928,
+       0.371
+      ],
+      "clubLen": 80.8,
+      "lAnk": [
+       16,
+       8,
+       0
+      ],
+      "lToe": [
+       22,
+       1,
+       20
+      ],
+      "tAnk": [
+       -16,
+       8,
+       0
+      ],
+      "tToe": [
+       -22,
+       1,
+       20
+      ]
+     },
+     "puttBack": {
+      "pel": [
+       0,
+       95,
+       -12
+      ],
+      "py": 0,
+      "ty": -13.5,
+      "fb": 44,
+      "sb": 0,
+      "hands": [
+       -13,
+       76,
+       52
+      ],
+      "club": [
+       -0.111,
+       -0.923,
+       0.369
+      ],
+      "clubLen": 81.3,
+      "lAnk": [
+       16,
+       8,
+       0
+      ],
+      "lToe": [
+       22,
+       1,
+       20
+      ],
+      "tAnk": [
+       -16,
+       8,
+       0
+      ],
+      "tToe": [
+       -22,
+       1,
+       20
+      ]
+     },
+     "puttThru": {
+      "pel": [
+       0,
+       95,
+       -12
+      ],
+      "py": 0,
+      "ty": 13.5,
+      "fb": 44,
+      "sb": 0,
+      "hands": [
+       17,
+       76,
+       52
+      ],
+      "club": [
+       0.049,
+       -0.927,
+       0.371
+      ],
+      "clubLen": 80.9,
+      "lAnk": [
+       16,
+       8,
+       0
+      ],
+      "lToe": [
+       22,
+       1,
+       20
+      ],
+      "tAnk": [
+       -16,
+       8,
+       0
+      ],
+      "tToe": [
+       -22,
+       1,
+       20
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Balls around the hole"
+     ],
+     [
+      "puttBack",
+      "Putt each in turn"
+     ],
+     [
+      "puttThru",
+      "Note the misses"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.8,
+      "address"
+     ],
+     [
+      1.7,
+      "puttBack"
+     ],
+     [
+      2.6,
+      "puttThru"
+     ],
+     [
+      3.6,
+      "puttThru"
+     ],
+     [
+      4.4,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Around the clock"
+     ],
+     [
+      0.8,
+      "Putt each one"
+     ]
+    ],
+    "props": [
+     {
+      "type": "hole",
+      "pos": [
+       75,
+       0,
+       82
+      ]
+     },
+     {
+      "type": "ball",
+      "pos": [
+       60,
+       1,
+       82
+      ]
+     },
+     {
+      "type": "ball",
+      "pos": [
+       75,
+       1,
+       67
+      ]
+     }
+    ],
+    "loop": 4.800000000000001
+   }
   },
   {
    "id": "ball-line-aim",
@@ -781,7 +10640,207 @@
     "Putt along the line."
    ],
    "reps": "10 putts",
-   "feel": "Line up, then roll it."
+   "feel": "Line up, then roll it.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       95,
+       -12
+      ],
+      "py": 0,
+      "ty": 0.0,
+      "fb": 44,
+      "sb": 0,
+      "hands": [
+       2,
+       76,
+       52
+      ],
+      "club": [
+       -0.037,
+       -0.928,
+       0.371
+      ],
+      "clubLen": 80.8,
+      "lAnk": [
+       16,
+       8,
+       0
+      ],
+      "lToe": [
+       22,
+       1,
+       20
+      ],
+      "tAnk": [
+       -16,
+       8,
+       0
+      ],
+      "tToe": [
+       -22,
+       1,
+       20
+      ]
+     },
+     "puttBack": {
+      "pel": [
+       0,
+       95,
+       -12
+      ],
+      "py": 0,
+      "ty": -13.5,
+      "fb": 44,
+      "sb": 0,
+      "hands": [
+       -13,
+       76,
+       52
+      ],
+      "club": [
+       -0.111,
+       -0.923,
+       0.369
+      ],
+      "clubLen": 81.3,
+      "lAnk": [
+       16,
+       8,
+       0
+      ],
+      "lToe": [
+       22,
+       1,
+       20
+      ],
+      "tAnk": [
+       -16,
+       8,
+       0
+      ],
+      "tToe": [
+       -22,
+       1,
+       20
+      ]
+     },
+     "puttThru": {
+      "pel": [
+       0,
+       95,
+       -12
+      ],
+      "py": 0,
+      "ty": 13.5,
+      "fb": 44,
+      "sb": 0,
+      "hands": [
+       17,
+       76,
+       52
+      ],
+      "club": [
+       0.049,
+       -0.927,
+       0.371
+      ],
+      "clubLen": 80.9,
+      "lAnk": [
+       16,
+       8,
+       0
+      ],
+      "lToe": [
+       22,
+       1,
+       20
+      ],
+      "tAnk": [
+       -16,
+       8,
+       0
+      ],
+      "tToe": [
+       -22,
+       1,
+       20
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Line on the ball at the target"
+     ],
+     [
+      "puttBack",
+      "Face square to the line"
+     ],
+     [
+      "puttThru",
+      "Putt along the line"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.8,
+      "address"
+     ],
+     [
+      1.7,
+      "puttBack"
+     ],
+     [
+      2.6,
+      "puttThru"
+     ],
+     [
+      3.6,
+      "puttThru"
+     ],
+     [
+      4.4,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Aim the line"
+     ],
+     [
+      0.8,
+      "Square the face"
+     ],
+     [
+      2.2,
+      "Roll it on the line"
+     ]
+    ],
+    "props": [
+     {
+      "type": "stick",
+      "pos": [
+       -1,
+       1,
+       82
+      ],
+      "pos2": [
+       12,
+       1,
+       82
+      ]
+     }
+    ],
+    "loop": 4.800000000000001
+   }
   },
   {
    "id": "eyes-closed-stroke",
@@ -799,7 +10858,193 @@
     "Guess where the ball finished, then look."
    ],
    "reps": "10 putts",
-   "feel": "Even back and through."
+   "feel": "Even back and through.",
+   "poses": {
+    "keys": {
+     "address": {
+      "pel": [
+       0,
+       95,
+       -12
+      ],
+      "py": 0,
+      "ty": 0.0,
+      "fb": 44,
+      "sb": 0,
+      "hands": [
+       2,
+       76,
+       52
+      ],
+      "club": [
+       -0.037,
+       -0.928,
+       0.371
+      ],
+      "clubLen": 80.8,
+      "lAnk": [
+       16,
+       8,
+       0
+      ],
+      "lToe": [
+       22,
+       1,
+       20
+      ],
+      "tAnk": [
+       -16,
+       8,
+       0
+      ],
+      "tToe": [
+       -22,
+       1,
+       20
+      ]
+     },
+     "puttBack": {
+      "pel": [
+       0,
+       95,
+       -12
+      ],
+      "py": 0,
+      "ty": -13.5,
+      "fb": 44,
+      "sb": 0,
+      "hands": [
+       -13,
+       76,
+       52
+      ],
+      "club": [
+       -0.111,
+       -0.923,
+       0.369
+      ],
+      "clubLen": 81.3,
+      "lAnk": [
+       16,
+       8,
+       0
+      ],
+      "lToe": [
+       22,
+       1,
+       20
+      ],
+      "tAnk": [
+       -16,
+       8,
+       0
+      ],
+      "tToe": [
+       -22,
+       1,
+       20
+      ]
+     },
+     "puttThru": {
+      "pel": [
+       0,
+       95,
+       -12
+      ],
+      "py": 0,
+      "ty": 13.5,
+      "fb": 44,
+      "sb": 0,
+      "hands": [
+       17,
+       76,
+       52
+      ],
+      "club": [
+       0.049,
+       -0.927,
+       0.371
+      ],
+      "clubLen": 80.9,
+      "lAnk": [
+       16,
+       8,
+       0
+      ],
+      "lToe": [
+       22,
+       1,
+       20
+      ],
+      "tAnk": [
+       -16,
+       8,
+       0
+      ],
+      "tToe": [
+       -22,
+       1,
+       20
+      ]
+     }
+    },
+    "panels": [
+     [
+      "address",
+      "Set up, close your eyes"
+     ],
+     [
+      "puttBack",
+      "Even back"
+     ],
+     [
+      "puttThru",
+      "Even through. Guess, then look"
+     ]
+    ],
+    "timeline": [
+     [
+      0,
+      "address"
+     ],
+     [
+      0.8,
+      "address"
+     ],
+     [
+      1.7,
+      "puttBack"
+     ],
+     [
+      2.6,
+      "puttThru"
+     ],
+     [
+      3.6,
+      "puttThru"
+     ],
+     [
+      4.4,
+      "address"
+     ]
+    ],
+    "labels": [
+     [
+      0,
+      "Close your eyes"
+     ],
+     [
+      0.8,
+      "Even back"
+     ],
+     [
+      1.7,
+      "Even through"
+     ]
+    ],
+    "props": [],
+    "loop": 4.800000000000001
+   }
   }
  ]
 }
