@@ -907,6 +907,96 @@ def clamp_frame_indexes(result: dict, n: int) -> dict:
     return result
 
 
+# ── Swing locator: one quick look at the whole clip to find where the swing is ─
+# Whole-frame motion can't tell a golfer from a club passing the lens or a shaky hand; a model looking at
+# the frames can. Motion still picks the exact frames, but only inside the window the locator found.
+LOCATOR_MODEL = "claude-opus-5-5"
+LOCATOR_MAX_SPAN = 6.0  # seconds; takeaway to finish is under ~3 s, a longer span means it saw several swings
+
+LOCATOR_TOOL = {
+    "name": "locate_swing",
+    "description": "Report where the golf swing is in the sampled frames.",
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "swing_found": {"type": "boolean", "description": "False if no full golf swing is visible."},
+            "start_frame": {"type": "integer", "description": "Frame number where the club starts moving back from address."},
+            "end_frame": {"type": "integer", "description": "Frame number where the golfer has reached the finish."},
+        },
+        "required": ["swing_found", "start_frame", "end_frame"],
+        "additionalProperties": False,
+    },
+}
+
+LOCATOR_PROMPT = """These are {n} frames sampled evenly from a phone video of a golfer, in time order, each labelled [Frame i/{n}].
+Find the golf swing: the frame where the club starts moving back from address (takeaway) and the frame where the golfer has reached the finish.
+If there are practice swings or waggles, pick the full swing that hits the ball (usually the last full swing).
+Ignore anything passing in front of the camera and any camera shake.
+If no full golf swing is visible, set swing_found to false.
+Answer by calling locate_swing."""
+
+
+def locator_frames(video_path: str) -> tuple[list[str], list[float]]:
+    """Small JPEGs spread evenly over the whole clip, from one ffmpeg pass. Returns (base64_list, times)."""
+    duration = probe_duration(video_path)
+    n = min(30, max(12, round(duration / 0.35)))
+    gap = duration / n
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            subprocess.run(["ffmpeg", "-v", "error", "-ss", str(gap / 2), "-i", video_path,
+                            "-vf", f"fps=1/{gap},scale=320:-2", "-frames:v", str(n), "-q:v", "5",
+                            str(Path(d) / "f_%03d.jpg")], capture_output=True, timeout=FFMPEG_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            return [], []
+        files = sorted(Path(d).glob("f_*.jpg"))
+        return ([base64.b64encode(f.read_bytes()).decode() for f in files],
+                [gap / 2 + i * gap for i in range(len(files))])
+
+
+def window_from_locator(answer, times: list[float], duration: float) -> "tuple[float, float] | None | bool":
+    """Turn the locator's frame numbers into (start_s, end_s), padded by one sample gap.
+    False if it saw no full swing, None if the answer is unusable."""
+    if isinstance(answer, dict) and answer.get("swing_found") is False:
+        return False  # it looked and saw no full swing, which is different from a failed look
+    if not isinstance(answer, dict) or answer.get("swing_found") is not True:
+        return None
+    s, e = answer.get("start_frame"), answer.get("end_frame")
+    if not (type(s) is int and type(e) is int and 1 <= s <= e <= len(times)):
+        return None
+    gap = times[1] - times[0] if len(times) > 1 else 0.5
+    start, end = max(0.0, times[s - 1] - gap), min(duration, times[e - 1] + gap)
+    return (start, end) if end - start <= LOCATOR_MAX_SPAN else None
+
+
+def locate_swing(video_path: str, api_key: str) -> "tuple[float, float] | None | bool":
+    """Ask the model where the swing is. False if it saw no full swing; None on any failure, so the caller
+    falls back to the motion window."""
+    frames, times = locator_frames(video_path)
+    if not frames:
+        return None
+    content = [{"type": "text", "text": LOCATOR_PROMPT.format(n=len(frames))}]
+    for i, b64 in enumerate(frames):
+        content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": b64}})
+        content.append({"type": "text", "text": f"[Frame {i + 1}/{len(frames)}]"})
+    try:
+        response = anthropic.Anthropic(api_key=api_key, max_retries=1, timeout=30.0).messages.create(
+            model=LOCATOR_MODEL,
+            max_tokens=4000,
+            output_config={"effort": "low"},
+            tools=[LOCATOR_TOOL],
+            tool_choice={"type": "auto"},  # this model rejects forced tool choice; the prompt names the tool
+            messages=[{"role": "user", "content": content}],
+        )
+    except anthropic.APIError as e:
+        print(f"Swing locator failed, using motion window: {e}")
+        return None
+    block = next((b for b in response.content if b.type == "tool_use"), None)
+    window = window_from_locator(block.input if block else None, times, probe_duration(video_path))
+    print(f"Swing locator: {block.input if block else response.stop_reason} -> {window}")
+    return window
+
+
 def extract_frames_ffmpeg(video_path: str, session_id: str, times: list[float]) -> tuple[list[str], list[str], list[float]]:
     """JPEG frames at the given times. Returns (base64_list, url_list, times_list), always the same length:
     a frame that fails to extract is dropped from all three so [Frame i/N] labels stay aligned."""
@@ -1076,7 +1166,11 @@ def analyze_swing(
     try:
         # num_frames is still accepted from older clients but ignored: frames are picked around the swing
         sweep_old_clips()
-        window = find_motion_window(tmp_path)
+        located = locate_swing(tmp_path, api_key)
+        no_full_swing = located is False
+        # When the locator saw no full swing, motion would only find whatever else moved (a club passing the
+        # lens, camera shake), so skip it and sample the whole clip
+        window = located or (None if no_full_swing else find_motion_window(tmp_path))
         clip_path = FRAMES_DIR / session_id / "swing.mp4"
         has_clip = window is not None and encode_replay_clip(tmp_path, *window, clip_path)
         if has_clip:
@@ -1097,6 +1191,9 @@ def analyze_swing(
             raise HTTPException(500, "Could not extract frames from video. Is ffmpeg installed?")
 
         name = golfer_name.strip() or "the golfer"
+        swing_note = ("\n\nNote: a first look at the whole video found no full swing in it (it may start after "
+                      "the swing or end before it). Describe only what the frames show, and do not call any frame "
+                      "Top, Impact or Finish unless it clearly shows that position.") if no_full_swing else ""
         miss_context = f"\nCommon miss/ball flight reported by {name}: {common_miss}" if common_miss.strip() else ""
 
         content_blocks = [
@@ -1112,7 +1209,7 @@ I'm providing {len(frames_b64)} frames in chronological order, address to finish
 Relevant drills for this club and miss pattern (use these — don't invent different ones unless none of these fit):
 {build_drill_library_text(club_type, common_miss)}
 
-Analyze everything you can see and return the JSON analysis."""
+Analyze everything you can see and return the JSON analysis.{swing_note}"""
             }
         ]
 
@@ -1148,6 +1245,8 @@ Analyze everything you can see and return the JSON analysis."""
         result["framesExtracted"] = len(frames_b64)
         result["frameUrls"] = frame_urls
         result["frameTimes"] = frame_times
+        if no_full_swing:
+            result["noFullSwing"] = True
         result["sessionId"] = session_id
         if has_clip:
             result["videoUrl"] = f"/frames/{session_id}/swing.mp4"

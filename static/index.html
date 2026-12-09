@@ -225,6 +225,7 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
 .fix-on-frame{background:var(--sienna);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
 .fof-img{display:block;width:100%;max-height:62vh;object-fit:contain;background:#000;cursor:zoom-in}
 .fof-body{padding:20px 24px}
+.no-swing-note{background:var(--sienna-pale);color:var(--forest);border-radius:var(--radius);padding:14px 18px;margin-bottom:16px;font-size:14px;line-height:1.45}
 .fof-eye{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:700;margin-bottom:6px}
 .replay-btn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 18px;border:none;border-radius:999px;background:#fff;color:var(--sienna);font-weight:700;font-size:14px;cursor:pointer}
 .replay-btn:hover{background:var(--sienna-pale)}
@@ -1098,6 +1099,8 @@ function renderSession(sessionId, d) {
       ${r.framesExtracted && !isNew?`<div class="hbs"><span class="hbs-num" style="font-size:20px;padding-top:4px">${r.framesExtracted}</span><span class="hbs-lbl">Frames</span></div>`:''}
     </div>
   </div>`;
+
+  if (r.noFullSwing) html += `<div class="no-swing-note" role="note"><strong>We couldn't see a full swing in this video.</strong> The frames below may not show your top, impact or finish. For the best read, film from setup until you hold your finish.</div>`;
 
   if (isNew) {
     const p = r.topPriority, fi = frameAt(p.frameIndex);

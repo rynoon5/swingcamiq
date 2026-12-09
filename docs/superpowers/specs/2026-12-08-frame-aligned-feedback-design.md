@@ -174,3 +174,28 @@ Old sessions (no `frameIndex`) render exactly as today: slideshow on top, all se
 
 Exact motion threshold and padding values, ffmpeg flags, the sampling formula within the constraints above, the
 exact FastAPI version, and CSS for the new layout. Match the current look; the visual refresh comes later.
+
+## Addendum (2026-12-08): find the swing by looking, not only by motion
+
+**Why:** on 3 of Ryan's 6 real clips, whole-frame motion picked the wrong moment (a club passing the lens,
+a waggle after the swing, camera shake). The frames and replay then miss the swing, and the labels can't
+match the video. Ryan: "when it says top, impact, and finish, it MUST line up with those elements of the
+video, otherwise trust is lost."
+
+**What:** before the main analysis, one quick extra Claude call looks at ~12-30 small frames spread
+evenly over the whole clip and names the frame where the backswing starts and the frame where the
+golfer is at the finish (or says no full swing is visible). That span, padded by one sample gap on each
+side, becomes the swing window. Everything after it is unchanged: the replay clip is cut from that window
+and the 10 analysis frames are packed around the fastest motion inside it, which is now the real swing.
+
+**Falls back to today's motion window** when the extra call fails, refuses, times out, says no swing,
+returns frame numbers out of range, or returns a span longer than 6 s (a swing from takeaway to finish is
+under ~3 s).
+
+**Approaches considered:** (A) this coarse look + motion inside the window — one extra call, ~3-6 s;
+(B) a second, denser look around impact to pick the exact frames — more accurate, but a third call and
+more waiting; (C) per-region motion with no AI call — free, but still blind to what is a golfer.
+Picked A; B is the upgrade if labels still miss.
+
+**Builder's calls:** model `claude-opus-5-5` at low effort (the main analysis model is unchanged);
+frames 320 px wide from one ffmpeg pass; client timeout 30 s, one retry.
