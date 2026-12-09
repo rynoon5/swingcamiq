@@ -351,6 +351,9 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
 .uses-badge{display:inline-flex;align-items:center;gap:6px;background:var(--forest-pale);border:1px solid #b8d4bf;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;color:var(--forest);margin-bottom:16px}
 .uses-badge.warn{background:#fff3e0;border-color:#e8c878;color:#8a4800}
 .uses-badge.empty{background:#fdecea;border-color:#f5c0bc;color:#9c1a0a}
+.pay-banner{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:700;max-width:440px;width:calc(100% - 32px);padding:14px 18px;border-radius:var(--radius);font-size:14px;line-height:1.45;box-shadow:0 12px 40px rgba(0,0,0,.3);background:#fff;color:var(--forest);border-left:5px solid var(--forest)}
+.pay-banner.bad{background:#fdecea;color:#9c1a0a;border-left-color:#9c1a0a}
+.pay-banner button{float:right;background:none;border:none;color:inherit;font-size:18px;line-height:1;cursor:pointer;margin-left:12px}
 
 @media(max-width:600px){
   .paywall-box{padding:24px 18px}
@@ -1464,14 +1467,16 @@ document.getElementById('paywallModal').addEventListener('click', function(e) {
 function updateUsesBadge(usesRemaining) {
   const badge = document.getElementById('usesBadge');
   if (!badge) return;
+  // Subscribers come back as 999; they have no count to show. Wording skips "free" so it also fits a 3-Pack.
+  if (usesRemaining >= 999) { badge.style.display = 'none'; return; }
   if (usesRemaining <= 0) {
-    badge.textContent = 'No free analyses left';
+    badge.textContent = 'No analyses left';
     badge.className = 'uses-badge empty';
   } else if (usesRemaining === 1) {
-    badge.textContent = '1 free analysis left';
+    badge.textContent = '1 analysis left';
     badge.className = 'uses-badge warn';
   } else {
-    badge.textContent = `${usesRemaining} free analyses remaining`;
+    badge.textContent = `${usesRemaining} analyses left`;
     badge.className = 'uses-badge';
   }
   badge.style.display = 'inline-flex';
@@ -1560,6 +1565,23 @@ document.getElementById('fsFullscreen').addEventListener('touchend', e => {
 
 // ── Init ───────────────────────────────────────────────────────────────────────
 loadDashboard();
+
+// ── Back from Stripe checkout ─────────────────────────────────────────────────
+(function () {
+  const paid = new URLSearchParams(location.search).get('paid');
+  if (paid === null) return;
+  history.replaceState(null, '', location.pathname);  // a reload must not show the message again
+  const ok = paid === '1';
+  const banner = document.createElement('div');
+  banner.className = 'pay-banner' + (ok ? '' : ' bad');
+  banner.setAttribute('role', 'status');
+  banner.innerHTML = '<button aria-label="Close" onclick="this.parentNode.remove()">×</button>' + (ok
+    ? "<strong>You're in.</strong> Your plan is active. Upload your next swing whenever you're ready."
+    : "<strong>We couldn't confirm your payment.</strong> If you were charged, reply to your SwingCamIQ email and we'll sort it out.");
+  document.body.appendChild(banner);
+  const email = localStorage.getItem('sciq_email');
+  if (ok && email) checkUsage(email).then(u => updateUsesBadge(u.uses_remaining));
+})();
 </script>
 </body>
 </html>
