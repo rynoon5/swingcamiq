@@ -253,6 +253,13 @@ textarea.text-in{min-height:72px;resize:vertical;line-height:1.5}
 .fx-pair img{width:100%;aspect-ratio:3/4;max-height:280px;object-fit:cover;border-radius:8px;background:#000}
 .fx-pair figcaption{font-size:11px;color:var(--ink3);text-align:center;margin-top:4px;font-weight:700}
 .fx-next{font-size:14px;color:var(--forest);font-weight:700;margin-top:8px}
+.home-progress{font-size:13px;font-weight:700;color:var(--forest3);margin-top:8px}
+.trend-clubs{margin:6px 0 10px}
+.trend-clubs .chip{padding:5px 11px;font-size:12px;text-transform:capitalize}
+.fixes-done{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px}
+.fd-row{font-size:14px;font-weight:700;color:var(--forest);padding:6px 0;cursor:pointer;display:flex;justify-content:space-between;gap:12px}
+.fd-row span{font-weight:400;color:var(--ink3);font-size:12px}
+.hist-card .fx-badge{margin:6px 0 0;font-size:10px;padding:3px 9px}
 .new-best{background:var(--gold-pale);border:1px solid #e0cc88;border-radius:var(--radius);padding:12px 18px;margin-bottom:16px;font-weight:700;color:var(--forest)}
 .also-noticed{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px}
 .also-noticed ul{margin:6px 0 0 18px;font-size:14px;line-height:1.6}
@@ -583,9 +590,11 @@ textarea.text-in{min-height:72px;resize:vertical;line-height:1.5}
     <div class="score-trend" id="scoreTrendWrap" style="display:none">
       <div class="trend-chart">
         <div class="trend-title">Score Trend</div>
+        <div class="chips trend-clubs" id="trendClubs"></div>
         <canvas id="trendCanvas"></canvas>
       </div>
     </div>
+    <div id="fixesDone"></div>
     <div class="history-list" id="historyList"></div>
   </div>
 </div>
@@ -1328,13 +1337,31 @@ async function loadDashboard() {
   const list = document.getElementById('recentList');
   try {
     const email = pendingEmail || localStorage.getItem('sciq_email') || '';
-    const sessions = email ? await fetch('/sessions?email=' + encodeURIComponent(email)).then(r => r.json()) : [];
+    const q = encodeURIComponent(email);
+    const [sessions, prog] = email ? await Promise.all([
+      fetch('/sessions?email=' + q).then(r => r.json()),
+      fetch('/progress?email=' + q).then(r => r.json()).catch(() => null)]) : [[], null];
     list.innerHTML = sessions.slice(0, 5).map(s => `
       <div class="swing-row" onclick="openSession('${esc(s.id)}')">
         <span>${esc(fmtDate(s.created_at))} · ${esc(s.club_type || '')}</span>
         <span class="swing-score">${esc(s.overall_score ?? '–')}</span>
       </div>`).join('');
     if (!sessions.length) { last.hidden = true; return; }
+    const progressBits = [];
+    if (prog?.fixesDone?.length) progressBits.push(prog.fixesDone.length === 1 ? '1 fix done' : `${prog.fixesDone.length} fixes done`);
+    if (prog?.weeksInARow >= 2) progressBits.push(`${prog.weeksInARow} weeks in a row`);
+    const progressLine = progressBits.length ? `<div class="home-progress">${esc(progressBits.join(' · '))}</div>` : '';
+    const w = prog?.workingOn;
+    if (w) {
+      last.innerHTML = `
+        <div class="home-label">Working on</div>
+        <div class="last-card" onclick="openSession('${esc(w.sessionId)}')">
+          ${w.frameUrl ? `<img src="${esc(w.frameUrl)}" alt="Your #1 fix frame">` : ''}
+          <div class="last-fix"><span>Your #1 fix</span>${esc(w.fault)}</div>
+        </div>${progressLine}`;
+      last.hidden = false;
+      return;
+    }
     const s0 = sessions[0];
     const d = await fetch('/sessions/' + s0.id).then(r => r.json());
     const r = d.full_result || {};
@@ -1347,7 +1374,7 @@ async function loadDashboard() {
       <div class="last-card" onclick="openSession('${esc(s0.id)}')">
         ${img ? `<img src="${esc(img)}" alt="Your #1 fix frame">` : ''}
         <div class="last-fix">${s0.top_fix ? '<span>Your #1 fix</span>' : ''}${esc(fix)}</div>
-      </div>`;
+      </div>${progressLine}`;
     last.hidden = false;
   } catch (e) { last.hidden = true; }
 }
@@ -1362,15 +1389,27 @@ async function loadHistory() {
       list.innerHTML = `<div class="empty-state"><p>No swings yet. Film one from Home.</p></div>`;
       return;
     }
-    const scores = sessions.slice().reverse().map(s => s.overall_score).filter(s => s != null);
-    // One or two points isn't a trend
-    document.getElementById('scoreTrendWrap').style.display = scores.length >= 3 ? 'block' : 'none';
-    if (scores.length >= 3) drawTrend(scores);
+    const prog = await fetch('/progress?email=' + encodeURIComponent(email)).then(r => r.json()).catch(() => null);
+    const counts = {};
+    sessions.forEach(s => { if (s.club_type) counts[s.club_type] = (counts[s.club_type] || 0) + 1; });
+    const clubs = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+    historyClub = clubs.includes(historyClub) ? historyClub : clubs[0];
+    historySessions = sessions;
+    document.getElementById('trendClubs').innerHTML = clubs.length > 1 ? clubs.map(c =>
+      `<button type="button" class="chip${c === historyClub ? ' on' : ''}" data-club="${esc(c)}">${esc(c)}</button>`).join('') : '';
+    drawClubTrend();
+    const fixes = prog?.fixesDone || [];
+    document.getElementById('fixesDone').innerHTML = fixes.length ? `<div class="fixes-done">
+      <div class="trend-title">Fixes done</div>
+      ${fixes.map(f => `<div class="fd-row" onclick="openSession('${esc(f.sessionId)}')">✓ ${esc(f.fault)} <span>${esc(fmtDate(f.date))}</span></div>`).join('')}
+    </div>` : '';
+    const vLabel = { fixed: 'Fixed', 'getting-there': 'Getting there', 'not-yet': 'Not yet', 'cant-check': "Couldn't check" };
     list.innerHTML = sessions.map(s => `
       <div class="hist-card" onclick="openSession('${esc(s.id)}')">
         <div class="hc-info">
           <div class="hc-meta">${esc(fmtDate(s.created_at))} · ${esc(s.club_type || '')}</div>
           <div class="hc-fix">${esc(s.top_fix || s.headline || 'Swing analysis')}</div>
+          ${s.fix_verdict ? `<span class="fx-badge ${esc(s.fix_verdict)}">${vLabel[s.fix_verdict] || ''}</span>` : ''}
         </div>
         <div class="swing-score">${esc(s.overall_score ?? '–')}</div>
         <button class="hc-del" title="Delete" aria-label="Delete this swing" onclick="deleteSession(event,'${esc(s.id)}')">✕</button>
@@ -1378,7 +1417,24 @@ async function loadHistory() {
   } catch (e) {}
 }
 
-function drawTrend(scores) {
+let historyClub = null, historySessions = [];
+
+// Score trend for one club (oldest first); one or two points isn't a trend
+function drawClubTrend() {
+  const mine = historySessions.slice().reverse().filter(s => s.club_type === historyClub && s.overall_score != null);
+  const scores = mine.map(s => s.overall_score);
+  document.getElementById('scoreTrendWrap').style.display = scores.length >= 3 ? 'block' : 'none';
+  if (scores.length >= 3) drawTrend(scores, mine.map(s => s.fix_verdict === 'fixed'));
+}
+document.getElementById('trendClubs').addEventListener('click', e => {
+  const chip = e.target.closest('[data-club]');
+  if (!chip) return;
+  historyClub = chip.dataset.club;
+  document.querySelectorAll('#trendClubs .chip').forEach(c => c.classList.toggle('on', c === chip));
+  drawClubTrend();
+});
+
+function drawTrend(scores, fixedFlags) {
   const canvas = document.getElementById('trendCanvas');
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.getBoundingClientRect();
@@ -1400,8 +1456,9 @@ function drawTrend(scores) {
   ctx.strokeStyle='#1c3829'; ctx.lineWidth=2.5; ctx.stroke();
 
   scores.forEach((s,i) => {
-    ctx.beginPath(); ctx.arc(xs[i],ys[i],4,0,Math.PI*2);
-    ctx.fillStyle='#3a6b50'; ctx.fill();
+    const fixed = fixedFlags && fixedFlags[i];  // a fix confirmed on this swing gets a bigger gold dot
+    ctx.beginPath(); ctx.arc(xs[i],ys[i],fixed?6:4,0,Math.PI*2);
+    ctx.fillStyle=fixed?'#b8860b':'#3a6b50'; ctx.fill();
     ctx.fillStyle='#1c3829'; ctx.font='bold 10px Lato,sans-serif';
     ctx.textAlign='center'; ctx.fillText(s, xs[i], ys[i]-8);
   });
