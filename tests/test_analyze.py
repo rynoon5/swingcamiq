@@ -212,3 +212,37 @@ def test_one_free_analysis_per_email(synthetic_swing, fake_claude):  # noqa: F81
     assert first.status_code == 200 and first.json()["usesRemaining"] == 0
     second = client.post("/analyze", data={"email": email}, files={"video": ("swing.mp4", video, "video/mp4")})
     assert second.status_code == 402
+
+
+def test_system_prompt_ranks_the_main_fault_the_same_way_every_time():
+    # Same swing, two uploads, two different #1 fixes (over-the-top vs early extension): the prompt must say
+    # how to rank faults, so the pick doesn't hang on the club label, a shot note, or sampling luck.
+    p = server.SYSTEM_PROMPT
+    rules = p[p.index("CHOOSING THE #1 FIX"):p.index("RESPONSE FORMAT")]
+    assert "reported a miss" in rules and "off the deck" in rules  # a shot note is not a miss
+    assert rules.index("setup") < rules.index("transition") < rules.index("impact")
+    assert "over-the-top is topPriority" in rules
+    assert "never change the order" in rules
+    assert "CHOOSING THE #1 FIX" in server.ANALYSIS_TOOL["input_schema"]["properties"]["topPriority"][
+        "properties"]["fault"]["description"]
+
+
+def test_iron_and_wood_get_the_same_drill_library():
+    assert server.drills_prompt_text("iron") == server.drills_prompt_text("fairway wood")
+
+
+def test_club_type_only_changes_the_club_line_of_the_analysis_request(synthetic_swing, fake_claude):
+    def analysis_request(club):
+        with open(synthetic_swing, "rb") as f:
+            r = client.post("/analyze", data={"email": f"golfer-{uuid.uuid4().hex[:8]}@example.com",
+                                              "club_type": club, "camera_angle": "down-the-line"},
+                            files={"video": ("swing.mp4", f.read(), "video/mp4")})
+        assert r.status_code == 200, r.json()
+        call = fake_claude.calls[-1]
+        assert "temperature" not in call  # Python SDK 2.x rejects sampling params; ranking lives in the prompt
+        return call, fake_claude.last_user_text()
+
+    iron_call, iron_text = analysis_request("iron")
+    wood_call, wood_text = analysis_request("fairway wood")
+    assert iron_call["system"] == wood_call["system"] and iron_call["tools"] == wood_call["tools"]
+    assert iron_text.replace("Club type: iron", "Club type: fairway wood") == wood_text

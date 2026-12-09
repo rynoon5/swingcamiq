@@ -687,6 +687,12 @@ FEEL CUES LIBRARY (use these, they work):
 - "Let the putter swing like a pendulum — same length back as through" (putting tempo)
 - "Rock your shoulders, keep everything else quiet" (putting stillness)
 
+CHOOSING THE #1 FIX (topPriority) — IMPORTANT:
+Golfers upload the same swing more than once. The same swing must get the same topPriority every time, so when you see more than one real fault, rank them with these rules, in order:
+1. If the golfer reported a miss (a ball flight or contact problem such as slice, hook, fat, thin, topped, shank), pick the fault that best explains that miss. A note that only describes the shot (which club, off the deck, off a tee, a range mat, a practice swing) is not a miss: skip to rule 2.
+2. Otherwise pick the fault that happens earliest in the swing: setup, then takeaway, then backswing, then top, then transition, then impact, then follow-through and finish. A later fault is often a reaction to an earlier one, so fixing the first one in the chain comes first. Example: over-the-top (transition) and early extension (impact) on the same swing: over-the-top is topPriority.
+The club and skill level decide whether a position is a fault at all (see the calibration above). They never change the order between two faults that are faults for this club. Name the other faults in their phases, not in topPriority.
+
 RESPONSE FORMAT — return only valid JSON, no markdown, no preamble:
 {
   "overallScore": number (0-100, curved to the golfer's self-reported skill level — a beginner doing the fundamentals reasonably should score in a solid range for a beginner, not be judged against a scratch-golfer standard. An advanced player should be held to a tighter, higher bar.),
@@ -707,7 +713,7 @@ RESPONSE FORMAT — return only valid JSON, no markdown, no preamble:
     }
   ],
   "topPriority": {
-    "fault": string (the single most important thing to fix, prioritized per the SKILL-LEVEL CALIBRATION above),
+    "fault": string (the single most important thing to fix, chosen by CHOOSING THE #1 FIX above),
     "why": string (why this one first — 1-2 sentences),
     "drill": string (the drill's steps; when you pick a library drill the server fills this in from the library),
     "drillId": string (the [id] of the library drill you picked, or "none" if no library drill truly fits — then write your own drill in "drill"),
@@ -1122,7 +1128,9 @@ ANALYSIS_TOOL = {
             "topPriority": {
                 "type": "object",
                 "properties": {
-                    "fault": {"type": "string"},
+                    "fault": {"type": "string",
+                              "description": "The #1 fix, ranked by CHOOSING THE #1 FIX in the system prompt: "
+                                             "the fault behind a reported miss, else the earliest fault in the swing"},
                     "why": {"type": "string"},
                     "drill": {
                         "type": "string",
