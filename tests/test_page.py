@@ -46,3 +46,12 @@ def test_upload_remembers_answers():
 def test_submit_fields_unchanged():
     for field in ("golfer_name", "skill_level", "club_type", "camera_angle", "common_miss"):
         assert f"fd.append('{field}'" in HTML
+
+
+def test_history_chart_needs_three_swings():
+    assert "scores.length >= 3" in fn_body("loadHistory")
+
+
+def test_history_escapes_analysis_text():
+    body = fn_body("loadHistory")
+    assert "${s.headline" not in body and "esc(" in body
