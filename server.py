@@ -31,9 +31,10 @@ import resend as _resend_mod
 _resend_mod.api_key = os.environ.get("RESEND_API_KEY", "")
 FROM_EMAIL = "SwingCamIQ <coach@swingcamiq.com>"
 
-def send_swing_report(to_email, result, golfer_name):
+def send_swing_report(to_email, result, golfer_name, session_id=""):
     if not _resend_mod.api_key or not to_email:
         return
+    report_url = f"https://swingcamiq.com/?session={session_id}" if session_id else "https://swingcamiq.com/"
     try:
         name = golfer_name.strip() or "Golfer"
         score = result.get("overallScore", "--")
@@ -52,6 +53,15 @@ def send_swing_report(to_email, result, golfer_name):
 <div style="text-align:center;margin-bottom:28px">
   <span style="font-size:28px;font-weight:900;color:#1c3829">SwingCam<span style="color:#b04e28">IQ</span></span>
   <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#9a9a8e;margin-top:4px">Video Swing Coach</div>
+</div>
+<div style="background:#b04e28;border-radius:6px;padding:24px;margin-bottom:20px">
+  <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px">#1 Priority Fix</div>
+  <div style="font-size:18px;font-weight:900;color:#fff;margin-bottom:10px">{fault}</div>
+  <div style="background:rgba(0,0,0,.18);border-radius:4px;padding:12px;margin-bottom:12px">
+    <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:6px">The Drill</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.85);line-height:1.6">{drill}</div>
+  </div>
+  <div style="font-style:italic;font-size:15px;color:rgba(255,255,255,.85);border-top:1px solid rgba(255,255,255,.15);padding-top:12px">"{feel}"</div>
 </div>
 <div style="background:#1c3829;border-radius:6px;padding:28px;margin-bottom:20px">
   <div style="font-style:italic;font-size:20px;color:#f4efe4;line-height:1.4;margin-bottom:20px">{headline}</div>
@@ -72,19 +82,11 @@ def send_swing_report(to_email, result, golfer_name):
     </td>
   </tr></table>
 </div>
-<div style="background:#b04e28;border-radius:6px;padding:24px;margin-bottom:20px">
-  <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px">#1 Priority Fix</div>
-  <div style="font-size:18px;font-weight:900;color:#fff;margin-bottom:10px">{fault}</div>
-  <div style="background:rgba(0,0,0,.18);border-radius:4px;padding:12px;margin-bottom:12px">
-    <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:6px">The Drill</div>
-    <div style="font-size:13px;color:rgba(255,255,255,.85);line-height:1.6">{drill}</div>
-  </div>
-  <div style="font-style:italic;font-size:15px;color:rgba(255,255,255,.85);border-top:1px solid rgba(255,255,255,.15);padding-top:12px">"{feel}"</div>
-</div>
 {"<div style='background:#fff;border:1px solid #d8cebc;border-radius:6px;padding:20px;margin-bottom:20px'><div style='font-size:16px;font-weight:900;color:#1c3829;margin-bottom:12px'>What You are Doing Well</div><ul style='margin:0;padding-left:18px;color:#3d3d35;font-size:14px;line-height:1.8'>" + strengths_html + "</ul></div>" if strengths else ""}
 {"<div style='background:#fdf6de;border:1px solid #e0cc88;border-radius:6px;padding:16px 20px;margin-bottom:20px;font-style:italic;font-size:15px;color:#1a1a16;line-height:1.6'>" + encouragement + "</div>" if encouragement else ""}
 <div style="text-align:center;padding:24px 0;border-top:1px solid #d8cebc">
-  <a href="https://swingcamiq.com" style="display:inline-block;background:#1c3829;color:#f4efe4;text-decoration:none;padding:12px 28px;border-radius:4px;font-size:14px;font-weight:700">View Full Report</a>
+  <a href="{report_url}" style="display:inline-block;background:#1c3829;color:#f4efe4;text-decoration:none;padding:12px 28px;border-radius:4px;font-size:14px;font-weight:700">View Full Report</a>
+  <div style="margin-top:14px"><a href="https://swingcamiq.com/" style="color:#b04e28;font-size:14px;font-weight:700">Film your next swing</a></div>
   <div style="margin-top:16px;font-size:11px;color:#9a9a8e">SwingCamIQ · swingcamiq.com</div>
 </div>
 </div></body></html>"""
@@ -114,7 +116,8 @@ WHAT YOU'RE DOING WELL
 
 {encouragement}
 
-View your full report: https://swingcamiq.com
+View your full report: {report_url}
+Film your next swing: https://swingcamiq.com/
 
 SwingCamIQ · swingcamiq.com
 If this landed in spam, please mark it as Not Spam — it helps future reports reach you.
@@ -1384,7 +1387,7 @@ Analyze everything you can see and return the JSON analysis.{swing_note}"""
         # Send email report
         if email_clean:
             try:
-                send_swing_report(email_clean, result, golfer_name)
+                send_swing_report(email_clean, result, golfer_name, session_id)
             except Exception as e:
                 print(f"Email error: {e}")
 
@@ -1414,7 +1417,8 @@ def list_sessions(email: str = ""):
     if email.strip():
         rows = conn.execute("""
             SELECT id, created_at, golfer_name, club_type, camera_angle,
-                   overall_score, overall_rating, headline, frame_count
+                   overall_score, overall_rating, headline, frame_count,
+                   json_extract(full_result, '$.topPriority.fault') AS top_fix
             FROM sessions WHERE email=? ORDER BY created_at DESC
         """, (email.strip().lower(),)).fetchall()
     else:
