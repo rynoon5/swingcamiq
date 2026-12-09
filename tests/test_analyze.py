@@ -1,0 +1,194 @@
+import inspect
+import uuid
+from types import SimpleNamespace
+
+import pytest
+
+from conftest import client, server
+
+FAKE_RESULT = {
+    "overallScore": 70, "overallRating": "Developing", "handicapEstimate": "18-25",
+    "headline": "h", "missExplanation": "m",
+    "phases": [
+        {"name": "Top", "emoji": "", "rating": "solid", "whatISee": "a", "whyItMatters": "b",
+         "fix": "c", "feelCue": "d", "frameIndex": 2},
+        {"name": "Impact", "emoji": "", "rating": "fix-first", "whatISee": "a", "whyItMatters": "b",
+         "fix": "c", "feelCue": "d", "frameIndex": 99},
+        {"name": "Finish", "emoji": "", "rating": "great", "whatISee": "a", "whyItMatters": "b",
+         "fix": "c", "feelCue": "d", "frameIndex": 0},
+    ],
+    "topPriority": {"fault": "f", "why": "w", "drill": "dr", "feelCue": "fc", "frameIndex": 4},
+    "strengths": ["s"], "encouragement": "e",
+}
+
+
+class FakeClaude:
+    def __init__(self):
+        self.calls = []
+        self.messages = self
+        self.locator_answer = None  # None: the locator call returns no tool block, so the motion window is used
+
+    def __call__(self, *a, **k):  # stands in for anthropic.Anthropic(...)
+        return self
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        if kwargs["tools"][0]["name"] == "locate_swing":
+            blocks = [SimpleNamespace(type="tool_use", input=self.locator_answer)] if self.locator_answer else []
+            return SimpleNamespace(content=blocks, stop_reason="tool_use" if blocks else "end_turn")
+        return SimpleNamespace(content=[SimpleNamespace(type="tool_use", input=dict(FAKE_RESULT,
+                               phases=[dict(p) for p in FAKE_RESULT["phases"]],
+                               topPriority=dict(FAKE_RESULT["topPriority"])))])
+
+    def last_user_text(self):
+        return " ".join(b["text"] for b in self.calls[-1]["messages"][0]["content"] if b["type"] == "text")
+
+
+@pytest.fixture
+def fake_claude(monkeypatch):
+    fake = FakeClaude()
+    monkeypatch.setattr(server.anthropic, "Anthropic", fake)
+    monkeypatch.setattr(server, "send_swing_report", lambda *a, **k: None)
+    return fake
+
+
+def post_analyze(video_path):
+    with open(video_path, "rb") as f:
+        # a fresh user each call: every email only gets 2 free analyses
+        return client.post("/analyze", data={"email": f"golfer-{uuid.uuid4().hex[:8]}@example.com"},
+                           files={"video": ("swing.mp4", f.read(), "video/mp4")})
+
+
+def test_clamp_frame_indexes():
+    r = server.clamp_frame_indexes({"phases": [{"frameIndex": 0}, {"frameIndex": 12}, {}],
+                                    "topPriority": {"frameIndex": "3"}}, n=10)
+    assert [p["frameIndex"] for p in r["phases"]] == [1, 10, 1]
+    assert r["topPriority"]["frameIndex"] == 1
+
+
+def test_analyze_returns_aligned_frames_and_clip(synthetic_swing, fake_claude):
+    r = post_analyze(synthetic_swing)
+    body = r.json()
+    assert r.status_code == 200, body
+    assert len(body["frameUrls"]) == len(body["frameTimes"]) == body["framesExtracted"] == 10
+    assert body["videoUrl"] == f"/frames/{body['sessionId']}/swing.mp4"
+    assert client.get(body["videoUrl"]).status_code == 200
+    assert [p["frameIndex"] for p in body["phases"]] == [2, 10, 1]
+    assert body["topPriority"]["frameIndex"] == 4
+    assert "frameLabels" not in body
+    text = fake_claude.last_user_text()
+    assert "[Frame 10/10]" in text and "evenly-spaced" not in text
+
+
+def test_analyze_without_clip_when_encode_fails(synthetic_swing, fake_claude, monkeypatch):
+    monkeypatch.setattr(server, "encode_replay_clip", lambda *a: False)
+    body = post_analyze(synthetic_swing).json()
+    assert "videoUrl" not in body
+    assert len(body["frameUrls"]) == len(body["frameTimes"]) == 10
+
+
+def test_prompt_and_schema_ask_for_frame_index():
+    assert "frameIndex" in server.SYSTEM_PROMPT
+    assert "evenly spaced in TIME" not in server.SYSTEM_PROMPT
+    props = server.ANALYSIS_TOOL["input_schema"]["properties"]
+    assert "frameIndex" in props["phases"]["items"]["required"]
+    assert "frameIndex" in props["topPriority"]["required"]
+
+
+def test_analyze_no_clear_swing_samples_whole_clip_like_before(synthetic_swing, fake_claude, monkeypatch):
+    monkeypatch.setattr(server, "find_motion_window", lambda p: None)
+    body = post_analyze(synthetic_swing).json()
+    assert "videoUrl" not in body
+    times = body["frameTimes"]
+    assert len(times) == len(body["frameUrls"]) == 10
+    assert times[0] == pytest.approx(5.5 * 0.05, abs=0.01)
+    assert times[-1] == pytest.approx(5.5 * 0.95, abs=0.01)
+
+
+def test_analyze_runs_off_the_event_loop():
+    # A plain def handler runs in FastAPI's threadpool, so a slow ffmpeg/Claude call can't stall other requests
+    assert not inspect.iscoroutinefunction(server.analyze_swing)
+
+
+def test_prompt_forbids_naming_positions_the_frame_does_not_show():
+    # Ryan: when it says top, impact, finish, it MUST line up with the video or trust is lost
+    for text in (server.SYSTEM_PROMPT, server.ANALYSIS_TOOL["input_schema"]["properties"]["phases"]["items"]
+                 ["properties"]["name"]["description"]):
+        assert "Never label a frame as a position it does not clearly show" in text
+
+
+def test_window_from_locator_pads_by_one_sample_gap():
+    times = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+    w = server.window_from_locator({"swing_found": True, "start_frame": 3, "end_frame": 5}, times, duration=3.5)
+    assert w == pytest.approx((1.0, 3.0))
+
+
+def test_window_from_locator_says_false_when_no_swing_was_seen():
+    assert server.window_from_locator({"swing_found": False, "start_frame": 2, "end_frame": 4},
+                                      [0.5, 1.0, 1.5], duration=2.0) is False
+
+
+@pytest.mark.parametrize("answer", [
+    {"swing_found": True, "start_frame": 0, "end_frame": 4},
+    {"swing_found": True, "start_frame": 2, "end_frame": 99},
+    {"swing_found": True, "start_frame": 5, "end_frame": 2},
+    {"swing_found": True, "start_frame": "2", "end_frame": 4},
+    None,
+])
+def test_window_from_locator_rejects_bad_answers(answer):
+    assert server.window_from_locator(answer, [0.5, 1.0, 1.5, 2.0, 2.5], duration=3.0) is None
+
+
+def test_window_from_locator_rejects_spans_too_long_for_one_swing():
+    times = [i * 0.5 for i in range(1, 25)]  # 0.5 .. 12 s
+    assert server.window_from_locator({"swing_found": True, "start_frame": 2, "end_frame": 20}, times, 12.5) is None
+
+
+def test_locate_swing_sends_small_frames_and_reads_the_answer(synthetic_swing, fake_claude):
+    fake_claude.locator_answer = {"swing_found": True, "start_frame": 4, "end_frame": 6}
+    w = server.locate_swing(str(synthetic_swing), "key")
+    call = fake_claude.calls[-1]
+    images = [b for b in call["messages"][0]["content"] if b["type"] == "image"]
+    assert 12 <= len(images) <= 30
+    assert call["model"] == server.LOCATOR_MODEL
+    assert call["tools"][0]["strict"] is True
+    assert w is not None and 0 <= w[0] < w[1] <= 5.5
+
+
+def test_locate_swing_returns_none_when_the_call_fails(synthetic_swing, monkeypatch):
+    class Boom:
+        def __init__(self, *a, **k):
+            self.messages = self
+        def create(self, **k):
+            raise server.anthropic.APIConnectionError(request=None)
+    monkeypatch.setattr(server.anthropic, "Anthropic", Boom)
+    assert server.locate_swing(str(synthetic_swing), "key") is None
+
+
+def test_analyze_cuts_the_replay_where_the_locator_saw_the_swing(synthetic_swing, fake_claude, monkeypatch):
+    seen = {}
+    real = server.encode_replay_clip
+    def spy(path, start, end, out):
+        seen["window"] = (start, end)
+        return real(path, start, end, out)
+    monkeypatch.setattr(server, "encode_replay_clip", spy)
+    monkeypatch.setattr(server, "locator_frames", lambda p: (["x"] * 10, [0.5 * i for i in range(1, 11)]))
+    fake_claude.locator_answer = {"swing_found": True, "start_frame": 1, "end_frame": 3}  # 0.5-1.5 s, not the 2-3.5 s motion
+    r = post_analyze(synthetic_swing)
+    assert r.status_code == 200, r.json()
+    assert seen["window"] == pytest.approx((0.0, 2.0))
+
+
+def test_analyze_when_locator_sees_no_swing_skips_motion_and_says_so(synthetic_swing, fake_claude, monkeypatch):
+    monkeypatch.setattr(server, "find_motion_window", lambda p: pytest.fail("motion window must not be used"))
+    fake_claude.locator_answer = {"swing_found": False, "start_frame": 1, "end_frame": 1}
+    r = post_analyze(synthetic_swing)
+    body = r.json()
+    assert r.status_code == 200, body
+    assert body["noFullSwing"] is True and "videoUrl" not in body
+    assert "no full swing" in fake_claude.last_user_text().lower()
+
+
+def test_results_page_tells_the_golfer_when_no_full_swing_was_seen():
+    html = open("static/index.html", encoding="utf-8").read()
+    assert "noFullSwing" in html

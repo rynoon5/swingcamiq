@@ -1,4 +1,4 @@
-const CACHE = 'swingcamiq-v1';
+const CACHE = 'swingcamiq-v3';
 const STATIC = [
   '/',
   '/static/index.html',
@@ -20,10 +20,11 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  // Frames + replay video go straight to the network: Safari only seeks video reliably with no SW in the way
+  if (new URL(e.request.url).pathname.startsWith('/frames/')) return;
   // Always network-first for API calls
   if (e.request.url.includes('/analyze') ||
-      e.request.url.includes('/sessions') ||
-      e.request.url.includes('/static/frames')) {
+      e.request.url.includes('/sessions')) {
     e.respondWith(fetch(e.request).catch(() => new Response('Offline', { status: 503 })));
     return;
   }

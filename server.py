@@ -5,10 +5,11 @@ import tempfile
 import json
 import re
 import uuid
+import secrets
 import sqlite3
 from datetime import datetime
 from pathlib import Path
-from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Request
+from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
@@ -306,12 +307,50 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 # Serve frames from DATA_DIR (works both locally and on Railway)
 from fastapi.responses import FileResponse as FR
+
+def is_valid_session_id(session_id: str) -> bool:
+    # Session ids become directory names; anything but a canonical UUID (e.g. "..") could escape FRAMES_DIR.
+    try:
+        return str(uuid.UUID(session_id)) == session_id
+    except ValueError:
+        return False
+
+ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+
+def require_admin(request: Request):
+    """Admin routes need ADMIN_TOKEN via X-Admin-Token header or ?token=. Closed when the env var is unset."""
+    token = request.headers.get("x-admin-token") or request.query_params.get("token", "")
+    if not ADMIN_TOKEN or not secrets.compare_digest(token.encode(), ADMIN_TOKEN.encode()):
+        raise HTTPException(404, "Not found")
+
 @app.get("/frames/{session_id}/{filename}")
 def serve_frame(session_id: str, filename: str):
+    if not is_valid_session_id(session_id) or not re.fullmatch(r"[\w-]+\.(jpg|mp4)", filename):
+        raise HTTPException(404, "Frame not found")
     path = FRAMES_DIR / session_id / filename
     if not path.exists():
         raise HTTPException(404, "Frame not found")
-    return FR(str(path), media_type="image/jpeg")
+    # Starlette >= 0.39 FileResponse answers Range requests (206), which Safari needs to seek video
+    return FR(str(path), media_type="video/mp4" if filename.endswith(".mp4") else "image/jpeg")
+
+
+def sweep_old_clips(max_age_days: int = 30) -> int:
+    """Delete replay clips older than max_age_days; frames and reports stay. Returns how many were deleted."""
+    cutoff = datetime.now().timestamp() - max_age_days * 86400
+    deleted = 0
+    for clip in FRAMES_DIR.glob("*/swing.mp4"):
+        try:
+            if clip.stat().st_mtime < cutoff:
+                clip.unlink()
+                deleted += 1
+        except OSError as e:
+            print(f"Clip sweep skipped {clip}: {e}")
+    return deleted
+
+
+@app.on_event("startup")
+def sweep_clips_on_startup():
+    sweep_old_clips()
 
 @app.get("/static/manifest.json")
 def manifest():
@@ -369,7 +408,7 @@ async def join_waitlist(body: dict):
 
 
 # ── Admin: waitlist view (simple) ──────────────────────────────────────────────
-@app.get("/admin/waitlist")
+@app.get("/admin/waitlist", dependencies=[Depends(require_admin)])
 def admin_waitlist():
     conn = get_db()
     rows = conn.execute("""
@@ -385,7 +424,7 @@ def admin_waitlist():
 
 
 
-@app.get("/admin/users")
+@app.get("/admin/users", dependencies=[Depends(require_admin)])
 def admin_users():
     conn = get_db()
     rows = conn.execute("""
@@ -592,7 +631,7 @@ Your job is to analyze golf swing images and give feedback that is:
 - CALIBRATED — adjust both your grading standard and your focus based on the golfer's club and skill level (see below). The same visual flaw means something different on a driver than a wedge, and for a beginner than a scratch player.
 
 READING THE FRAMES — IMPORTANT:
-You are given a chronological sequence of frames spanning address to finish, evenly spaced in TIME (not in swing phase). They are NOT pre-labeled with phase names. Do not assume frame position tells you the phase — a golfer with a slow backswing and fast downswing will have "the top" appear in a different frame than one with even tempo, and this ratio itself varies by club (wedge swings often have more even tempo; driver swings often have a longer backswing-to-downswing ratio). Look at each frame and determine for yourself what position the golfer is actually in — club position, body rotation, weight distribution — rather than trusting where it falls in the sequence. Identify and name the phases based on what you observe.
+You are given a chronological sequence of frames spanning address to finish. The frames are taken from the swing itself and are packed more tightly around the fastest part of the motion, so they are not evenly spaced in time. They are NOT pre-labeled with phase names. Do not assume frame position tells you the phase — tempo varies by golfer and by club (wedge swings often have more even tempo; driver swings often have a longer backswing-to-downswing ratio). Look at each frame and determine for yourself what position the golfer is actually in — club position, body rotation, weight distribution — rather than trusting where it falls in the sequence. Identify and name the phases based on what you observe. For every phase and for topPriority, set frameIndex to the number of the single frame (from its [Frame i/N] label) that best shows what you are describing. Never label a frame as a position it does not clearly show. If no frame catches the top, impact, or finish, do not call any frame by that name — name what the frame actually shows (e.g. "Early downswing", "Just after impact") and say in whatISee that the exact moment fell between frames. A golfer will compare every label to their own video; a label that doesn't match destroys trust.
 
 CLUB-SPECIFIC CALIBRATION:
 The golfer will tell you which club they hit. Correct technique differs meaningfully by club — do not grade a driver swing and a wedge swing against the same checklist. Use this as your baseline, then adjust for what's actually being asked of that club:
@@ -770,14 +809,16 @@ RESPONSE FORMAT — return only valid JSON, no markdown, no preamble:
       "whatISee": string (plain language, 1-2 sentences, what's literally happening),
       "whyItMatters": string (1 sentence — why this affects the shot),
       "fix": string (specific actionable fix in plain language),
-      "feelCue": string (a short, memorable feel cue they can use on the range)
+      "feelCue": string (a short, memorable feel cue they can use on the range),
+      "frameIndex": integer (1-based, the [Frame i/N] that best shows this phase)
     }
   ],
   "topPriority": {
     "fault": string (the single most important thing to fix, prioritized per the SKILL-LEVEL CALIBRATION above),
     "why": string (why this one first — 1-2 sentences),
     "drill": string (specific drill with exact steps — be concrete, not vague),
-    "feelCue": string (the one thing to feel)
+    "feelCue": string (the one thing to feel),
+    "frameIndex": integer (1-based, the [Frame i/N] that best shows this fault)
   },
   "strengths": string[] (2-3 genuine positives — find something real, golfers need encouragement),
   "encouragement": string (1-2 sentences of genuine, specific encouragement to close the analysis)
@@ -786,65 +827,376 @@ RESPONSE FORMAT — return only valid JSON, no markdown, no preamble:
 CHAT_SYSTEM_PROMPT = """You are SwingCamIQ, a warm and knowledgeable golf coach. You're having a follow-up conversation with a golfer about their swing analysis. Keep answers conversational, specific, and actionable. Reference details from their analysis when relevant. Be encouraging but honest. Keep responses concise — 2-4 sentences unless a drill requires more detail."""
 
 
+# ── Swing detection ────────────────────────────────────────────────────────────
+MOTION_FPS = 15
+MOTION_W, MOTION_H = 64, 36  # tiny gray frames: enough to see motion, cheap in pure Python
+FFMPEG_TIMEOUT = 60  # seconds; a pathological upload must not hang a worker forever
+MAX_CLIP_FPS = 120   # 240 fps slow-mo is 2x the encode cost for no visible gain at 0.25x replay
+
+
+def probe_duration(video_path: str) -> float:
+    """Clip duration in seconds; 5.0 if ffprobe can't tell (same default as before)."""
+    for flag, key in (("-show_streams", "streams"), ("-show_format", "format")):
+        try:
+            probe = subprocess.run(["ffprobe", "-v", "quiet", "-print_format", "json", flag, video_path],
+                                   capture_output=True, text=True, timeout=FFMPEG_TIMEOUT)
+            data = json.loads(probe.stdout or "{}").get(key)
+        except (json.JSONDecodeError, subprocess.TimeoutExpired):
+            continue
+        if key == "streams":
+            data = next((s for s in data or [] if s.get("codec_type") == "video"), None)
+        duration = float((data or {}).get("duration", 0) or 0)
+        if duration > 0:
+            return duration
+    return 5.0
+
+
+def motion_scores(video_path: str, fps: int = MOTION_FPS) -> list[float]:
+    """One score per decoded frame: mean absolute pixel change from the previous frame (first is 0.0)."""
+    try:
+        proc = subprocess.run(["ffmpeg", "-v", "error", "-i", video_path,
+                               "-vf", f"fps={fps},scale={MOTION_W}:{MOTION_H},format=gray",
+                               "-f", "rawvideo", "-"], capture_output=True, timeout=FFMPEG_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        print(f"Motion scoring timed out: {video_path}")
+        return []
+    size = MOTION_W * MOTION_H
+    frames = [proc.stdout[i:i + size] for i in range(0, len(proc.stdout) - size + 1, size)]
+    scores = [0.0]
+    for prev, cur in zip(frames, frames[1:]):
+        scores.append(sum(abs(a - b) for a, b in zip(prev, cur)) / size)
+    return scores if frames else []
+
+
+def find_motion_window(video_path: str) -> "tuple[float, float] | None":
+    """(start_s, end_s) around the swing, padded 1.0 s before / 0.5 s after. None if there is no clear swing,
+    so the caller can fall back to sampling the whole clip as before (never worse than the old behaviour)."""
+    duration = probe_duration(video_path)
+    scores = motion_scores(video_path)
+    if not scores:
+        return None
+    # Nobody swings in the first 1/3 s of a recording; app overlays and exposure changes spike there
+    skip = MOTION_FPS // 3
+    scores = [0.0] * min(skip, len(scores)) + scores[skip:]
+    baseline = sorted(scores)[len(scores) // 2]
+    peak = max(scores)
+    # A golfer is small in a phone frame: a real swing only lifts whole-frame motion ~2-3x over noise
+    if peak < baseline * 1.8 + 0.3:
+        return None
+    cutoff = baseline + 0.15 * (peak - baseline)
+    peak_i = scores.index(peak)
+    lo = hi = peak_i
+    while lo > 0 and scores[lo - 1] > cutoff:
+        lo -= 1
+    while hi < len(scores) - 1 and scores[hi + 1] > cutoff:
+        hi += 1
+    # The peak is the downswing: a swing never needs more than ~2.5 s before it or ~1.5 s after
+    peak_t = peak_i / MOTION_FPS
+    # Slow backswings barely register as whole-frame motion, so lead in a full second to catch address
+    start = max(0.0, lo / MOTION_FPS - 1.0, peak_t - 2.5)
+    end = min(duration, hi / MOTION_FPS + 0.5, peak_t + 1.5)
+    return start, end
+
+
+def probe_fps(video_path: str) -> float:
+    """Source frame rate (0.0 if unknown)."""
+    try:
+        out = subprocess.run(["ffprobe", "-v", "quiet", "-select_streams", "v:0", "-show_entries",
+                              "stream=r_frame_rate", "-of", "csv=p=0", video_path],
+                             capture_output=True, text=True, timeout=FFMPEG_TIMEOUT).stdout.strip()
+        num, _, den = out.partition("/")
+        return float(num) / float(den or 1)
+    except (ValueError, ZeroDivisionError, subprocess.TimeoutExpired):
+        return 0.0
+
+
+def encode_replay_clip(video_path: str, start: float, end: float, out_path: Path) -> bool:
+    """Write [start, end] as a browser-safe H.264 mp4 (no audio, max 720 px tall). False, and no file, on failure."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    vf = "scale=-2:'min(720,ih)'"
+    if probe_fps(video_path) > MAX_CLIP_FPS:
+        vf = f"fps={MAX_CLIP_FPS}," + vf
+    # -ss before -i is frame-accurate when re-encoding; phone HEVC .mov won't play in Chrome, so re-encode is required
+    try:
+        proc = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-i", video_path,
+                               "-t", f"{max(end - start, 0.1):.3f}", "-an", "-c:v", "libx264", "-preset", "veryfast",
+                               "-crf", "23", "-vf", vf, "-pix_fmt", "yuv420p",
+                               "-movflags", "+faststart", str(out_path)], capture_output=True, timeout=FFMPEG_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        out_path.unlink(missing_ok=True)
+        print(f"Replay clip encode timed out: {video_path}")
+        return False
+    if proc.returncode != 0 or not out_path.exists() or out_path.stat().st_size == 0:
+        out_path.unlink(missing_ok=True)
+        print(f"Replay clip encode failed: {proc.stderr[-300:]!r}")
+        return False
+    return True
+
+
 # ── Frame extraction ───────────────────────────────────────────────────────────
-def extract_frames_ffmpeg(video_path: str, num_frames: int, session_id: str) -> tuple[list[str], list[str]]:
-    """Extract evenly spaced frames. Returns (base64_list, url_list)."""
+def even_times(start: float, end: float, n: int) -> list[float]:
+    """n times spread evenly over [start, end], both ends included."""
+    if n <= 1:
+        return [round((start + end) / 2, 3)] if n == 1 else []
+    return [round(start + (end - start) * i / (n - 1), 3) for i in range(n)]
 
-    probe = subprocess.run([
-        "ffprobe", "-v", "quiet", "-print_format", "json",
-        "-show_streams", video_path
-    ], capture_output=True, text=True)
 
-    probe_data = json.loads(probe.stdout)
-    duration = None
-    for stream in probe_data.get("streams", []):
-        if stream.get("codec_type") == "video":
-            duration = float(stream.get("duration", 0))
-            break
+def pick_frame_times(scores: list[float], fps: int, duration: float, n: int = 10) -> list[float]:
+    """Frame times packed around the fastest motion (downswing/impact), the rest over setup and finish."""
+    last = max(duration - 0.05, 0.0)
+    median = sorted(scores)[len(scores) // 2] if scores else 0.0
+    if not scores or max(scores) <= 1.5 * median:
+        return even_times(0.0, last, n)
 
-    if not duration or duration <= 0:
-        probe2 = subprocess.run([
-            "ffprobe", "-v", "quiet", "-print_format", "json",
-            "-show_format", video_path
-        ], capture_output=True, text=True)
-        fmt = json.loads(probe2.stdout)
-        duration = float(fmt.get("format", {}).get("duration", 5))
+    peak = max(scores)
+    lo = hi = scores.index(peak)
+    while lo > 0 and scores[lo - 1] >= 0.5 * peak:
+        lo -= 1
+    while hi < len(scores) - 1 and scores[hi + 1] >= 0.5 * peak:
+        hi += 1
+    peak_start, peak_end = lo / fps, hi / fps
+    if peak_end - peak_start < 0.2:
+        mid = (peak_start + peak_end) / 2
+        peak_start, peak_end = mid - 0.1, mid + 0.1
+    peak_start, peak_end = max(0.0, peak_start), min(last, peak_end)
 
-    start = duration * 0.05
-    end = duration * 0.95
-    interval = (end - start) / (num_frames - 1) if num_frames > 1 else 0
+    k_peak = min(n, max(3, n * 4 // 10))
+    rest = n - k_peak
+    before, after = peak_start, last - peak_end
+    k_before = round(rest * before / (before + after)) if before + after > 0 else rest // 2
+    k_after = rest - k_before
 
-    # Create session frame directory
+    times = even_times(peak_start, peak_end, k_peak)
+    times += [round(before * i / k_before, 3) for i in range(k_before)]
+    times += [round(peak_end + after * (i + 1) / k_after, 3) for i in range(k_after)]
+    return sorted(set(times))
+
+
+FRAME_COUNT = 10
+
+
+def clamp_frame_indexes(result: dict, n: int) -> dict:
+    """Force every phase's and topPriority's frameIndex into 1..n (missing or non-int -> 1), so the UI never
+    points at a frame that doesn't exist."""
+    items = list(result.get("phases") or [])
+    if isinstance(result.get("topPriority"), dict):
+        items.append(result["topPriority"])
+    for item in items:
+        raw = item.get("frameIndex")
+        fixed = min(max(raw, 1), n) if type(raw) is int else 1
+        if fixed != raw:
+            print(f"frameIndex {raw!r} clamped to {fixed} (n={n})")
+        item["frameIndex"] = fixed
+    return result
+
+
+# ── Swing locator: one quick look at the whole clip to find where the swing is ─
+# Whole-frame motion can't tell a golfer from a club passing the lens or a shaky hand; a model looking at
+# the frames can. Motion still picks the exact frames, but only inside the window the locator found.
+LOCATOR_MODEL = "claude-opus-5-5"
+LOCATOR_MAX_SPAN = 6.0  # seconds; takeaway to finish is under ~3 s, a longer span means it saw several swings
+
+LOCATOR_TOOL = {
+    "name": "locate_swing",
+    "description": "Report where the golf swing is in the sampled frames.",
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "swing_found": {"type": "boolean", "description": "False if no full golf swing is visible."},
+            "start_frame": {"type": "integer", "description": "Frame number where the club starts moving back from address."},
+            "end_frame": {"type": "integer", "description": "Frame number where the golfer has reached the finish."},
+        },
+        "required": ["swing_found", "start_frame", "end_frame"],
+        "additionalProperties": False,
+    },
+}
+
+LOCATOR_PROMPT = """These are {n} frames sampled evenly from a phone video of a golfer, in time order, each labelled [Frame i/{n}].
+Find the golf swing: the frame where the club starts moving back from address (takeaway) and the frame where the golfer has reached the finish.
+If there are practice swings or waggles, pick the full swing that hits the ball (usually the last full swing).
+Ignore anything passing in front of the camera and any camera shake.
+If no full golf swing is visible, set swing_found to false.
+Answer by calling locate_swing."""
+
+
+def locator_frames(video_path: str) -> tuple[list[str], list[float]]:
+    """Small JPEGs spread evenly over the whole clip, from one ffmpeg pass. Returns (base64_list, times)."""
+    duration = probe_duration(video_path)
+    n = min(30, max(12, round(duration / 0.35)))
+    gap = duration / n
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            subprocess.run(["ffmpeg", "-v", "error", "-ss", str(gap / 2), "-i", video_path,
+                            "-vf", f"fps=1/{gap},scale=320:-2", "-frames:v", str(n), "-q:v", "5",
+                            str(Path(d) / "f_%03d.jpg")], capture_output=True, timeout=FFMPEG_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            return [], []
+        files = sorted(Path(d).glob("f_*.jpg"))
+        return ([base64.b64encode(f.read_bytes()).decode() for f in files],
+                [gap / 2 + i * gap for i in range(len(files))])
+
+
+def window_from_locator(answer, times: list[float], duration: float) -> "tuple[float, float] | None | bool":
+    """Turn the locator's frame numbers into (start_s, end_s), padded by one sample gap.
+    False if it saw no full swing, None if the answer is unusable."""
+    if isinstance(answer, dict) and answer.get("swing_found") is False:
+        return False  # it looked and saw no full swing, which is different from a failed look
+    if not isinstance(answer, dict) or answer.get("swing_found") is not True:
+        return None
+    s, e = answer.get("start_frame"), answer.get("end_frame")
+    if not (type(s) is int and type(e) is int and 1 <= s <= e <= len(times)):
+        return None
+    gap = times[1] - times[0] if len(times) > 1 else 0.5
+    start, end = max(0.0, times[s - 1] - gap), min(duration, times[e - 1] + gap)
+    return (start, end) if end - start <= LOCATOR_MAX_SPAN else None
+
+
+def locate_swing(video_path: str, api_key: str) -> "tuple[float, float] | None | bool":
+    """Ask the model where the swing is. False if it saw no full swing; None on any failure, so the caller
+    falls back to the motion window."""
+    frames, times = locator_frames(video_path)
+    if not frames:
+        return None
+    content = [{"type": "text", "text": LOCATOR_PROMPT.format(n=len(frames))}]
+    for i, b64 in enumerate(frames):
+        content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": b64}})
+        content.append({"type": "text", "text": f"[Frame {i + 1}/{len(frames)}]"})
+    try:
+        response = anthropic.Anthropic(api_key=api_key, max_retries=1, timeout=30.0).messages.create(
+            model=LOCATOR_MODEL,
+            max_tokens=4000,
+            output_config={"effort": "low"},
+            tools=[LOCATOR_TOOL],
+            tool_choice={"type": "auto"},  # this model rejects forced tool choice; the prompt names the tool
+            messages=[{"role": "user", "content": content}],
+        )
+    except anthropic.APIError as e:
+        print(f"Swing locator failed, using motion window: {e}")
+        return None
+    block = next((b for b in response.content if b.type == "tool_use"), None)
+    window = window_from_locator(block.input if block else None, times, probe_duration(video_path))
+    print(f"Swing locator: {block.input if block else response.stop_reason} -> {window}")
+    return window
+
+
+def extract_frames_ffmpeg(video_path: str, session_id: str, times: list[float]) -> tuple[list[str], list[str], list[float]]:
+    """JPEG frames at the given times. Returns (base64_list, url_list, times_list), always the same length:
+    a frame that fails to extract is dropped from all three so [Frame i/N] labels stay aligned."""
     session_frames_dir = FRAMES_DIR / session_id
     session_frames_dir.mkdir(parents=True, exist_ok=True)
 
-    frames_b64 = []
-    frame_urls = []
-
-    for i in range(num_frames):
-        timestamp = start + interval * i
+    frames_b64, frame_urls, frame_times = [], [], []
+    for i, t in enumerate(times):
         filename = f"frame_{i:03d}.jpg"
         out_path = session_frames_dir / filename
+        try:
+            result = subprocess.run([
+                "ffmpeg", "-ss", str(t),
+                "-i", video_path,
+                "-vframes", "1",
+                "-q:v", "3",
+                "-vf", "scale=960:-2",
+                str(out_path), "-y"
+            ], capture_output=True, timeout=FFMPEG_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            continue
 
-        result = subprocess.run([
-            "ffmpeg", "-ss", str(timestamp),
-            "-i", video_path,
-            "-vframes", "1",
-            "-q:v", "3",
-            "-vf", "scale=960:-2",
-            str(out_path), "-y"
-        ], capture_output=True)
-
-        if out_path.exists():
-            with open(str(out_path), "rb") as f:
-                frames_b64.append(base64.b64encode(f.read()).decode())
+        if result.returncode == 0 and out_path.exists():
+            frames_b64.append(base64.b64encode(out_path.read_bytes()).decode())
             frame_urls.append(f"/frames/{session_id}/{filename}")
+            frame_times.append(t)
 
-    return frames_b64, frame_urls
+    return frames_b64, frame_urls, frame_times
+
+
+ANALYSIS_TOOL = {
+    "name": "submit_swing_analysis",
+    "description": "Submit the completed golf swing analysis. Fill every field per the coaching, calibration, and formatting guidance in the system prompt.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "overallScore": {
+                "type": "number",
+                "description": "0-100, curved to the golfer's self-reported skill level"
+            },
+            "overallRating": {
+                "type": "string",
+                "enum": ["Tour Ready", "Solid Amateur", "Good Club Golfer", "Developing", "Beginner"]
+            },
+            "handicapEstimate": {
+                "type": "string",
+                "description": "Honest handicap estimate, e.g. '5-12' or '18-25' or '30+'"
+            },
+            "headline": {
+                "type": "string",
+                "description": "One punchy sentence summarizing the swing"
+            },
+            "missExplanation": {
+                "type": "string",
+                "description": "Plain-language explanation of how the reported miss connects to what is seen, 2-3 sentences"
+            },
+            "phases": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": "string",
+                            "description": "Phase name based on what is actually observed in the frame, not position-based. Never label a frame as a position it does not clearly show. If the frame is near impact but not at it, call it e.g. 'Just before impact', not 'Impact'."
+                        },
+                        "emoji": {"type": "string"},
+                        "rating": {
+                            "type": "string",
+                            "enum": ["great", "solid", "needs-work", "fix-first"]
+                        },
+                        "whatISee": {"type": "string"},
+                        "whyItMatters": {"type": "string"},
+                        "fix": {"type": "string"},
+                        "feelCue": {"type": "string"},
+                        "frameIndex": {
+                            "type": "integer", "minimum": 1,
+                            "description": "Number of the single frame ([Frame i/N]) that best shows this phase"
+                        }
+                    },
+                    "required": ["name", "emoji", "rating", "whatISee", "whyItMatters", "fix", "feelCue", "frameIndex"]
+                }
+            },
+            "topPriority": {
+                "type": "object",
+                "properties": {
+                    "fault": {"type": "string"},
+                    "why": {"type": "string"},
+                    "drill": {
+                        "type": "string",
+                        "description": "Specific drill with exact steps, pulled from the DRILL LIBRARY matching the fault and club"
+                    },
+                    "feelCue": {"type": "string"},
+                    "frameIndex": {
+                        "type": "integer", "minimum": 1,
+                        "description": "Number of the single frame ([Frame i/N]) that best shows this fault"
+                    }
+                },
+                "required": ["fault", "why", "drill", "feelCue", "frameIndex"]
+            },
+            "strengths": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "2-3 genuine positives"
+            },
+            "encouragement": {
+                "type": "string",
+                "description": "1-2 sentences of genuine, specific encouragement"
+            }
+        },
+        "required": ["overallScore", "overallRating", "handicapEstimate", "headline",
+                     "missExplanation", "phases", "topPriority", "strengths", "encouragement"]
+    }
+}
 
 
 # ── Analyze endpoint ───────────────────────────────────────────────────────────
-@app.get("/admin/sessions-raw")
+@app.get("/admin/sessions-raw", dependencies=[Depends(require_admin)])
 def admin_sessions_raw(limit: int = 20):
     conn = get_db()
     rows = conn.execute("""
@@ -858,7 +1210,7 @@ def admin_sessions_raw(limit: int = 20):
 
 
 @app.post("/analyze")
-async def analyze_swing(
+def analyze_swing(
     video: UploadFile = File(...),
     camera_angle: str = Form("face-on"),
     club_type: str = Form("iron"),
@@ -877,27 +1229,54 @@ async def analyze_swing(
 
     # ── Usage gate ─────────────────────────────────────────────────────────────
     email_clean = email.strip().lower()
+    # Without an email there is no usage count, so a blank email used to mean unlimited free analyses.
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email_clean):
+        raise HTTPException(400, "A valid email is required")
     conn = get_db()
-    if email_clean:
-        user = get_or_create_user(conn, email_clean)
-        if not user_can_analyze(user):
-            conn.close()
-            raise HTTPException(402, "free_limit_reached")
+    user = get_or_create_user(conn, email_clean)
+    if not user_can_analyze(user):
+        conn.close()
+        raise HTTPException(402, "free_limit_reached")
     conn.close()
 
     session_id = str(uuid.uuid4())
 
     with tempfile.NamedTemporaryFile(suffix=Path(video.filename).suffix or ".mp4", delete=False) as tmp:
-        content = await video.read()
+        content = video.file.read()
         tmp.write(content)
         tmp_path = tmp.name
 
     try:
-        frames_b64, frame_urls = extract_frames_ffmpeg(tmp_path, min(max(num_frames, 4), 12), session_id)
+        # num_frames is still accepted from older clients but ignored: frames are picked around the swing
+        sweep_old_clips()
+        located = locate_swing(tmp_path, api_key)
+        no_full_swing = located is False
+        # When the locator saw no full swing, motion would only find whatever else moved (a club passing the
+        # lens, camera shake), so skip it and sample the whole clip
+        window = located or (None if no_full_swing else find_motion_window(tmp_path))
+        clip_path = FRAMES_DIR / session_id / "swing.mp4"
+        has_clip = window is not None and encode_replay_clip(tmp_path, *window, clip_path)
+        if has_clip:
+            # Frames come from the clip itself, so their times are already relative to the replay video
+            times = pick_frame_times(motion_scores(str(clip_path)), MOTION_FPS,
+                                     probe_duration(str(clip_path)), FRAME_COUNT)
+            frame_source = str(clip_path)
+        elif window is not None:
+            times = even_times(window[0], max(window[0], window[1] - 0.05), FRAME_COUNT)
+            frame_source = tmp_path
+        else:
+            # No clear swing found: sample the whole clip exactly as before, and offer no replay
+            d = probe_duration(tmp_path)
+            times = even_times(d * 0.05, d * 0.95, FRAME_COUNT)
+            frame_source = tmp_path
+        frames_b64, frame_urls, frame_times = extract_frames_ffmpeg(frame_source, session_id, times)
         if not frames_b64:
             raise HTTPException(500, "Could not extract frames from video. Is ffmpeg installed?")
 
         name = golfer_name.strip() or "the golfer"
+        swing_note = ("\n\nNote: a first look at the whole video found no full swing in it (it may start after "
+                      "the swing or end before it). Describe only what the frames show, and do not call any frame "
+                      "Top, Impact or Finish unless it clearly shows that position.") if no_full_swing else ""
         miss_context = f"\nCommon miss/ball flight reported by {name}: {common_miss}" if common_miss.strip() else ""
 
         content_blocks = [
@@ -908,12 +1287,12 @@ Camera angle: {camera_angle}
 Club type: {club_type}
 Self-reported skill level: {skill_level}{miss_context}
 
-I'm providing {len(frames_b64)} frames extracted at evenly-spaced TIME intervals across the swing (chronological order, address to finish). These are NOT labeled by swing phase — figure out what phase each frame shows from what you actually see (club position, body rotation, weight distribution), not from its position in the sequence. Tempo varies by golfer and by club, so don't assume frame N is always "the top" or "impact."
+I'm providing {len(frames_b64)} frames in chronological order, address to finish. The frames are taken from the swing itself and are packed more tightly around the fastest part of the motion, so they are not evenly spaced in time. Work out which position each frame shows from what you see (club position, body rotation, weight distribution), not from its position in the sequence. For every phase and for topPriority, set frameIndex to the number of the single frame (from its [Frame i/N] label) that best shows what you are describing. Never label a frame as a position it does not clearly show. If no frame catches the top, impact, or finish, do not call any frame by that name — name what the frame actually shows (e.g. "Early downswing", "Just after impact") and say in whatISee that the exact moment fell between frames. A golfer will compare every label to their own video; a label that doesn't match destroys trust.
 
 Relevant drills for this club and miss pattern (use these — don't invent different ones unless none of these fit):
 {build_drill_library_text(club_type, common_miss)}
 
-Analyze everything you can see and return the JSON analysis."""
+Analyze everything you can see and return the JSON analysis.{swing_note}"""
             }
         ]
 
@@ -926,82 +1305,6 @@ Analyze everything you can see and return the JSON analysis."""
                 "type": "text",
                 "text": f"[Frame {i+1}/{len(frames_b64)}]"
             })
-
-        ANALYSIS_TOOL = {
-            "name": "submit_swing_analysis",
-            "description": "Submit the completed golf swing analysis. Fill every field per the coaching, calibration, and formatting guidance in the system prompt.",
-            "input_schema": {
-                "type": "object",
-                "properties": {
-                    "overallScore": {
-                        "type": "number",
-                        "description": "0-100, curved to the golfer's self-reported skill level"
-                    },
-                    "overallRating": {
-                        "type": "string",
-                        "enum": ["Tour Ready", "Solid Amateur", "Good Club Golfer", "Developing", "Beginner"]
-                    },
-                    "handicapEstimate": {
-                        "type": "string",
-                        "description": "Honest handicap estimate, e.g. '5-12' or '18-25' or '30+'"
-                    },
-                    "headline": {
-                        "type": "string",
-                        "description": "One punchy sentence summarizing the swing"
-                    },
-                    "missExplanation": {
-                        "type": "string",
-                        "description": "Plain-language explanation of how the reported miss connects to what is seen, 2-3 sentences"
-                    },
-                    "phases": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "name": {
-                                    "type": "string",
-                                    "description": "Phase name based on what is actually observed in the frame, not position-based"
-                                },
-                                "emoji": {"type": "string"},
-                                "rating": {
-                                    "type": "string",
-                                    "enum": ["great", "solid", "needs-work", "fix-first"]
-                                },
-                                "whatISee": {"type": "string"},
-                                "whyItMatters": {"type": "string"},
-                                "fix": {"type": "string"},
-                                "feelCue": {"type": "string"}
-                            },
-                            "required": ["name", "emoji", "rating", "whatISee", "whyItMatters", "fix", "feelCue"]
-                        }
-                    },
-                    "topPriority": {
-                        "type": "object",
-                        "properties": {
-                            "fault": {"type": "string"},
-                            "why": {"type": "string"},
-                            "drill": {
-                                "type": "string",
-                                "description": "Specific drill with exact steps, pulled from the DRILL LIBRARY matching the fault and club"
-                            },
-                            "feelCue": {"type": "string"}
-                        },
-                        "required": ["fault", "why", "drill", "feelCue"]
-                    },
-                    "strengths": {
-                        "type": "array",
-                        "items": {"type": "string"},
-                        "description": "2-3 genuine positives"
-                    },
-                    "encouragement": {
-                        "type": "string",
-                        "description": "1-2 sentences of genuine, specific encouragement"
-                    }
-                },
-                "required": ["overallScore", "overallRating", "handicapEstimate", "headline",
-                             "missExplanation", "phases", "topPriority", "strengths", "encouragement"]
-            }
-        }
 
         client = anthropic.Anthropic(api_key=api_key, max_retries=3)
         response = client.messages.create(
@@ -1021,14 +1324,15 @@ Analyze everything you can see and return the JSON analysis."""
         if tool_block is None:
             raise HTTPException(500, "Analysis response did not include structured output")
 
-        result = tool_block.input
+        result = clamp_frame_indexes(tool_block.input, len(frames_b64))
         result["framesExtracted"] = len(frames_b64)
         result["frameUrls"] = frame_urls
+        result["frameTimes"] = frame_times
+        if no_full_swing:
+            result["noFullSwing"] = True
         result["sessionId"] = session_id
-
-        # Build phase labels mapping
-        phase_labels_map = [f"Frame {i+1}" for i in range(len(frame_urls))]
-        result["frameLabels"] = phase_labels_map
+        if has_clip:
+            result["videoUrl"] = f"/frames/{session_id}/swing.mp4"
 
         # Persist session to DB
         conn = get_db()
@@ -1134,6 +1438,8 @@ def get_session(session_id: str):
 
 @app.delete("/sessions/{session_id}")
 def delete_session(session_id: str):
+    if not is_valid_session_id(session_id):
+        raise HTTPException(404, "Session not found")
     conn = get_db()
     conn.execute("DELETE FROM chat_messages WHERE session_id=?", (session_id,))
     conn.execute("DELETE FROM sessions WHERE id=?", (session_id,))
