@@ -8,7 +8,7 @@ import uuid
 import secrets
 import sqlite3
 import shutil
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -1422,6 +1422,13 @@ Analyze everything you can see and return the JSON analysis.{swing_note}{fix_not
         if club_type == "putter":
             fix_origin = None
         fix_of = fix_ctx["compare_session_id"] if fix_verdict else None
+        conn_best = get_db()
+        best = conn_best.execute("SELECT MAX(overall_score) FROM sessions WHERE email=? AND club_type=?",
+                                 (email_clean, club_type)).fetchone()[0]
+        conn_best.close()
+        score = result.get("overallScore")
+        if best is not None and isinstance(score, (int, float)) and score > best:
+            result["newBest"] = {"club": club_type, "score": score, "previous": best}
         if prev_frame and fix_ctx:
             # Copied so the comparison survives the earlier swing being deleted
             shutil.copyfile(prev_frame, FRAMES_DIR / session_id / "prev_fix.jpg")
@@ -1519,7 +1526,7 @@ def list_sessions(email: str = ""):
         rows = conn.execute("""
             SELECT id, created_at, golfer_name, club_type, camera_angle,
                    overall_score, overall_rating, headline, frame_count,
-                   json_extract(full_result, '$.topPriority.fault') AS top_fix
+                   json_extract(full_result, '$.topPriority.fault') AS top_fix, fix_verdict
             FROM sessions WHERE email=? ORDER BY created_at DESC
         """, (email.strip().lower(),)).fetchall()
     else:
@@ -1564,6 +1571,48 @@ def find_fix_context(conn, email: str, camera_angle: str, club_type: str) -> "di
         "compare_frame_path": _top_frame_path(compare) if compare else None,
         "judgeable": camera_angle == origin_angle and camera_angle != "unknown",
     }
+
+
+def weeks_in_a_row(dates: "list[datetime]", today: date) -> int:
+    """Consecutive Monday-start weeks with a swing, ending this week or last (this week may still be empty)."""
+    weeks = {(d.date() - timedelta(days=d.weekday())) for d in dates}
+    week = today - timedelta(days=today.weekday())
+    if week not in weeks:
+        week -= timedelta(weeks=1)
+    n = 0
+    while week in weeks:
+        n, week = n + 1, week - timedelta(weeks=1)
+    return n
+
+
+@app.get("/progress")
+def progress(email: str = ""):
+    email = email.strip().lower()
+    out = {"workingOn": None, "fixesDone": [], "weeksInARow": 0, "bestByClub": {}}
+    if not email:
+        return out
+    conn = get_db()
+    rows = conn.execute("SELECT id, created_at, club_type, overall_score, full_result, fix_verdict "
+                        "FROM sessions WHERE email=? ORDER BY created_at DESC", (email,)).fetchall()
+    conn.close()
+    for r in rows:
+        res = json.loads(r["full_result"] or "{}")
+        top = res.get("topPriority")
+        if out["workingOn"] is None and top and r["club_type"] != "putter":
+            urls, idx = res.get("frameUrls") or [], top.get("frameIndex")
+            own = urls[idx - 1] if isinstance(idx, int) and 1 <= idx <= len(urls) else None
+            carried_unseen = "fixPending" in res or (res.get("fixCheck") or {}).get("verdict") == "cant-check"
+            frame = res.get("previousFrameUrl") if carried_unseen and res.get("previousFrameUrl") else own
+            out["workingOn"] = {"fault": top.get("fault", ""), "frameUrl": frame, "sessionId": r["id"]}
+        if r["fix_verdict"] == "fixed":
+            out["fixesDone"].append({"fault": (res.get("fixCheck") or {}).get("fault", ""),
+                                     "date": r["created_at"], "sessionId": r["id"]})
+        score = r["overall_score"]
+        if score is not None and score > out["bestByClub"].get(r["club_type"], -1):
+            out["bestByClub"][r["club_type"]] = score
+    out["weeksInARow"] = weeks_in_a_row([datetime.fromisoformat(r["created_at"]) for r in rows],
+                                        datetime.utcnow().date())
+    return out
 
 
 @app.get("/sessions/{session_id}")
