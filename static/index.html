@@ -240,6 +240,22 @@ textarea.text-in{min-height:72px;resize:vertical;line-height:1.5}
 .replay-btn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 18px;border:none;border-radius:999px;background:#fff;color:var(--sienna);font-weight:700;font-size:14px;cursor:pointer}
 .replay-btn:hover{background:var(--sienna-pale)}
 .full-breakdown{margin-bottom:16px}
+.fx-block{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.fx-badge{display:inline-block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;border-radius:999px;padding:5px 12px;margin-bottom:10px}
+.fx-badge.fixed{background:var(--forest);color:#fff}
+.fx-badge.getting-there{background:var(--gold-pale);color:var(--gold)}
+.fx-badge.not-yet{background:var(--sienna-pale);color:var(--sienna)}
+.fx-badge.cant-check{background:var(--forest-pale);color:var(--forest)}
+.fx-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--forest);margin-bottom:6px}
+.fx-reason{font-size:14px;color:var(--ink);line-height:1.55}
+.fx-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.fx-pair figure{margin:0}
+.fx-pair img{width:100%;aspect-ratio:3/4;max-height:280px;object-fit:cover;border-radius:8px;background:#000}
+.fx-pair figcaption{font-size:11px;color:var(--ink3);text-align:center;margin-top:4px;font-weight:700}
+.fx-next{font-size:14px;color:var(--forest);font-weight:700;margin-top:8px}
+.new-best{background:var(--gold-pale);border:1px solid #e0cc88;border-radius:var(--radius);padding:12px 18px;margin-bottom:16px;font-weight:700;color:var(--forest)}
+.also-noticed{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px}
+.also-noticed ul{margin:6px 0 0 18px;font-size:14px;line-height:1.6}
 .full-breakdown>summary{list-style:none;cursor:pointer;text-align:center;padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);font-weight:700;color:var(--forest)}
 .full-breakdown>summary::-webkit-details-marker{display:none}
 .full-breakdown>summary::after{content:' ▾'}
@@ -1083,6 +1099,25 @@ document.getElementById('fsFullscreen').addEventListener('click', function(e) {
   if (e.target === this) closeFullscreen();
 });
 
+// ── Fix check: did last time's fix work? ──────────────────────────────────────
+function fixCheckHtml(r, frameUrls) {
+  const fc = r.fixCheck;
+  if (r.fixPending) {
+    const side = r.fixPending.angle === 'face-on' ? 'facing you' : 'from behind';
+    return `<div class="fx-block"><div class="fx-reason">Film ${side} to check your <strong>${esc(r.fixPending.fault)}</strong> fix.</div></div>`;
+  }
+  if (!fc) return '';
+  const labels = { fixed: 'Fixed', 'getting-there': 'Getting there', 'not-yet': 'Not yet', 'cant-check': "Couldn't check this time" };
+  const today = frameUrls[Math.min(Math.max((fc.frameIndex || 1) - 1, 0), frameUrls.length - 1)];
+  const pair = r.previousFrameUrl && today && fc.verdict !== 'cant-check'
+    ? `<div class="fx-pair"><figure><img src="${r.previousFrameUrl}" alt="Last time"><figcaption>Last time</figcaption></figure>
+       <figure><img src="${today}" alt="Today"><figcaption>Today</figcaption></figure></div>` : '';
+  const title = fc.verdict === 'fixed' ? `✓ Fixed: ${esc(fc.fault)}` : `Your fix: ${esc(fc.fault)}`;
+  const next = fc.verdict === 'fixed' && r.topPriority?.fault ? `<div class="fx-next">Next up: ${esc(r.topPriority.fault)}</div>` : '';
+  return `<div class="fx-block"><span class="fx-badge ${esc(fc.verdict)}">${labels[fc.verdict] || ''}</span>
+    <div class="fx-title">${title}</div>${pair}<div class="fx-reason">${esc(fc.reason)}</div>${next}</div>`;
+}
+
 // ── Render session ─────────────────────────────────────────────────────────────
 function renderSession(sessionId, d) {
   const wrap  = document.getElementById('sessionWrap');
@@ -1102,6 +1137,7 @@ function renderSession(sessionId, d) {
 
   // Frame slideshow — top of results (older sessions only; new ones show it inside the breakdown)
   if (frameUrls.length && !isNew) html += buildSlideshow(frameUrls, frameLabels);
+  html += fixCheckHtml(r, frameUrls);   // did last time's fix work? goes first
 
   // Store share data globally then render trigger
   window._shareData = {
@@ -1129,17 +1165,24 @@ function renderSession(sessionId, d) {
     </div>
   </div>`;
 
+  if (r.newBest) html += `<div class="new-best">🏆 New best with your ${esc(r.newBest.club)}: ${esc(r.newBest.score)}, up from ${esc(r.newBest.previous)}</div>`;
+
   if (r.noFullSwing) html += `<div class="no-swing-note" role="note"><strong>We couldn't see a full swing in this video.</strong> The frames below may not show your top, impact or finish. For the best read, film from setup until you hold your finish.</div>`;
 
   if (isNew) {
     const p = r.topPriority, fi = frameAt(p.frameIndex);
+    // Today's frames can't show a fix carried from another angle, so lead with the earlier swing's frame
+    const unseen = r.fixPending || r.fixCheck?.verdict === 'cant-check';
+    const lead = unseen && r.previousFrameUrl
+      ? `<img class="fof-img" src="${r.previousFrameUrl}" alt="Your #1 fix, shown on an earlier swing">`
+      : `<img class="fof-img" src="${frameUrls[fi]}" alt="Your #1 fix, shown on your swing" onclick="slideshowIndex=${fi};openFullscreen()">`;
     html += `<div class="fix-on-frame">
-      <img class="fof-img" src="${frameUrls[fi]}" alt="Your #1 fix, shown on your swing" onclick="slideshowIndex=${fi};openFullscreen()">
+      ${lead}
       <div class="fof-body">
         <div class="fof-eye">🎯 Your #1 fix</div>
         <div class="pb-fault">${p.fault||''}</div>
         ${p.feelCue?`<div class="pb-feel">${p.feelCue}</div>`:''}
-        ${replayVideoUrl?`<button class="replay-btn" onclick="replayFrame(${fi})">▶ Replay this moment</button>`:''}
+        ${replayVideoUrl && !(unseen && r.previousFrameUrl)?`<button class="replay-btn" onclick="replayFrame(${fi})">▶ Replay this moment</button>`:''}
       </div>
     </div>
     <div class="priority-band"><div class="drill-box" style="margin-bottom:0"><div class="drill-lbl">The Drill</div><p>${p.drill||''}</p></div></div>
@@ -1195,6 +1238,10 @@ function renderSession(sessionId, d) {
     html += `<div class="strengths-card"><h3>What You're Doing Well</h3>`;
     r.strengths.forEach(s => { html += `<div class="str-item"><div class="str-dot"></div><span>${s}</span></div>`; });
     html += '</div>';
+  }
+
+  if (r.alsoNoticed?.length) {
+    html += `<div class="also-noticed"><div class="miss-label">Also noticed</div><ul>${r.alsoNoticed.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>`;
   }
 
   if (r.encouragement) {

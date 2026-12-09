@@ -69,3 +69,23 @@ def test_video_can_be_dropped_on_home():
 def test_service_worker_cache_bumped_for_new_page():
     sw = (Path(__file__).parent.parent / "static" / "sw.js").read_text(encoding="utf-8")
     assert "swingcamiq-v4" in sw
+
+
+def test_results_show_fix_verdict_and_new_best():
+    body = fn_body("renderSession") + fn_body("fixCheckHtml")
+    for word in ("fixCheck", "fixPending", "newBest", "alsoNoticed", "previousFrameUrl"):
+        assert word in body
+    for label in ("Couldn't check this time", "Getting there", "Not yet", "Next up"):
+        assert label in body
+
+
+def test_fix_verdict_text_is_escaped():
+    body = fn_body("fixCheckHtml")
+    assert "${fc.reason" not in body and "esc(fc.reason" in body and "esc(r.fixPending.fault" in body
+
+
+def test_carried_fix_leads_with_earlier_frame():
+    # spec: when today's swing can't show the fix, the lead section uses the earlier frame
+    body = fn_body("renderSession")
+    assert "const unseen = r.fixPending || r.fixCheck?.verdict === 'cant-check'" in body
+    assert "unseen && r.previousFrameUrl" in body
