@@ -28,6 +28,7 @@
   --shadow-lg:0 8px 40px rgba(28,56,41,.13),0 2px 8px rgba(28,56,41,.07);
 }
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none !important}
 html{scroll-behavior:smooth}
 body{background:var(--cream);color:var(--ink);font-family:'Lato',sans-serif;font-weight:400;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased}
 
@@ -46,31 +47,26 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
 /* ── DASHBOARD ── */
-.dash-hero{background:var(--forest);padding:52px 24px 64px;text-align:center;position:relative;overflow:hidden}
-.dash-hero::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:36px;background:var(--cream);clip-path:ellipse(55% 100% at 50% 100%)}
-.dash-eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#7ec492;font-weight:700;margin-bottom:12px}
-.dash-hero h1{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,52px);font-weight:900;color:var(--cream);line-height:1.1;margin-bottom:12px}
-.dash-hero h1 em{font-style:italic;color:#7ec492}
-.dash-hero p{font-size:16px;color:#a8c4b0;font-weight:300;max-width:420px;margin:0 auto 28px}
-.btn-hero{display:inline-flex;align-items:center;gap:8px;background:var(--sienna);color:#fff;border:none;padding:15px 32px;border-radius:var(--radius);font-family:'Playfair Display',serif;font-size:17px;font-weight:700;cursor:pointer;transition:all .2s}
-.btn-hero:hover{background:var(--sienna2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(176,78,40,.35)}
-.dash-content{max-width:900px;margin:0 auto;padding:40px 20px 60px}
-.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:36px}
-.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;box-shadow:var(--shadow)}
-.stat-num{font-family:'Playfair Display',serif;font-size:40px;font-weight:900;color:var(--forest);line-height:1}
-.stat-num.good{color:#1a5c2a}
-.stat-num.warn{color:var(--gold)}
-.stat-lbl{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink3);font-weight:700;margin-top:6px}
 .section-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--forest);margin-bottom:16px;display:flex;align-items:center;gap:12px}
 .section-title::after{content:'';flex:1;height:1px;background:var(--border)}
-.recent-list{display:flex;flex-direction:column;gap:10px}
-.recent-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
-.recent-card:hover{border-color:var(--forest3);box-shadow:var(--shadow-lg);transform:translateX(3px)}
-.rc-score{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:18px;font-weight:900;flex-shrink:0}
-.rc-info{flex:1;min-width:0}
-.rc-headline{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rc-meta{font-size:12px;color:var(--ink3);margin-top:2px}
-.rc-rating{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);flex-shrink:0}
+.home{max-width:560px;margin:0 auto;padding:28px 20px 60px}
+.home-h1{font-family:'Playfair Display',serif;font-size:clamp(30px,6vw,42px);font-weight:900;line-height:1.1;color:var(--forest);margin:4px 0 22px}
+.home-h1 em{color:var(--sienna)}
+.home-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border-radius:12px;padding:17px;font-family:'Lato',sans-serif;font-size:16px;font-weight:900;cursor:pointer;margin-bottom:10px;transition:transform .1s,background .15s}
+.home-btn:active{transform:scale(.98)}
+.home-btn.pri{background:var(--sienna);color:#fff;border:none}
+.home-btn.pri:hover{background:var(--sienna2)}
+.home-btn.sec{background:var(--white);color:var(--forest);border:1.5px solid var(--border2)}
+.home-label{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:26px 0 8px}
+.last-card{background:var(--white);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer}
+.last-card img{display:block;width:100%;max-height:260px;object-fit:cover;background:var(--forest)}
+.last-fix{padding:14px 16px;font-weight:900;font-size:15px;line-height:1.35;color:var(--forest)}
+.last-fix span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--sienna);margin-bottom:4px}
+.recent-list{display:flex;flex-direction:column;margin-top:14px}
+.swing-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 4px;border-top:1px solid var(--cream3);cursor:pointer;font-size:14px;color:var(--ink2)}
+.swing-row:hover{color:var(--forest)}
+.swing-row span:first-child{text-transform:capitalize}
+.swing-score{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--forest)}
 .empty-state{text-align:center;padding:48px 24px;color:var(--ink3)}
 .empty-state .e-icon{font-size:48px;margin-bottom:12px}
 .empty-state p{font-size:15px;font-style:italic}
@@ -94,7 +90,21 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
 .modal-free-badge{display:inline-flex;align-items:center;gap:6px;background:var(--forest-pale);border:1px solid #b8d4bf;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;color:var(--forest);letter-spacing:.5px;margin-bottom:16px}
 
 /* ── ANALYZE PAGE ── */
-.analyze-wrap{max-width:720px;margin:0 auto;padding:36px 20px 60px}
+.analyze-wrap{max-width:560px;margin:0 auto;padding:24px 20px 60px}
+.q{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--border2);background:var(--white);border-radius:22px;padding:9px 14px;font-family:'Lato',sans-serif;font-size:14px;font-weight:700;color:var(--forest);cursor:pointer;transition:background .12s,color .12s}
+.chip.on{background:var(--forest);border-color:var(--forest);color:#fff}
+.text-in{width:100%;background:var(--white);border:1.5px solid var(--border2);border-radius:10px;padding:11px 13px;font-family:'Lato',sans-serif;font-size:16px;color:var(--ink)}
+.text-in:focus{outline:none;border-color:var(--forest)}
+textarea.text-in{min-height:72px;resize:vertical;line-height:1.5}
+.who{display:flex;justify-content:space-between;align-items:center;background:var(--white);border-radius:10px;padding:12px 14px;margin-top:18px;font-size:14px;color:var(--ink2)}
+.link-btn{background:none;border:none;color:var(--sienna);font-weight:900;font-size:14px;cursor:pointer;font-family:'Lato',sans-serif}
+.more{margin-top:18px}
+.more summary{cursor:pointer;font-weight:900;font-size:14px;color:var(--forest2);list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.video-preview .file-chosen{display:none !important}
+.change-video{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
 .form-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
 .fc-header{background:var(--forest-pale);border-bottom:1px solid var(--border);padding:18px 24px;display:flex;align-items:center;gap:12px}
 .fc-badge{width:26px;height:26px;background:var(--forest);color:var(--cream);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
@@ -107,7 +117,7 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
 .uz-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--forest);margin-bottom:4px}
 .uz-sub{font-size:13px;color:var(--ink3);font-style:italic}
 .file-chosen{margin-top:10px;font-size:13px;color:var(--forest);font-weight:700;display:none}
-.video-preview{margin-top:16px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:none}
+.video-preview{position:relative;margin-top:0;border-radius:14px !important;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:none}
 .video-preview video{width:100%;display:block;max-height:240px;object-fit:contain;background:#000}
 .fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
 .fg{display:flex;flex-direction:column;gap:5px}
@@ -124,7 +134,7 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
 .err-box{margin-top:14px;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--radius);padding:12px 16px;color:#b91c1c;font-size:13px;display:none}
 
 /* ── PROGRESS ── */
-.progress-wrap{background:var(--forest);border-radius:var(--radius);padding:28px;text-align:center;margin-bottom:20px;display:none}
+.progress-wrap{background:var(--forest);border-radius:14px;padding:28px 20px;margin-top:18px;text-align:center;margin-bottom:20px;display:none}
 .progress-bar-track{width:100%;max-width:280px;height:6px;background:rgba(255,255,255,.12);border-radius:10px;margin:0 auto 16px;overflow:hidden}
 .progress-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#7ec492,#a8d9b5);border-radius:10px;transition:width .4s ease}
 @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(126,196,146,.5)}50%{box-shadow:0 0 8px 1px rgba(126,196,146,.5)}}
@@ -270,19 +280,16 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
 .sug-btn:hover{border-color:var(--forest);color:var(--forest)}
 
 /* ── HISTORY ── */
-.history-wrap{max-width:800px;margin:0 auto;padding:36px 20px 60px}
 .history-list{display:flex;flex-direction:column;gap:10px}
-.hist-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow);position:relative}
-.hist-card:hover{border-color:var(--forest3);box-shadow:var(--shadow-lg)}
-.hc-del{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--ink4);cursor:pointer;font-size:16px;opacity:0;transition:opacity .15s;padding:2px 6px}
-.hist-card:hover .hc-del{opacity:1}
-.hc-del:hover{color:var(--sienna)}
-.hc-score{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:17px;font-weight:900;flex-shrink:0}
+.history-wrap{max-width:560px;margin:0 auto;padding:24px 20px 60px}
+.score-trend{margin-bottom:18px}
+.trend-chart{background:var(--white);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.hist-card{position:relative;background:var(--white);border-radius:14px;padding:14px 44px 14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer}
 .hc-info{flex:1;min-width:0}
-.hc-headline{font-size:13px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hc-meta{font-size:11px;color:var(--ink3);margin-top:2px}
-.score-trend{margin-bottom:28px}
-.trend-chart{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow)}
+.hc-meta{font-size:12px;color:var(--ink3);text-transform:capitalize}
+.hc-fix{font-size:15px;font-weight:900;color:var(--forest);line-height:1.35;margin-top:3px}
+.hc-del{position:absolute;top:50%;right:10px;transform:translateY(-50%);background:none;border:none;color:var(--ink4);cursor:pointer;font-size:15px;padding:8px}
+.hc-del:hover{color:var(--sienna)}
 .trend-title{font-family:'Playfair Display',serif;font-size:16px;color:var(--forest);margin-bottom:14px}
 #trendCanvas{width:100%;height:80px;display:block}
 
@@ -367,7 +374,6 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
   <a class="nav-logo" onclick="showPage('dashboard')">SwingCam<span style="font-size:.72em;color:#b04e28;font-style:normal;vertical-align:2px;">IQ</span></a>
   <div class="nav-links">
     <button class="nav-btn active" data-page="dashboard" onclick="showPage('dashboard')">Home</button>
-    <button class="nav-btn" data-page="analyze" onclick="showPage('analyze')">Analyze</button>
     <button class="nav-btn" data-page="history" onclick="showPage('history')">History</button>
   </div>
 </nav>
@@ -468,23 +474,14 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
 
 <!-- ══ DASHBOARD ══ -->
 <div class="page active" id="page-dashboard">
-  <div class="dash-hero">
-    <div class="dash-eyebrow">Video Swing Coach</div>
-    <h1>Your swing.<br><em>Honestly coached.</em></h1>
-    <p>Upload a video, describe your miss, get real feedback — not generic tips.</p>
-    <button class="btn-hero" onclick="showPage('analyze')">
-      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg>
-      Analyze My Swing
+  <div class="home">
+    <h1 class="home-h1">Film a swing.<br><em>Get your #1 fix.</em></h1>
+    <button class="home-btn pri" id="homeRecord" onclick="pickVideo('camera')">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+      Record a swing
     </button>
-  </div>
-  <div class="dash-content">
-    <div class="dash-stats">
-      <div class="stat-card"><div class="stat-num" id="statSessions">—</div><div class="stat-lbl">Sessions</div></div>
-      <div class="stat-card"><div class="stat-num" id="statAvg">—</div><div class="stat-lbl">Avg Score</div></div>
-      <div class="stat-card"><div class="stat-num" id="statBest">—</div><div class="stat-lbl">Best Score</div></div>
-      <div class="stat-card"><div class="stat-num" id="statTrend">—</div><div class="stat-lbl">Trend</div></div>
-    </div>
-    <div class="section-title">Recent Sessions</div>
+    <button class="home-btn sec" id="homeLibrary" onclick="pickVideo('library')">Choose from library</button>
+    <div id="lastSwing" hidden></div>
     <div class="recent-list" id="recentList"></div>
   </div>
 </div>
@@ -492,93 +489,55 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
 <!-- ══ ANALYZE ══ -->
 <div class="page" id="page-analyze">
   <div class="analyze-wrap">
-    <div class="form-card">
-      <div class="fc-header"><div class="fc-badge">1</div><h2>Upload Your Swing Video</h2></div>
-      <div class="fc-body">
-        <!-- Mobile: two big buttons. Desktop: drag/drop zone -->
-        <div id="mobileUpload" class="mobile-upload-btns">
-          <button class="mob-upload-btn primary" onclick="document.getElementById('cameraInput').click()">
-            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg>
-            Record a Swing
-          </button>
-          <button class="mob-upload-btn secondary" onclick="document.getElementById('libraryInput').click()">
-            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            Choose from Library
-          </button>
-          <input type="file" id="cameraInput" accept="video/*" capture="environment" style="display:none">
-          <input type="file" id="libraryInput" accept="video/*" style="display:none">
-        </div>
-        <!-- Desktop drag/drop zone -->
-        <div class="upload-zone" id="uploadZone">
-          <input type="file" id="videoInput" accept="video/*">
-          <div class="uz-icon"><svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg></div>
-          <div class="uz-title">Drop your swing video here</div>
-          <div class="uz-sub">MP4, MOV, AVI — face-on or down-the-line</div>
-          <div class="file-chosen" id="fileChosen"></div>
-        </div>
-        <div class="video-preview" id="videoPreview"><video id="videoEl" controls muted playsinline></video></div>
+    <div id="pickBox">
+      <div id="mobileUpload" class="mobile-upload-btns">
+        <button class="home-btn pri" onclick="pickVideo('camera')">Record a swing</button>
+        <button class="home-btn sec" onclick="pickVideo('library')">Choose from library</button>
+        <input type="file" id="cameraInput" accept="video/*" capture="environment" style="display:none">
+        <input type="file" id="libraryInput" accept="video/*" style="display:none">
       </div>
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="videoInput" accept="video/*">
+        <div class="uz-title">Drop your swing video here</div>
+        <div class="uz-sub">or click to choose · face-on or down-the-line</div>
+      </div>
+    </div>
+    <div class="video-preview" id="videoPreview">
+      <video id="videoEl" controls muted playsinline></video>
+      <button type="button" class="change-video" onclick="document.getElementById('pickBox').hidden = false">Change video</button>
+      <div class="file-chosen" id="fileChosen"></div>
     </div>
 
-    <div class="form-card">
-      <div class="fc-header"><div class="fc-badge">2</div><h2>Tell Us About Your Game</h2></div>
-      <div class="fc-body">
-        <div class="fields-grid">
-          <div class="fg"><label>Your Name</label><input type="text" id="golferName" placeholder="Rory"></div>
-          <div class="fg"><label>Skill Level</label>
-            <select id="skillLevel">
-              <option value="beginner">Beginner</option>
-              <option value="intermediate" selected>Intermediate (breaking 100)</option>
-              <option value="advanced">Advanced (breaking 85)</option>
-              <option value="competitive">Competitive (scratch to +5)</option>
-            </select>
-          </div>
-          <div class="fg"><label>Club in Hand</label>
-            <select id="clubType">
-              <option value="driver">Driver</option>
-              <option value="iron" selected>Iron</option>
-              <option value="wedge">Wedge</option>
-              <option value="fairway wood">Fairway Wood / Hybrid</option>
-              <option value="putter">Putter</option>
-            </select>
-          </div>
-          <div class="fg"><label>Camera Angle</label>
-            <select id="cameraAngle">
-              <option value="face-on">Face-On (facing the golfer)</option>
-              <option value="down-the-line" selected>Down the Line (behind golfer)</option>
-              <option value="unknown">Not Sure</option>
-            </select>
-          </div>
-          <div class="fg">
-            <label>Common Miss</label>
-            <select id="commonMissSelect">
-              <option value="">Select your miss</option>
-              <option value="Slice (curves right)">Slice</option>
-              <option value="Hook (curves hard left)">Hook</option>
-              <option value="Pull (straight left)">Pull</option>
-              <option value="Push (straight right)">Push</option>
-              <option value="Thin or Fat">Thin / Fat</option>
-              <option value="All of the above — inconsistent">All Of The Above</option>
-            </select>
-          </div>
-          <div class="fg">
-            <label>Goal</label>
-            <select id="goalSelect">
-              <option value="">Select a goal</option>
-              <option value="Consistency">Consistency</option>
-              <option value="Distance">Distance</option>
-              <option value="Control">Control</option>
-              <option value="Fade">Fade</option>
-              <option value="Draw">Draw</option>
-            </select>
-          </div>
-          <div class="fg full">
-            <label>Any other details you'd like to share?</label>
-            <textarea id="commonMiss" placeholder="e.g. I tend to struggle most under pressure, or I recently changed my grip..."></textarea>
-          </div>
-        </div>
-      </div>
+    <div class="q">Club</div>
+    <div class="chips" data-field="clubType"><button type="button" class="chip" data-value="driver">Driver</button><button type="button" class="chip" data-value="fairway wood">Wood / Hybrid</button><button type="button" class="chip" data-value="iron">Iron</button><button type="button" class="chip" data-value="wedge">Wedge</button><button type="button" class="chip" data-value="putter">Putter</button></div>
+      <input type="hidden" id="clubType">
+    <div class="q">Filmed from</div>
+    <div class="chips" data-field="cameraAngle"><button type="button" class="chip" data-value="face-on">Facing me</button><button type="button" class="chip" data-value="down-the-line">Behind me</button><button type="button" class="chip" data-value="unknown">Not sure</button></div>
+      <input type="hidden" id="cameraAngle">
+    <div class="q">Your usual miss</div>
+    <div class="chips" data-field="commonMissSelect" data-optional><button type="button" class="chip" data-value="Slice (curves right)">Slice</button><button type="button" class="chip" data-value="Hook (curves hard left)">Hook</button><button type="button" class="chip" data-value="Pull (straight left)">Pull</button><button type="button" class="chip" data-value="Push (straight right)">Push</button><button type="button" class="chip" data-value="Thin or Fat">Thin / Fat</button><button type="button" class="chip" data-value="All of the above — inconsistent">All over</button></div>
+      <input type="hidden" id="commonMissSelect">
+
+    <div class="who" id="whoSummary" hidden>
+      <span id="whoText"></span>
+      <button type="button" class="link-btn" onclick="showWhoFields()">Change</button>
     </div>
+    <div id="whoFields">
+      <div class="q">Your name</div>
+      <input type="text" class="text-in" id="golferName" placeholder="Rory" autocomplete="given-name">
+      <div class="q">Your level</div>
+      <div class="chips" data-field="skillLevel"><button type="button" class="chip" data-value="beginner">Beginner</button><button type="button" class="chip" data-value="intermediate">Breaking 100</button><button type="button" class="chip" data-value="advanced">Breaking 85</button><button type="button" class="chip" data-value="competitive">Scratch or better</button></div>
+      <input type="hidden" id="skillLevel">
+    </div>
+
+    <details class="more">
+      <summary>+ Add a goal or note (optional)</summary>
+      <div class="q">Goal</div>
+      <div class="chips" data-field="goalSelect" data-optional><button type="button" class="chip" data-value="Consistency">Consistency</button><button type="button" class="chip" data-value="Distance">Distance</button><button type="button" class="chip" data-value="Control">Control</button><button type="button" class="chip" data-value="Fade">Fade</button><button type="button" class="chip" data-value="Draw">Draw</button></div>
+      <input type="hidden" id="goalSelect">
+      <div class="q">Anything else?</div>
+      <textarea class="text-in" id="commonMiss" placeholder="e.g. I struggle most under pressure, or I just changed my grip"></textarea>
+    </details>
 
     <div id="usesBadge" class="uses-badge" style="display:none;margin-bottom:8px">2 free analyses remaining</div>
     <button class="btn-analyze" id="submitBtn" disabled onclick="startAnalysisFlow()">
@@ -604,7 +563,7 @@ nav{background:var(--forest);height:60px;display:flex;align-items:center;padding
 <!-- ══ HISTORY ══ -->
 <div class="page" id="page-history">
   <div class="history-wrap">
-    <div class="section-title">All Sessions</div>
+    <div class="section-title">Your swings</div>
     <div class="score-trend" id="scoreTrendWrap" style="display:none">
       <div class="trend-chart">
         <div class="trend-title">Score Trend</div>
@@ -656,22 +615,84 @@ uploadZone.addEventListener('drop', e => {
   const f = e.dataTransfer.files[0];
   if (f && f.type.startsWith('video/')) loadFile(f);
 });
+// Laptop: a video dropped anywhere on Home goes straight to the upload screen
+const homePage = document.getElementById('page-dashboard');
+homePage.addEventListener('dragover', e => e.preventDefault());
+homePage.addEventListener('drop', e => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('video/')) loadFile(f);
+});
 videoInput.addEventListener('change', e => { if (e.target.files[0]) loadFile(e.target.files[0]); });
+
+// ── Upload answers: tap chips write into hidden inputs the submit code reads; remembered per device ──
+const LEVEL_LABEL = {beginner:'Beginner', intermediate:'Breaking 100', advanced:'Breaking 85', competitive:'Scratch or better'};
+function setChip(field, value) {
+  const group = document.querySelector(`.chips[data-field="${field}"]`);
+  group.querySelectorAll('.chip').forEach(c => {
+    const on = c.dataset.value === value;
+    c.classList.toggle('on', on);
+    c.setAttribute('aria-pressed', on);
+  });
+  document.getElementById(field).value = group.querySelector('.chip.on') ? value : '';
+}
+document.querySelectorAll('.chips').forEach(group => group.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  const off = group.hasAttribute('data-optional') && chip.classList.contains('on');
+  setChip(group.dataset.field, off ? '' : chip.dataset.value);
+}));
+function showWhoFields() {
+  document.getElementById('whoSummary').hidden = true;
+  document.getElementById('whoFields').hidden = false;
+}
+function restoreForm() {
+  let f = {};
+  try { f = JSON.parse(localStorage.getItem('sciq_form') || '{}'); } catch (e) {}
+  setChip('clubType', f.club || 'iron');
+  setChip('cameraAngle', f.angle || 'down-the-line');
+  setChip('commonMissSelect', f.miss || '');
+  setChip('skillLevel', f.level || 'intermediate');
+  setChip('goalSelect', '');
+  document.getElementById('golferName').value = f.name || '';
+  const known = f.name && f.level;
+  document.getElementById('whoSummary').hidden = !known;
+  document.getElementById('whoFields').hidden = !!known;
+  if (known) document.getElementById('whoText').textContent = `${f.name} · ${LEVEL_LABEL[f.level] || f.level}`;
+}
+function saveForm() {
+  const v = id => document.getElementById(id).value;
+  localStorage.setItem('sciq_form', JSON.stringify({
+    club: v('clubType'), angle: v('cameraAngle'), miss: v('commonMissSelect'), name: v('golferName').trim(), level: v('skillLevel')
+  }));
+}
+restoreForm();
+
+// Home buttons: phones open the camera or library; laptops get the file picker (drag-and-drop stays on the upload screen).
+function pickVideo(kind) {
+  const touch = matchMedia('(pointer:coarse)').matches;
+  const input = !touch ? videoInput : kind === 'camera' ? cameraInput : libraryInput;
+  input.value = '';
+  input.click();
+}
 
 function loadFile(file) {
   videoFile = file;
   videoEl.src = URL.createObjectURL(file);
   document.getElementById('videoPreview').style.display = 'block';
+  document.getElementById('pickBox').hidden = true;
   const fc = document.getElementById('fileChosen');
   fc.style.display = 'block';
   fc.textContent = '✓ ' + file.name;
   document.getElementById('submitBtn').disabled = false;
   document.getElementById('errBox').style.display = 'none';
+  if (!document.getElementById('page-analyze').classList.contains('active')) showPage('analyze');
 }
 
 // ── Email gate ─────────────────────────────────────────────────────────────────
 function startAnalysisFlow() {
   if (!videoFile) return;
+  saveForm();
   document.getElementById('emailModal').classList.remove('hidden');
   setTimeout(() => document.getElementById('modalEmail').focus(), 100);
 }
@@ -905,6 +926,11 @@ function scoreClass(s) {
   if (s >= 40) return 'fair';
   return 'poor';
 }
+// Analysis text and names come from outside the page: escape before putting them into innerHTML.
+function esc(s) {
+  return s == null ? '' : String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 function scoreColor(s) {
   return { great:'#d4edda', good:'#fdf6de', fair:'#fff3e0', poor:'#fdecea' }[scoreClass(s)] || '#eee';
 }
@@ -1251,83 +1277,58 @@ function escHtml(str) {
 
 // ── Dashboard ──────────────────────────────────────────────────────────────────
 async function loadDashboard() {
+  const last = document.getElementById('lastSwing');
+  const list = document.getElementById('recentList');
   try {
-    const _dashEmail = pendingEmail || localStorage.getItem('sciq_email') || '';
-    const sessions = await fetch('/sessions' + (_dashEmail ? '?email=' + encodeURIComponent(_dashEmail) : '')).then(r => r.json());
-    document.getElementById('statSessions').textContent = sessions.length || '0';
-
-    if (sessions.length > 0) {
-      const scores = sessions.map(s => s.overall_score).filter(s => s != null);
-      if (scores.length) {
-        const avg  = Math.round(scores.reduce((a,b) => a+b,0) / scores.length);
-        const best = Math.max(...scores);
-        document.getElementById('statAvg').textContent = avg;
-        document.getElementById('statBest').textContent = best;
-        document.getElementById('statBest').className = 'stat-num ' + scoreClass(best);
-        if (scores.length >= 2) {
-          const trend = scores[0] - scores[1];
-          const tEl = document.getElementById('statTrend');
-          tEl.textContent  = (trend>0?'↑':trend<0?'↓':'→') + Math.abs(trend);
-          tEl.className    = 'stat-num ' + (trend>0?'good':trend<0?'warn':'');
-        }
-      }
-
-      const list = document.getElementById('recentList');
-      list.innerHTML = '';
-      sessions.slice(0, 5).forEach(s => {
-        const div = document.createElement('div');
-        div.className = 'recent-card';
-        div.onclick = () => openSession(s.id);
-        div.innerHTML = `
-          <div class="rc-score" style="background:${scoreColor(s.overall_score)};color:${scoreTextColor(s.overall_score)}">${s.overall_score??'?'}</div>
-          <div class="rc-info">
-            <div class="rc-headline">${s.headline||'Swing Analysis'}</div>
-            <div class="rc-meta">${s.golfer_name||'Golfer'} · ${s.club_type||''} · ${fmtDate(s.created_at)}</div>
-          </div>
-          <div class="rc-rating">${s.overall_rating||''}</div>`;
-        list.appendChild(div);
-      });
-    } else {
-      document.getElementById('recentList').innerHTML = `
-        <div class="empty-state"><div class="e-icon">🏌️</div>
-        <p>No sessions yet. Upload your first swing to get started.</p></div>`;
-    }
-  } catch(e) {}
+    const email = pendingEmail || localStorage.getItem('sciq_email') || '';
+    const sessions = email ? await fetch('/sessions?email=' + encodeURIComponent(email)).then(r => r.json()) : [];
+    list.innerHTML = sessions.slice(0, 5).map(s => `
+      <div class="swing-row" onclick="openSession('${esc(s.id)}')">
+        <span>${esc(fmtDate(s.created_at))} · ${esc(s.club_type || '')}</span>
+        <span class="swing-score">${esc(s.overall_score ?? '–')}</span>
+      </div>`).join('');
+    if (!sessions.length) { last.hidden = true; return; }
+    const s0 = sessions[0];
+    const d = await fetch('/sessions/' + s0.id).then(r => r.json());
+    const r = d.full_result || {};
+    const urls = r.frameUrls || [];
+    const fi = Number.isInteger(r.topPriority?.frameIndex) ? r.topPriority.frameIndex : 0;
+    const img = urls.length && fi ? urls[Math.min(Math.max(fi - 1, 0), urls.length - 1)] : '';
+    const fix = s0.top_fix || s0.headline || 'Swing analysis';
+    last.innerHTML = `
+      <div class="home-label">Last swing · ${esc(s0.club_type || '')} · ${esc(fmtDate(s0.created_at))}</div>
+      <div class="last-card" onclick="openSession('${esc(s0.id)}')">
+        ${img ? `<img src="${esc(img)}" alt="Your #1 fix frame">` : ''}
+        <div class="last-fix">${s0.top_fix ? '<span>Your #1 fix</span>' : ''}${esc(fix)}</div>
+      </div>`;
+    last.hidden = false;
+  } catch (e) { last.hidden = true; }
 }
 
 // ── History ────────────────────────────────────────────────────────────────────
 async function loadHistory() {
+  const list = document.getElementById('historyList');
   try {
-    const _histEmail = pendingEmail || localStorage.getItem('sciq_email') || '';
-    const sessions = await fetch('/sessions' + (_histEmail ? '?email=' + encodeURIComponent(_histEmail) : '')).then(r => r.json());
-    const list = document.getElementById('historyList');
-    list.innerHTML = '';
-
+    const email = pendingEmail || localStorage.getItem('sciq_email') || '';
+    const sessions = email ? await fetch('/sessions?email=' + encodeURIComponent(email)).then(r => r.json()) : [];
     if (!sessions.length) {
-      list.innerHTML = `<div class="empty-state"><div class="e-icon">📋</div><p>No sessions yet.</p></div>`;
+      list.innerHTML = `<div class="empty-state"><p>No swings yet. Film one from Home.</p></div>`;
       return;
     }
-
     const scores = sessions.slice().reverse().map(s => s.overall_score).filter(s => s != null);
-    if (scores.length > 1) {
-      document.getElementById('scoreTrendWrap').style.display = 'block';
-      drawTrend(scores);
-    }
-
-    sessions.forEach(s => {
-      const div = document.createElement('div');
-      div.className = 'hist-card';
-      div.innerHTML = `
-        <div class="hc-score" style="background:${scoreColor(s.overall_score)};color:${scoreTextColor(s.overall_score)}">${s.overall_score??'?'}</div>
+    // One or two points isn't a trend
+    document.getElementById('scoreTrendWrap').style.display = scores.length >= 3 ? 'block' : 'none';
+    if (scores.length >= 3) drawTrend(scores);
+    list.innerHTML = sessions.map(s => `
+      <div class="hist-card" onclick="openSession('${esc(s.id)}')">
         <div class="hc-info">
-          <div class="hc-headline">${s.headline||'Swing Analysis'}</div>
-          <div class="hc-meta">${s.golfer_name||'Golfer'} · ${s.club_type||''} · ${s.camera_angle||''} · ${fmtDate(s.created_at)}</div>
+          <div class="hc-meta">${esc(fmtDate(s.created_at))} · ${esc(s.club_type || '')}</div>
+          <div class="hc-fix">${esc(s.top_fix || s.headline || 'Swing analysis')}</div>
         </div>
-        <button class="hc-del" title="Delete" onclick="deleteSession(event,'${s.id}')">✕</button>`;
-      div.addEventListener('click', () => openSession(s.id));
-      list.appendChild(div);
-    });
-  } catch(e) {}
+        <div class="swing-score">${esc(s.overall_score ?? '–')}</div>
+        <button class="hc-del" title="Delete" aria-label="Delete this swing" onclick="deleteSession(event,'${esc(s.id)}')">✕</button>
+      </div>`).join('');
+  } catch (e) {}
 }
 
 function drawTrend(scores) {
@@ -1368,7 +1369,9 @@ async function deleteSession(e, id) {
 
 async function openSession(id) {
   try {
-    const data = await fetch('/sessions/'+id).then(r => r.json());
+    const res = await fetch('/sessions/' + id);
+    if (!res.ok) return;  // deleted or unknown swing (e.g. an old email link): stay where we are
+    const data = await res.json();
     currentSessionId = id;
     renderSession(id, data);
     showPage('session');
@@ -1565,6 +1568,14 @@ document.getElementById('fsFullscreen').addEventListener('touchend', e => {
 
 // ── Init ───────────────────────────────────────────────────────────────────────
 loadDashboard();
+
+// ── Opened from the report email: /?session=<id> ─────────────────────────────
+(function () {
+  const id = new URLSearchParams(location.search).get('session');
+  if (!id) return;
+  history.replaceState(null, '', location.pathname);
+  if (/^[0-9a-f-]{36}$/.test(id)) openSession(id);
+})();
 
 // ── Back from Stripe checkout ─────────────────────────────────────────────────
 (function () {

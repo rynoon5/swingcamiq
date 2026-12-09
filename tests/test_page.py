@@ -1,0 +1,71 @@
+import re
+from pathlib import Path
+
+HTML = (Path(__file__).parent.parent / "static" / "index.html").read_text(encoding="utf-8")
+
+
+def fn_body(name):
+    """Text of a top-level JS function, up to the next top-level function."""
+    start = HTML.index(f"function {name}(")
+    nxt = re.search(r"\n(async )?function \w+\(", HTML[start + 10:])
+    return HTML[start:start + 10 + nxt.start()] if nxt else HTML[start:]
+
+
+def test_page_opens_session_from_link():
+    assert "get('session')" in HTML and "openSession(" in HTML
+
+
+def test_page_has_escape_helper():
+    assert "function esc(" in HTML
+
+
+def test_home_has_no_stat_boxes():
+    for gone in ("statSessions", "statAvg", "statBest", "statTrend"):
+        assert gone not in HTML
+
+
+def test_home_buttons_open_the_picker():
+    assert 'id="homeRecord"' in HTML and 'id="homeLibrary"' in HTML
+
+
+def test_menu_is_home_and_history():
+    nav = HTML[HTML.index("<nav>"):HTML.index("</nav>")]
+    assert "showPage('analyze')" not in nav and "showPage('history')" in nav
+
+
+def test_upload_uses_chips_not_dropdowns():
+    for gone in ('<select id="clubType"', '<select id="cameraAngle"', '<select id="commonMissSelect"'):
+        assert gone not in HTML
+    assert 'data-field="clubType"' in HTML
+
+
+def test_upload_remembers_answers():
+    assert "sciq_form" in HTML
+
+
+def test_submit_fields_unchanged():
+    for field in ("golfer_name", "skill_level", "club_type", "camera_angle", "common_miss"):
+        assert f"fd.append('{field}'" in HTML
+
+
+def test_history_chart_needs_three_swings():
+    assert "scores.length >= 3" in fn_body("loadHistory")
+
+
+def test_history_escapes_analysis_text():
+    body = fn_body("loadHistory")
+    assert "${s.headline" not in body and "esc(" in body
+
+
+def test_unknown_session_link_stays_on_home():
+    # a deleted swing's email link returns 404; it must not draw an empty report
+    assert ".ok" in fn_body("openSession")
+
+
+def test_video_can_be_dropped_on_home():
+    assert HTML.count("addEventListener('drop'") >= 2
+
+
+def test_service_worker_cache_bumped_for_new_page():
+    sw = (Path(__file__).parent.parent / "static" / "sw.js").read_text(encoding="utf-8")
+    assert "swingcamiq-v4" in sw
