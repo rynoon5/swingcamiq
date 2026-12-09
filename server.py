@@ -200,6 +200,12 @@ def init_db():
             created_at TEXT NOT NULL
         );
     """)
+    # Production already has the table, so new columns are added one by one; "duplicate column" means done.
+    for col in ("fix_verdict", "fix_of_session", "fix_origin_session"):
+        try:
+            conn.execute(f"ALTER TABLE sessions ADD COLUMN {col} TEXT")
+        except sqlite3.OperationalError:
+            pass
     conn.commit()
     conn.close()
 
@@ -1359,7 +1365,7 @@ Analyze everything you can see and return the JSON analysis.{swing_note}"""
             result.get("headline"),
             json.dumps(result),
             len(frames_b64),
-            email.strip(),
+            email_clean,
         ))
         conn.commit()
 
@@ -1425,6 +1431,44 @@ def list_sessions(email: str = ""):
         rows = []
     conn.close()
     return [dict(r) for r in rows]
+
+
+def _top_frame_path(row) -> "Path | None":
+    """Disk path of a saved swing's #1 fix frame, or None when it can't be found."""
+    r = json.loads(row["full_result"] or "{}")
+    urls, idx = r.get("frameUrls") or [], (r.get("topPriority") or {}).get("frameIndex")
+    if not isinstance(idx, int) or not 1 <= idx <= len(urls):
+        return None
+    path = FRAMES_DIR / row["id"] / urls[idx - 1].rsplit("/", 1)[-1]
+    return path if path.exists() else None
+
+
+def find_fix_context(conn, email: str, camera_angle: str, club_type: str) -> "dict | None":
+    """The golfer's current #1 fix and the earlier swing to compare against. None for putts or a first swing."""
+    if club_type == "putter":
+        return None
+    rows = conn.execute("""
+        SELECT id, camera_angle, full_result, fix_origin_session FROM sessions
+        WHERE email=? AND club_type IS NOT 'putter' AND json_extract(full_result, '$.topPriority') IS NOT NULL
+        ORDER BY created_at DESC
+    """, (email,)).fetchall()
+    if not rows:
+        return None
+    cur = rows[0]
+    top = json.loads(cur["full_result"])["topPriority"]
+    origin_id = cur["fix_origin_session"] or cur["id"]
+    origin = next((r for r in rows if r["id"] == origin_id), None)
+    origin_angle = (origin or cur)["camera_angle"]
+    compare = next((r for r in rows if (r["fix_origin_session"] == origin_id or r["id"] == origin_id)
+                    and r["camera_angle"] == origin_angle), None)
+    return {
+        "origin_id": origin_id, "origin_angle": origin_angle,
+        "fault": top.get("fault", ""), "why": top.get("why", ""),
+        "drill": top.get("drill", ""), "feel_cue": top.get("feelCue", ""),
+        "compare_session_id": compare["id"] if compare else None,
+        "compare_frame_path": _top_frame_path(compare) if compare else None,
+        "judgeable": camera_angle == origin_angle and camera_angle != "unknown",
+    }
 
 
 @app.get("/sessions/{session_id}")
