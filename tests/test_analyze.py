@@ -246,3 +246,13 @@ def test_club_type_only_changes_the_club_line_of_the_analysis_request(synthetic_
     wood_call, wood_text = analysis_request("fairway wood")
     assert iron_call["system"] == wood_call["system"] and iron_call["tools"] == wood_call["tools"]
     assert iron_text.replace("Club type: iron", "Club type: fairway wood") == wood_text
+
+
+def test_club_label_cannot_flip_the_main_fault_on_the_same_frames():
+    # Same frames, driver vs iron: driver made a 3/4 backswing a fault, and "earliest fault wins" then put it
+    # ahead of over-the-top; the iron run called over-the-top on a frame that was really impact.
+    p = server.SYSTEM_PROMPT
+    assert "expected and rewarded" not in p
+    assert "backswing length is a style, not a fault, on every club" in p
+    rules = p[p.index("CHOOSING THE #1 FIX"):p.index("RESPONSE FORMAT")]
+    assert "no frame falls between the top and impact" in rules and "as a fault or as a strength" in rules

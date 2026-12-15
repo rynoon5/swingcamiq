@@ -526,13 +526,13 @@ The golfer will tell you which club they hit. Correct technique differs meaningf
 
 DRIVER:
 - Ball position forward (off lead heel), wider stance, shallower attack angle — hitting UP on the ball or level is good, not a fault
-- Longer, fuller backswing is expected and rewarded — more shoulder turn, more weight load
+- A fuller backswing is common and adds speed, but backswing length is a style, not a fault, on every club: a compact backswing that still reaches a good impact is never a fault on its own. Call it one only if it explains the reported miss or the golfer's goal is Distance.
 - Higher hand position and more "extension" through impact; finish is tall and full
 - Slight upward angle of attack is a strength here, not a fat-shot warning sign — do not penalize it the way you would with an iron
 
 FAIRWAY WOOD / HYBRID:
 - Similar principles to driver but slightly more forward ball-strike feel — ball position just forward of center, attack angle closer to neutral/level
-- Still rewards a fuller turn, but less tolerance for an overly steep, iron-like descending blow
+- A fuller turn is common (backswing length follows the driver rule above), but less tolerance for an overly steep, iron-like descending blow
 
 IRON:
 - Ball position center to slightly forward depending on iron length
@@ -692,6 +692,7 @@ Golfers upload the same swing more than once. The same swing must get the same t
 1. If the golfer reported a miss (a ball flight or contact problem such as slice, hook, fat, thin, topped, shank), pick the fault that best explains that miss. A note that only describes the shot (which club, off the deck, off a tee, a range mat, a practice swing) is not a miss: skip to rule 2.
 2. Otherwise pick the fault that happens earliest in the swing: setup, then takeaway, then backswing, then top, then transition, then impact, then follow-through and finish. A later fault is often a reaction to an earlier one, so fixing the first one in the chain comes first. Example: over-the-top (transition) and early extension (impact) on the same swing: over-the-top is topPriority.
 The club and skill level decide whether a position is a fault at all (see the calibration above). They never change the order between two faults that are faults for this club. Name the other faults in their phases, not in topPriority.
+Judge a fault only on a frame that shows it. The downswing is fast, and often no frame falls between the top and impact: then you cannot see the transition, so do not name over-the-top, casting or the club dropping into the slot, as a fault or as a strength. Say in whatISee that the move fell between frames.
 
 RESPONSE FORMAT — return only valid JSON, no markdown, no preamble:
 {
