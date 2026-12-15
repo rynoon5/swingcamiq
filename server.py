@@ -694,6 +694,10 @@ Golfers upload the same swing more than once. The same swing must get the same t
 The club and skill level decide whether a position is a fault at all (see the calibration above). They never change the order between two faults that are faults for this club. Name the other faults in their phases, not in topPriority.
 Judge a fault only on a frame that shows it. The downswing is fast, and often no frame falls between the top and impact: then you cannot see the transition, so do not name over-the-top, casting or the club dropping into the slot, as a fault or as a strength. Say in whatISee that the move fell between frames.
 
+SCORING (overallScore) — there is no default score; use the whole range:
+Pick overallRating first. The score must sit inside that rating's band: Tour Ready 90-100, Solid Amateur 78-89, Good Club Golfer 64-77, Developing 45-63, Beginner 0-44.
+Then place the score inside the band from your phase ratings: mostly great and solid, near the top of the band; one fix-first or several needs-work, near the bottom; in between, in between. Two different swings should rarely get the same score.
+
 RESPONSE FORMAT — return only valid JSON, no markdown, no preamble:
 {
   "overallScore": number (0-100, curved to the golfer's self-reported skill level — a beginner doing the fundamentals reasonably should score in a solid range for a beginner, not be judged against a scratch-golfer standard. An advanced player should be held to a tighter, higher bar.),
@@ -1185,6 +1189,83 @@ ANALYSIS_TOOL = {
 }
 
 
+RATING_BANDS = [(90, "Tour Ready"), (78, "Solid Amateur"), (64, "Good Club Golfer"), (45, "Developing"), (0, "Beginner")]
+
+
+def rating_for_score(result: dict) -> dict:
+    """Keep overallRating inside the score's band (see SCORING in the prompt), so the two never disagree."""
+    score = result.get("overallScore")
+    if isinstance(score, (int, float)):
+        result["overallRating"] = next(r for floor, r in RATING_BANDS if score >= floor)
+    return result
+
+
+# ── #1 fix self-check: a second look at the frame the #1 fix points to ────────
+# The ranking rules make the model name a fault every time, even one no frame shows (an over-the-top move
+# between two frames, a "flat" top where the hands are high). A golfer sees that frame next to the fault, so a
+# fault it does not show costs trust. One more call checks the pick and swaps in a fault a frame does show.
+CHECK_TOOL = {
+    "name": "check_top_priority",
+    "description": "Say whether the named frame clearly shows the #1 fix; if not, give the fault a frame does show.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "shown": {"type": "boolean",
+                      "description": "True only if a golfer looking at that frame would clearly see this fault"},
+            "reason": {"type": "string", "description": "One plain sentence on what the frame shows"},
+            "replacement": dict(ANALYSIS_TOOL["input_schema"]["properties"]["topPriority"],
+                                description="Only when shown is false: the clearest real fault that one frame "
+                                            "does show. Leave it out if no frame clearly shows a fault"),
+        },
+        "required": ["shown", "reason"],
+    },
+}
+
+
+def check_prompt_text(top: dict, n: int, club_type: str, camera_angle: str, skill_level: str,
+                      handedness: str, club_drills: str) -> str:
+    return f"""These are {n} frames of one golf swing, address to finish, each labelled [Frame i/{n}].
+Club: {club_type}. Camera angle: {camera_angle}. Skill level: {skill_level}. Handedness: {handedness}.
+
+A coach named this the golfer's #1 fix: "{top.get('fault', '')}", and points the golfer at Frame {top.get('frameIndex')}.
+The golfer will see that frame next to the fault. Does that frame clearly show it?
+Be strict. Judge only what the frame shows, not what probably happened. A transition or downswing fault (over-the-top, casting, the club missing the slot) cannot be seen when no frame falls between the top and impact. A fault about the top needs a frame that shows the top.
+If the frame clearly shows the fault, set shown to true.
+If not, set shown to false and, in replacement, give the clearest real fault for this club and skill level that one frame does clearly show (the earliest in the swing if there are several), with that frame's number. Pick drillId from this library only if it truly fits, else none and write your own drill:
+{club_drills}
+If no frame clearly shows any fault, leave replacement out.
+Answer by calling check_top_priority."""
+
+
+def check_top_priority(client, frame_blocks: list, result: dict, prompt: str, n: int) -> dict:
+    """Ask the model whether the #1 fix's frame shows it, then keep, replace or flag topPriority.
+    Sets topPriority.checked to "shown", "replaced" or "unconfirmed"; leaves it unset if the check failed."""
+    top = result.get("topPriority")
+    if not isinstance(top, dict) or not top.get("fault"):
+        return result
+    try:
+        response = client.messages.create(
+            model="claude-opus-4-5", max_tokens=1500, tools=[CHECK_TOOL],
+            tool_choice={"type": "tool", "name": "check_top_priority"},
+            messages=[{"role": "user", "content": frame_blocks + [{"type": "text", "text": prompt}]}])
+    except anthropic.APIError as e:
+        print(f"#1 fix check failed, keeping the pick: {e}")
+        return result
+    block = next((b for b in response.content if b.type == "tool_use"), None)
+    answer = block.input if block and isinstance(block.input, dict) else {}
+    print(f"#1 fix check: {top.get('fault')!r} f{top.get('frameIndex')} -> {answer}")
+    if answer.get("shown") is True:
+        top["checked"] = "shown"
+        return result
+    rep = answer.get("replacement")
+    if answer.get("shown") is False and isinstance(rep, dict) and rep.get("fault"):
+        result["topPriority"] = dict(rep, checked="replaced")
+        return clamp_frame_indexes(result, n)
+    if answer.get("shown") is False:
+        top["checked"] = "unconfirmed"
+    return result
+
+
 # ── Analyze endpoint ───────────────────────────────────────────────────────────
 @app.get("/admin/sessions-raw", dependencies=[Depends(require_admin)])
 def admin_sessions_raw(limit: int = 20):
@@ -1306,6 +1387,7 @@ Analyze everything you can see and return the JSON analysis.{swing_note}{fix_not
                 "type": "text",
                 "text": f"[Frame {i+1}/{len(frames_b64)}]"
             })
+        frame_blocks = content_blocks[1:]  # frames and their labels, reused by the #1 fix check
         if show_prev:
             content_blocks.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
                                    "data": base64.b64encode(prev_frame.read_bytes()).decode()}})
@@ -1332,6 +1414,11 @@ Analyze everything you can see and return the JSON analysis.{swing_note}{fix_not
         result = clamp_frame_indexes(tool_block.input, len(frames_b64))
         fix_verdict, fix_origin = apply_fix_rules(result, fix_ctx, camera_angle, no_full_swing,
                                                   session_id, len(frames_b64))
+        if fix_ctx is None or fix_verdict == "fixed":  # a carried fix is the golfer's, not today's pick
+            check_top_priority(client, frame_blocks, result, check_prompt_text(
+                result.get("topPriority") or {}, len(frames_b64), club_type, camera_angle, skill_level,
+                handedness, drills_prompt_text(club_type)), len(frames_b64))
+        rating_for_score(result)
         if club_type == "putter":
             fix_origin = None
         fix_of = fix_ctx["compare_session_id"] if fix_verdict else None

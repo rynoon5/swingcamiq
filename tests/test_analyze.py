@@ -28,11 +28,16 @@ class FakeClaude:
         self.messages = self
         self.extra = {}  # merged into the analysis result, e.g. {"fixCheck": {...}}
         self.locator_answer = None  # None: the locator call returns no tool block, so the motion window is used
+        self.check_calls = []  # #1 fix checks, kept apart so calls[-1] stays the analysis call
+        self.check_answer = {"shown": True, "reason": "r"}
 
     def __call__(self, *a, **k):  # stands in for anthropic.Anthropic(...)
         return self
 
     def create(self, **kwargs):
+        if kwargs["tools"][0]["name"] == "check_top_priority":
+            self.check_calls.append(kwargs)
+            return SimpleNamespace(content=[SimpleNamespace(type="tool_use", input=self.check_answer)])
         self.calls.append(kwargs)
         if kwargs["tools"][0]["name"] == "locate_swing":
             blocks = [SimpleNamespace(type="tool_use", input=self.locator_answer)] if self.locator_answer else []
@@ -256,3 +261,43 @@ def test_club_label_cannot_flip_the_main_fault_on_the_same_frames():
     assert "backswing length is a style, not a fault, on every club" in p
     rules = p[p.index("CHOOSING THE #1 FIX"):p.index("RESPONSE FORMAT")]
     assert "no frame falls between the top and impact" in rules and "as a fault or as a strength" in rules
+
+
+def test_top_priority_check_keeps_a_fault_its_frame_shows(synthetic_swing, fake_claude):
+    body = post_analyze(synthetic_swing).json()
+    assert body["topPriority"]["fault"] == "f" and body["topPriority"]["checked"] == "shown"
+    call = fake_claude.check_calls[-1]
+    images = [b for b in call["messages"][0]["content"] if b["type"] == "image"]
+    assert len(images) == body["framesExtracted"]
+    assert '"f"' in call["messages"][0]["content"][-1]["text"] and "Frame 4" in call["messages"][0]["content"][-1]["text"]
+
+
+def test_top_priority_check_swaps_in_a_fault_a_frame_shows(synthetic_swing, fake_claude):
+    fake_claude.check_answer = {"shown": False, "reason": "hands are high", "replacement": {
+        "fault": "Early extension", "why": "w2", "drill": "", "drillId": "impact-bag", "feelCue": "fc2",
+        "frameIndex": 99}}
+    top = post_analyze(synthetic_swing).json()["topPriority"]
+    assert (top["fault"], top["checked"], top["drillId"]) == ("Early extension", "replaced", "impact-bag")
+    assert 1 <= top["frameIndex"] <= 10 and top["drill"]  # clamped, and the library drill text filled in
+
+
+def test_top_priority_check_flags_when_no_frame_shows_a_fault(synthetic_swing, fake_claude):
+    fake_claude.check_answer = {"shown": False, "reason": "between frames"}
+    top = post_analyze(synthetic_swing).json()["topPriority"]
+    assert (top["fault"], top["checked"]) == ("f", "unconfirmed")
+
+
+def test_top_priority_check_failure_keeps_the_analysis(synthetic_swing, fake_claude, monkeypatch):
+    def boom(**k):
+        if k["tools"][0]["name"] == "check_top_priority":
+            raise server.anthropic.APIError("down", request=None, body=None)
+        return FakeClaude.create(fake_claude, **k)
+    monkeypatch.setattr(fake_claude, "create", boom)
+    r = post_analyze(synthetic_swing)
+    assert r.status_code == 200 and "checked" not in r.json()["topPriority"]
+
+
+def test_rating_follows_the_score_band():
+    assert [server.rating_for_score({"overallScore": s})["overallRating"] for s in (95, 80, 68, 50, 30)] == \
+        ["Tour Ready", "Solid Amateur", "Good Club Golfer", "Developing", "Beginner"]
+    assert "there is no default score" in server.SYSTEM_PROMPT

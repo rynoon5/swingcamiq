@@ -344,3 +344,12 @@ def test_previous_frame_deleted_mid_analysis_does_not_lose_it(synthetic_swing, f
     monkeypatch.setattr(server.shutil, "copyfile", gone)
     body = analyze_as(e, synthetic_swing)
     assert "previousFrameUrl" not in body
+
+
+def test_carried_fix_is_not_rechecked(synthetic_swing, fake_claude):  # noqa: F811
+    e = new_email()
+    add_swing(e, "down-the-line", "iron", "Trail elbow")
+    fake_claude.check_answer = {"shown": False, "reason": "r"}
+    body = analyze_as(e, synthetic_swing)
+    assert body["topPriority"]["fault"] == "Trail elbow" and "checked" not in body["topPriority"]
+    assert fake_claude.check_calls == []

@@ -1226,6 +1226,7 @@ function renderSession(sessionId, d) {
         <div class="fof-eye">🎯 Your #1 fix</div>
         <div class="pb-fault">${p.fault||''}</div>
         ${p.feelCue?`<div class="pb-feel">${p.feelCue}</div>`:''}
+        ${p.checked==='unconfirmed'?`<div class="pb-feel">This frame doesn't show it clearly. Film again from setup to finish for a sharper read.</div>`:''}
         ${replayVideoUrl && !(unseen && r.previousFrameUrl)?`<button class="replay-btn" onclick="replayFrame(${fi})">▶ Replay this moment</button>`:''}
       </div>
     </div>
