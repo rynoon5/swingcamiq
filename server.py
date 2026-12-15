@@ -1216,14 +1216,27 @@ CHECK_TOOL = {
             "replacement": dict(ANALYSIS_TOOL["input_schema"]["properties"]["topPriority"],
                                 description="Only when shown is false: the clearest real fault that one frame "
                                             "does show. Leave it out if no frame clearly shows a fault"),
+            "headline": {"type": "string",
+                         "description": "Only with replacement: a new one-sentence headline that does not name the old fault"},
+            "phaseUpdates": {
+                "type": "array",
+                "description": "Only with replacement: each listed phase whose text names the old fault, rewritten",
+                "items": {"type": "object", "properties": {
+                    "phase": {"type": "integer", "minimum": 1, "description": "The phase's number in the list"},
+                    "rating": {"type": "string", "enum": ["great", "solid", "needs-work", "fix-first"]},
+                    "whatISee": {"type": "string"}, "whyItMatters": {"type": "string"}, "fix": {"type": "string"}},
+                    "required": ["phase", "rating", "whatISee", "whyItMatters", "fix"]}},
         },
         "required": ["shown", "reason"],
     },
 }
 
 
-def check_prompt_text(top: dict, n: int, club_type: str, camera_angle: str, skill_level: str,
+def check_prompt_text(result: dict, n: int, club_type: str, camera_angle: str, skill_level: str,
                       handedness: str, club_drills: str) -> str:
+    top = result.get("topPriority") or {}
+    phases = "\n".join(f"Phase {i}: {p.get('name')} (Frame {p.get('frameIndex')}, {p.get('rating')}): {p.get('whatISee')}"
+                       for i, p in enumerate(result.get("phases") or [], 1))
     return f"""These are {n} frames of one golf swing, address to finish, each labelled [Frame i/{n}].
 Club: {club_type}. Camera angle: {camera_angle}. Skill level: {skill_level}. Handedness: {handedness}.
 
@@ -1234,6 +1247,9 @@ If the frame clearly shows the fault, set shown to true.
 If not, set shown to false and, in replacement, give the clearest real fault for this club and skill level that one frame does clearly show (the earliest in the swing if there are several), with that frame's number. Pick drillId from this library only if it truly fits, else none and write your own drill:
 {club_drills}
 If no frame clearly shows any fault, leave replacement out.
+Only when you give a replacement, the coach's other notes below must stop naming the old fault: write a new headline, and in phaseUpdates rewrite each phase that names the old fault, saying what its frame actually shows.
+Headline: {result.get('headline', '')}
+{phases}
 Answer by calling check_top_priority."""
 
 
@@ -1260,6 +1276,13 @@ def check_top_priority(client, frame_blocks: list, result: dict, prompt: str, n:
     rep = answer.get("replacement")
     if answer.get("shown") is False and isinstance(rep, dict) and rep.get("fault"):
         result["topPriority"] = dict(rep, checked="replaced")
+        if isinstance(answer.get("headline"), str) and answer["headline"].strip():
+            result["headline"] = answer["headline"]
+        phases = result.get("phases") or []
+        for u in answer.get("phaseUpdates") or []:
+            i = u.get("phase") if isinstance(u, dict) else None
+            if type(i) is int and 1 <= i <= len(phases):
+                phases[i - 1].update({k: u[k] for k in ("rating", "whatISee", "whyItMatters", "fix") if u.get(k)})
         return clamp_frame_indexes(result, n)
     if answer.get("shown") is False:
         top["checked"] = "unconfirmed"
@@ -1416,7 +1439,7 @@ Analyze everything you can see and return the JSON analysis.{swing_note}{fix_not
                                                   session_id, len(frames_b64))
         if fix_ctx is None or fix_verdict == "fixed":  # a carried fix is the golfer's, not today's pick
             check_top_priority(client, frame_blocks, result, check_prompt_text(
-                result.get("topPriority") or {}, len(frames_b64), club_type, camera_angle, skill_level,
+                result, len(frames_b64), club_type, camera_angle, skill_level,
                 handedness, drills_prompt_text(club_type)), len(frames_b64))
         rating_for_score(result)
         if club_type == "putter":

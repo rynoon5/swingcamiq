@@ -275,8 +275,14 @@ def test_top_priority_check_keeps_a_fault_its_frame_shows(synthetic_swing, fake_
 def test_top_priority_check_swaps_in_a_fault_a_frame_shows(synthetic_swing, fake_claude):
     fake_claude.check_answer = {"shown": False, "reason": "hands are high", "replacement": {
         "fault": "Early extension", "why": "w2", "drill": "", "drillId": "impact-bag", "feelCue": "fc2",
-        "frameIndex": 99}}
-    top = post_analyze(synthetic_swing).json()["topPriority"]
+        "frameIndex": 99}, "headline": "new headline",
+        "phaseUpdates": [{"phase": 2, "rating": "solid", "whatISee": "hands high", "whyItMatters": "x", "fix": "y"},
+                         {"phase": 9, "rating": "solid", "whatISee": "z", "whyItMatters": "x", "fix": "y"}]}
+    body = post_analyze(synthetic_swing).json()
+    top = body["topPriority"]
+    assert body["headline"] == "new headline"
+    assert (body["phases"][1]["rating"], body["phases"][1]["whatISee"]) == ("solid", "hands high")
+    assert "Phase 2: Impact (Frame" in fake_claude.check_calls[-1]["messages"][0]["content"][-1]["text"]
     assert (top["fault"], top["checked"], top["drillId"]) == ("Early extension", "replaced", "impact-bag")
     assert 1 <= top["frameIndex"] <= 10 and top["drill"]  # clamped, and the library drill text filled in
 
